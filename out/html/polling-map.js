@@ -545,14 +545,19 @@ articleWrap.style.fontSize = '1.05em';
 articleWrap.style.lineHeight = '1.65';
 if (foundSection && foundSection.innerHTML.trim().length > 0) {
 var clone = foundSection.cloneNode(true);
-clone.innerHTML = clone.innerHTML
-.replace(/</p>/gi, '
+      var pCloseRe = new RegExp('\\x3c/p\\x3e', 'gi');
+      var tagRe = new RegExp('\\x3c[^\\x3e]*\\x3e', 'g');
+      var brSplitRe = new RegExp('\\x3cbr\\s*/?\\x3e\\s*\\x3cbr\\s*/?\\x3e|\\n\\s*\\n');
 
-')
-.replace(/<\s*$/g, '');
-var rawBlocks = clone.innerHTML.split(/<br\s*/?>\s*<br\s*/?>|\n\s*\n/).filter(function(s) {
-return s.replace(/<[^>]*>/g, '').trim().length > 0;
-});
+      clone.innerHTML = clone.innerHTML
+        .replace(pCloseRe, '\n\n')
+        .replace(/&lt;\s*$/g, '');
+
+      var rawBlocks = clone.innerHTML.split(brSplitRe).filter(function(s) {
+        return s.replace(tagRe, '').trim().length > 0;
+      });
+
+
 if (rawBlocks.length > 1) {
 var grid = document.createElement('div');
 grid.className = 'nyt-news-grid';
