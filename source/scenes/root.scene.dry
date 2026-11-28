@@ -1019,6 +1019,7 @@ Q.gop_hawk_vs_dove = 1;
 Q.first_corporate_click = 0;
 Q.gop_social_stance = 1;
 Q.gop_economic_stance = 1;
+Q.average_tariff = 2.5;
 Q.afgan_withdraws_delayed = 1
 Q.afgan_failure_massive = 0;
 Q.afgan_failure_massive_poll_rebound = 10
