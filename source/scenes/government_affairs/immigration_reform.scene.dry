@@ -22,7 +22,7 @@ WIP
 @change_ice_targetting
 
 - @target_criminals: Order ICE to prioritize the arrest of dangerous criminals
-- @target_coporations: Order ICE to raid corporations who are illegally employing undocumented immigrants
+- @target_coporations: Order ICE to focus on raiding corporations who are illegally employing undocumented immigrants
 - @target_everyone: The level of illegal immigration is far too high for the public. We must unfortunately order ICE to ramp up as many deportations as possible.
 
 @target_criminals
@@ -35,10 +35,17 @@ Q.prioritizing_ice_criminals = 1
 Q.prioritizing_ice_labor = 0
 Q.progressive_dissent -=3
 Q.socialist_dissent -=3
-Q.healthcare_cost_progress +=3
-Q.nat_support.age.mid +=2
-Q.nat_support.inc.low +=2
-Q.nat_support.inc.high -=1
+Q.new_liberal_dissent -5
+if ( border_security > 25 ) {
+Q.blue_dog_dissent -=5
+Q.moderates_loyalty +=8 
+}
+if ( border_security > 25 ) {
+Q.blue_dog_dissent +=5
+Q.moderates_loyalty -=3
+Q.gop_social_stance +=4
+Q.cost_of_living_opinion -=2
+}
 window.simulate_polling();
 !}
 
@@ -52,12 +59,21 @@ on-arrival: {!
 Q.prioritizing_ice_everyone = 0
 Q.prioritizing_ice_criminals = 0
 Q.prioritizing_ice_labor = 1
-Q.progressive_dissent -=3
+Q.progressive_dissent +=5
 Q.socialist_dissent -=3
-Q.healthcare_cost_progress +=3
-Q.nat_support.age.mid +=2
-Q.nat_support.inc.low +=2
-Q.nat_support.inc.high -=1
+Q.corporate_backlash +=8
+
+if (first_corporate_click == 0 ) {
+    Q.bop_econ -=1.5
+Q.bop_social +=1
+Q.gop_economic_stance +=10
+Q.gop_social_stance +=10 
+Q.labor_loyalty +=10
+Q.marginalized_community_loyalty -=10
+}
+Q.first_corporate_click =1
+
+
 window.simulate_polling();
 !}
 
