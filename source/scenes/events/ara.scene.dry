@@ -10,9 +10,9 @@ face-image: img/redfront.jpg
 
 The Covid-19 pandemic has plunged America into economic recession. Tens of millions of Americans are at risk of eviction, unemployment, and are food insecure. Even Donald Trump recognized the need for direct aid to the American people, in the CARES act of March 2020. A kew promise on the campaign trail for Bernie Sanders was the passing of an expanded stimulus package that would give $2000 checks to Americans.
 
-Now, the bill is finally being debated in the Senate. Our majorities are razor thin, with a single digit majority in the house and a tied senate. Moderate <span style="color: #3E88B3;">Democrats</span> like Joe Manchin and Kyrsten Sinema are calling for the administration to seek a compromise with Republicans on this issue. With them being king-makers in the senate, we definitely won't be able to have as expansive of a bill as we'd wish, but if it comes down to it we can most likely convince Sinema and Manchin to abandon their efforts for a bipartisan compromise with Republicans in favor for a slightly more progressive bill that will be passed through the budget appropriation process.
+We have a problem, we would prefer a bold and progressive bill, but our congresional majorities are razor thin, with a single digit majority in the house and a tied senate. Moderate <span style="color: #3E88B3;">Democrats</span> like Joe Manchin and Kyrsten Sinema are calling for the administration to seek a compromise with Republicans on this issue. With them being king-makers in the senate, we definitely won't be able to have as expansive of a bill as we'd wish, but if it comes down to it we can most likely convince Sinema and Manchin to abandon their efforts for a bipartisan compromise with Republicans in favor for a slightly more progressive bill that will be passed through the budget appropriation process.
 
-The <span style="color: #DE0100;">Republicans</span> will agree to nothing but a 1000 dollar stimulus check and 3 months of additional unemployment assistance, while Nancy Pelosi and Chuck Schumer seem convinced that we could unite the <span style="color: #3E88B3;">Democratic</span> caucus behind 1400 stimulus checks and 6 months of additional unemployment insurance. We could also throw in generous grants to local governments, education spending, and an expansion to the child tax credit. 
+The <span style="color: #DE0100;">Republicans</span> will agree to nothing but a 1000 dollar stimulus check and 3 months of additional unemployment assistance, while Nancy Pelosi and Chuck Schumer seem convinced that we could unite the <span style="color: #3E88B3;">Democratic</span> caucus behind 1400 stimulus checks and 6 months of additional unemployment insurance. We could also throw in generous grants to local governments, education spending, an an expansion to the child tax credit, and perhaps a raise to the minimum wage. 
 
 - @work_with_republicans 
 - @fuck_the_republicans
@@ -23,11 +23,15 @@ subtitle: -6.5 budget. Progressives will be enraged, but perhaps this will make 
 on-arrival: {!
 Q.republican_radicalization -= 7;
 Q.andrew_yang_dw += 1;
+Q.socialist_dissent +=8;
+Q.progressive_dissent += 5;
+Q.blue_dog_dissent -=5;
+Q.new_liberal_dissent -=5;
 Q.ara_lite += 3;
 Q.inflation += 0.2;
 !}
 
-WIP
+We have decided to delegate the responsibility of crafting the American Rescue Act to moderates in the senate, who will work towards building a consensus with <span style="color: #DE0100;">Republicans</span>. Progressives are shocked and outraged at this course of events, there was even a movement amongst House progressives to kill the bill in protest, but Bernie Sanders managed to whip most of them into supporting it. We try to explain to them that the realities of governance forces us to compromise, at least until we have an expanded majority after 2022, but many are unsatisfied and are preparing for our administration to be a let down. 
 
 @fuck_the_republicans
 title: Pelosi and Schumer must whip the <span style="color: #3E88B3;">Democratic caucus</span> in favor of a bigger bill!
@@ -40,6 +44,45 @@ Q.budget -= 19
 Q.political_capital -=2;
 Q.ara +=3;
 Q.inflation += 1.2;
+Q.progressive_dissent -= 5;
 !}
 
-WIP
+Say what you want about Schumer and Pelosi, but they are effective operators when they want to be. Through an intensive whipping campaign, Manchin and Sinema agree to go along with a <span style="color: #3E88B3;">Democrat</span> only bill, and for much higher spending then they initially signaled support for. This bill goes big, and will surely put the economy back on the right track. 
+
+One thing that Schumer and Pelosi couldn't secure, however, was a raise to the minimum wage. Despite our attempts to ammend the ARA to raise the minimum wage to $15 dollars an hour, corporate <span style="color: #3E88B3;">Democrats</span> voted with Republicans to shut it down. Manchin and Sinema would only agree to raise the minimum wage in a seperate bill with enough <span style="color: #DE0100;">Republican</span> support to overcome the fillibuster. The vast majority of <span style="color: #DE0100;">Republican</span> of course refused to even entertain talks, while those who did wanted to start the conversation at $10.00 dollars an hour, a pathetic non-starter. Progressives are angry, and they're looking for someone to blame. Who's fault is it?
+
+-@blame_corporate_dems
+-@blame_republicans
+
+@blame_corporate_dems
+title: It is the fault of corporate-owned <span style="color: #3E88B3;">Democrats</span> and <span style="color: #DE0100;">Republican</span> alike. 
+subtitle: A testiment to why <span style="color: #3E88B3;">Democrat</span> voters must vote for progressives in primaries if they want to secure true change. 
+on-arrival: {!
+Q.prog_primary_buff = 1;
+Q.blue_dog_dissent +=8;
+Q.new_liberal_dissent +=5;
+Q.socialist_strength +=5;
+Q.socialist_dissent -=5;
+Q.progressive_strength +=5
+!}
+
+Bernie delivers a speech talking about the broken corporate system, and does not shy away from critiquing moderate <span style="color: #3E88B3;">Democrats</span> like Manchin and Sinema. The speech is red meat to the progressive base, and will inspire them to turnout in primaries.
+
+In private Manchin is reportedly annoyed and disappointed with Bernie's "immaturity" although understands the speech is classic Bernie rhetoric. Sinema seems genuinely livid, and Chuck Schumer has to waste hours of his time soothing her concerns.. 
+-@blame_republicans
+
+@blame_republicans
+title: It is the fault of <span style="color: #DE0100;">Republican</span> who refuse to see any reason!
+subtitle: This will avoid alienating any of our allies
+on-arrival: {!
+Q.prog_primary_buff = 1;
+Q.blue_dog_dissent +=8;
+Q.new_liberal_dissent +=5;
+Q.socialist_strength +=5;
+Q.socialist_dissent -=5;
+Q.progressive_strength +=5
+!}
+
+Bernie delivers a speech talking about the broken corporate system, and does not shy away from critiquing moderate <span style="color: #3E88B3;">Democrats</span> like Manchin and Sinema. The speech is red meat to the progressive base, and will inspire them to turnout in primaries.
+
+In private Manchin is reportedly annoyed and disappointed with Bernie's "immaturity" although understands the speech is classic Bernie rhetoric. Sinema seems genuinely livid, and Chuck Schumer has to waste hours of his time soothing her concerns.. 
