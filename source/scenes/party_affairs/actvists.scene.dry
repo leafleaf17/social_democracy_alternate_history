@@ -1,9 +1,9 @@
-title: Party Organizations
+title: Grassroots Activism 
 new-page: true
 is-card: true
 tags: party_affairs
-view-if: party_organizations_timer <= 0
-on-arrival: month_actions += 1; party_organizations_timer = 6;
+view-if: party_activism_timer <= 0
+on-arrival: month_actions += 1; party_activism_timer = 6;
 card-image: img/Mann_der_Arbeit.jpg
 max-visits: 6
 #subtitle: Outside of electoral politics, the SPD runs a social world onto itself.
@@ -12,22 +12,12 @@ max-visits: 6
 
 In addition to being a political party, the SPD is a social world onto itself, with a vast array of associated organizations which serve the social needs of their members from cradle to grave.
 
-- @newspapers: Fund more newspapers and journalists.
 - @welfare: Fund more mutual aid and welfare programs.
 - @culture: Fund sports leagues, educational, and cultural programs.
 - @rb: Fund the Reichsbanner, our self-defense organization.
-- @youth: We have the reputation of being a party for old men. Support the youth organizations.
+- @dsa_introduce: Can we establish more formal ties with the <span style="color: #DE0100;">DSA</span>?
 - @nothing: Do not increase funding for any program.
 - @easy_discard
-
-@newspapers
-choose-if: resources > 0
-unavailable-subtitle: Not enough resources.
-subtitle: -1 resources
-on-arrival: resources -= 1; media_timer = 0;
-go-to: media
-
-# TODO: differing outcomes based on whether you've seen media, and what kind of media you've supported.
 
 
 @welfare
@@ -56,11 +46,13 @@ on-arrival: resources -= 1; rb_strength  += 100; rb_militancy += 0.01; reichsban
 
 We have increased recruiting to the Reichsbanner.
 
-@youth
+@dsa_introduce
 choose-if: resources > 0
 unavailable-subtitle: Not enough resources.
 subtitle: -1 resources
-on-arrival: resources -= 1; rb_strength += 50; rb_militancy += 0.02; young_socialists += 1; socialist_strength += 5; neorevisionist_strength += 5; radicalization += 1;
+on-arrival: {!
+    Q.DSA_relations += 1
+!}
 
 Our new youth members flock to the left or neorevisionist wings of the party, and also bring new radicalism to the Reichsbanner.
 
