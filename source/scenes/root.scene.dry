@@ -18,6 +18,7 @@ go-to: start_menu_2
 
 @start
 on-arrival: {!
+
 Q.started = 1;
 // time elapsed (in months)
 Q.time = 1;
@@ -52,9 +53,20 @@ Q.starting_dissent = 1; // default dissent = normal
 Q.starting_relations = 1;
 Q.shuffle_leadership_enabled = 0;
 Q.cabinet_enabled = 0;
-
+Q.seen_news = {};
+window.newsOnce = function(id, fn) {
+    if (Q.seen_news[id]) return false;
+    Q.seen_news[id] = 1;
+    if (typeof fn === 'function') fn();
+    return true;
+};
+//[? if year == 2021 and month == 2 and border_security < 25 :
+//    {! <script>newsOnce('eta_iota_border_surge', function() { Q.nat_support.geo.suburban -= 1.0; Q.blue_dog_dissent += 2; });</script> !}
+//    Border encounters are skyrocketing, primarily driven by a delayed response from hurricanes Eta and Iota...
+//?]
 // whether or not hindenburg can dismiss the government.
 Q.hindenburg_enabled = 0;
+Q.no_myanmar_coup = 0;
 // ============================================================================
 // 1. NATIONAL DEMOGRAPHIC SUPPORT (% voting for Candidate A / Democrat)
 // ============================================================================

@@ -14,7 +14,7 @@ What should our foreign policy priority be?
 
 @fp_menu
 
-- @improve_west
+- @warn_myanmar
 - @improve_east
 - @improve_soviet
 - @customs_union
@@ -31,11 +31,13 @@ What should our foreign policy priority be?
 - @easy_discard
 - @cancel_advisor_action
 
-@improve_west
-title: Improve our relations with the Western Allies.
-on-arrival: west_relation += 2; reparations_negotiation += 1
+@warn_myanmar
+title: Warn Burma's democratic government about an upcoming coup
+subtitle: Our intelligence seems near certain that Burma's military is preparing to overthrow the Democratic government. We must hand them everything we know
+view-if: year = 2021 and year = 2021 and month = 1
+on-arrival: no_myanmar_coup += 1
 
-The key to peace in Europe is a rapproachment between France and Germany. We are taking steps towards that rapproachment. [? if young_plan_seen == 0 : This is difficult to do when France is occupying a major portion of Germany's territory, but we are working on that part. ?]
+We secretly inform leaders of Myanmars democratic party about key details of the military's coup plans. They are immensely grateful, and this should help them thwart it.
 
 @improve_east
 title: Improve our relations with our eastern neighbors.
