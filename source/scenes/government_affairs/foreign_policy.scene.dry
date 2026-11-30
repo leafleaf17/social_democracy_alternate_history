@@ -32,8 +32,8 @@ What should our foreign policy priority be?
 - @cancel_advisor_action
 
 @warn_myanmar
-title: Warn Burma's democratic government about an upcoming coup
-subtitle: Our intelligence seems near certain that Burma's military is preparing to overthrow the Democratic government. We must hand them everything we know
+title: Warn Burma's democratic government about an upcoming coup, and help them foil it
+subtitle: Our intelligence suspects Burma's military is preparing to overthrow its Democratic government. We must stop this at all costs.
 view-if: year = 2021 and year = 2021 and month = 1
 on-arrival: no_myanmar_coup += 1
 
