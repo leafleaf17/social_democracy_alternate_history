@@ -517,29 +517,52 @@ newsBox = document.createElement('div');
 newsBox.className = 'nyt-news-box';
 content.appendChild(newsBox);
 }
-if (activeSection === 'maps') {
-scoreboard.style.display = 'block';
-subbar.style.display = 'flex';
-wrap.style.display = 'block';
-newsBox.style.display = 'none';
-if (!zoomedState && !mapReady && !svgLoading) {
-svgLoading = true;
-tryLoadSvg(svgUrls, 0, wrap);
+    if (activeSection === 'front') {
+      scoreboard.style.display = 'block';
+      subbar.style.display = 'flex';
+      wrap.style.display = 'block';
+      newsBox.style.display = 'block';
+      newsBox.style.marginTop = '22px';
+      newsBox.style.paddingTop = '16px';
+      newsBox.style.borderTop = '2.5px double rgba(128,128,128,0.45)';
+      renderAllNewsSections(q, null, newsBox);
+
+      if (!zoomedState && !mapReady && !svgLoading) {
+        svgLoading = true;
+        tryLoadSvg(svgUrls, 0, wrap);
+      }
+    } else if (activeSection === 'maps') {
+      scoreboard.style.display = 'block';
+      subbar.style.display = 'flex';
+      wrap.style.display = 'block';
+      newsBox.style.display = 'none';
+
+      if (!zoomedState && !mapReady && !svgLoading) {
+        svgLoading = true;
+        tryLoadSvg(svgUrls, 0, wrap);
+      }
+    } else {
+      scoreboard.style.display = 'none';
+      subbar.style.display = 'none';
+      wrap.style.display = 'none';
+      newsBox.style.display = 'block';
+      newsBox.style.marginTop = '0';
+      newsBox.style.paddingTop = '0';
+      newsBox.style.borderTop = 'none';
+      renderAllNewsSections(q, headline, newsBox);
+    }
+
 }
-} else {
-scoreboard.style.display = 'none';
-subbar.style.display = 'none';
-wrap.style.display = 'none';
-newsBox.style.display = 'block';
-renderAllNewsSections(q, headline, newsBox);
-}
-}
-function renderAllNewsSections(q, headline, newsBox) {
-newsBox.textContent = '';
-var yr = Number(q.year) || 2021;
-var mo = Math.max(1, Math.min(12, Number(q.month) || 1));
-headline.style.cssText = 'font-family:Georgia,"Times New Roman",serif;font-size:2em;font-weight:700;line-height:1.15;margin:0 0 12px 0;';
-headline.textContent = 'National Briefing & News Dispatches';
+  function renderAllNewsSections(q, headline, newsBox) {
+    newsBox.textContent = '';
+
+    var yr = Number(q.year) || 2021;
+    var mo = Math.max(1, Math.min(12, Number(q.month) || 1));
+    if (headline) {
+      headline.style.cssText = 'font-family:Georgia,"Times New Roman",serif;font-size:2em;font-weight:700;line-height:1.15;margin:0 0 12px 0;';
+      headline.textContent = 'National Briefing & News Dispatches';
+    }
+
 var banner = document.createElement('div');
 banner.className = 'nyt-news-banner';
 var leftEdition = document.createElement('strong');
@@ -746,15 +769,18 @@ rangeNote.style.cssText = 'opacity:0.75;margin-left:5px;';
 keyDiv.appendChild(rangeNote);
 meta.appendChild(keyDiv);
 }
-function updateMap() {
-var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
-if (!drawer) return;
-if (activeSection === 'maps' && zoomedState) {
-window.openStateCountyView(zoomedState);
-return;
-}
-ensureDrawerContent(drawer);
-if (activeSection !== 'maps') return;
+  function updateMap() {
+    var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+    if (!drawer) return;
+
+    if ((activeSection === 'front' || activeSection === 'maps') && zoomedState) {
+      window.openStateCountyView(zoomedState);
+      return;
+    }
+
+    ensureDrawerContent(drawer);
+    if (activeSection === 'news') return;
+
 var q = getQ();
 var polling = getPolling();
 var svg = drawer.querySelector('.polling-map-svg-wrap svg');
