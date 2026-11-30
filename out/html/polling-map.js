@@ -55,8 +55,8 @@
 
   var mapReady = false;
   var svgLoading = false;
-  var activeSection = 'maps'; // 'maps' or 'news'
-  var activeTab = 'pres';     // 'pres', 'senate', 'gov'
+  var activeSection = 'maps';
+  var activeTab = 'pres';
   var activePalette = 'nyt';
   var wikiGranular = true;
   var isDarkMode = false;
@@ -214,17 +214,59 @@
     tip.appendChild(mRow);
   }
 
-  function addStyles() {
-    if (document.getElementById('polling-map-styles')) return;
-    var s = document.createElement('style');
-    s.id = 'polling-map-styles';
-    s.textContent =
-      '#polling-map-drawer,.polling-map-drawer{width:min(1120px,95vw) !important;height:min(90vh,920px) !important;top:5vh !important;right:2.5vw !important;overflow:auto !important;z-index:45 !important;padding:1.2em 1.6em !important;font-family:"Georgia","Times New Roman",Times,serif !important;box-shadow:0 12px 36px rgba(0,0,0,0.4) !important;transition:background-color 0.15s,color 0.15s}' +
-      '#polling-map-drawer.theme-light,.polling-map-drawer.theme-light{background:#ffffff !important;background-color:#ffffff !important;color:#121212 !important;border:1.5px solid #121212 !important}' +
-      '#polling-map-drawer.theme-light h1,#polling-map-drawer.theme-light h2,#polling-map-drawer.theme-light h3,#polling-map-drawer.theme-light p,#polling-map-drawer.theme-light span,#polling-map-drawer.theme-light div{color:inherit}' +
-      '#polling-map-drawer.theme-light button,#polling-map-drawer.theme-light select{background:#ffffff !important;color:#121212 !important;border:1px solid #cccccc !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;padding:4px 10px;cursor:pointer;font-size:12px;border-radius:2px}' +
-      '#polling-map-drawer.theme-light button:hover,#polling-map-drawer.theme-light select:hover{background:#f5f5f5 !important;border-color:#121212 !important}' +
-      '#polling-map-drawer.theme-light .nyt-sec-tab.active{background:#121212 !important;color:#ffffff !important;border-color:#121212 !important;font-weight:600}' +
+  function buildNytSectionIcon(iconType) {
+    var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '17');
+    svg.setAttribute('height', '17');
+    svg.style.cssText = 'flex-shrink:0;opacity:0.85;vertical-align:middle;';
+
+    var makeEl = function(tag, attrs) {
+      var el = document.createElementNS(ns, tag);
+      Object.keys(attrs).forEach(function(k) {
+        el.setAttribute(k, attrs[k]);
+      });
+      return el;
+    };
+
+    var strokeCol = 'currentColor';
+
+    if (iconType === 'globe') {
+      svg.appendChild(makeEl('circle', { cx: '12', cy: '12', r: '9.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
+      svg.appendChild(makeEl('ellipse', { cx: '12', cy: '12', rx: '4.5', ry: '9.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.3' }));
+      svg.appendChild(makeEl('line', { x1: '2.8', y1: '9', x2: '21.2', y2: '9', stroke: strokeCol, 'stroke-width': '1.2' }));
+      svg.appendChild(makeEl('line', { x1: '2.8', y1: '15', x2: '21.2', y2: '15', stroke: strokeCol, 'stroke-width': '1.2' }));
+    } else if (iconType === 'ballot') {
+      svg.appendChild(makeEl('rect', { x: '3.5', y: '10', width: '17', height: '10.5', rx: '1', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
+      svg.appendChild(makeEl('line', { x1: '7', y1: '13', x2: '17', y2: '13', stroke: strokeCol, 'stroke-width': '1.6' }));
+      svg.appendChild(makeEl('polygon', { points: '9,13 11,4 16,5.5 14,13', fill: 'none', stroke: strokeCol, 'stroke-width': '1.5' }));
+    } else if (iconType === 'capitol') {
+      svg.appendChild(makeEl('line', { x1: '12', y1: '2', x2: '12', y2: '5', stroke: strokeCol, 'stroke-width': '1.5' }));
+svg.appendChild(makeEl('path', { d: 'M7 11 C7 6.8, 17 6.8, 17 11 Z', fill: 'none', stroke: strokeCol, 'stroke-width': '1.5' }));
+svg.appendChild(makeEl('rect', { x: '5', y: '11', width: '14', height: '3.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.4' }));
+svg.appendChild(makeEl('rect', { x: '3', y: '14.5', width: '18', height: '5.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
+svg.appendChild(makeEl('line', { x1: '7', y1: '14.5', x2: '7', y2: '20', stroke: strokeCol, 'stroke-width': '1.3' }));
+svg.appendChild(makeEl('line', { x1: '12', y1: '14.5', x2: '12', y2: '20', stroke: strokeCol, 'stroke-width': '1.3' }));
+svg.appendChild(makeEl('line', { x1: '17', y1: '14.5', x2: '17', y2: '20', stroke: strokeCol, 'stroke-width': '1.3' }));
+} else {
+svg.appendChild(makeEl('rect', { x: '5', y: '3', width: '14', height: '18', rx: '1.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
+svg.appendChild(makeEl('line', { x1: '8.5', y1: '8', x2: '15.5', y2: '8', stroke: strokeCol, 'stroke-width': '1.4' }));
+svg.appendChild(makeEl('line', { x1: '8.5', y1: '12', x2: '15.5', y2: '12', stroke: strokeCol, 'stroke-width': '1.4' }));
+svg.appendChild(makeEl('line', { x1: '8.5', y1: '16', x2: '13', y2: '16', stroke: strokeCol, 'stroke-width': '1.4' }));
+}
+return svg;
+}
+function addStyles() {
+if (document.getElementById('polling-map-styles')) return;
+var s = document.createElement('style');
+s.id = 'polling-map-styles';
+s.textContent =
+'#polling-map-drawer,.polling-map-drawer{width:min(1120px,95vw) !important;height:min(90vh,920px) !important;top:5vh !important;right:2.5vw !important;overflow:auto !important;z-index:45 !important;padding:1.2em 1.6em !important;font-family:"Georgia","Times New Roman",Times,serif !important;box-shadow:0 12px 36px rgba(0,0,0,0.4) !important;transition:background-color 0.15s,color 0.15s}' +
+'#polling-map-drawer.theme-light,.polling-map-drawer.theme-light{background:#ffffff !important;background-color:#ffffff !important;color:#121212 !important;border:1.5px solid #121212 !important}' +
+'#polling-map-drawer.theme-light button,#polling-map-drawer.theme-light select{background:#ffffff !important;color:#121212 !important;border:1px solid #cccccc !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;padding:4px 10px;cursor:pointer;font-size:12px;border-radius:2px}' +
+'#polling-map-drawer.theme-light button:hover,#polling-map-drawer.theme-light select:hover{background:#f5f5f5 !important;border-color:#121212 !important}' +
+'#polling-map-drawer.theme-light .nyt-sec-tab.active{background:#121212 !important;color:#ffffff !important;border-color:#121212 !important;font-weight:600}' +
 '#polling-map-drawer.theme-light .nyt-race-tab{border:none !important;border-bottom:2px solid transparent !important;background:transparent !important;font-size:13px !important;padding:6px 12px !important;color:#555555 !important;border-radius:0 !important}' +
 '#polling-map-drawer.theme-light .nyt-race-tab.active{border-bottom:2.5px solid #121212 !important;color:#121212 !important;font-weight:700 !important}' +
 '#polling-map-drawer.theme-light .polling-map-svg-wrap{background:#ffffff !important;border-top:1px solid #e2e2e2 !important}' +
@@ -235,7 +277,6 @@
 '#polling-map-drawer.theme-light .nyt-news-panel{background:#faf9f6 !important;border:1px solid #d8d4c8 !important;border-top:3px solid #121212 !important}' +
 '#polling-map-drawer.theme-light .nyt-news-banner{border-top:2px solid #121212;border-bottom:1px solid #121212;background:#f7f6f2}' +
 '#polling-map-drawer.theme-dark,.polling-map-drawer.theme-dark{background:#121212 !important;background-color:#121212 !important;color:#f3f3f3 !important;border:1.5px solid #444444 !important}' +
-'#polling-map-drawer.theme-dark h1,#polling-map-drawer.theme-dark h2,#polling-map-drawer.theme-dark h3,#polling-map-drawer.theme-dark p,#polling-map-drawer.theme-dark span,#polling-map-drawer.theme-dark div{color:inherit}' +
 '#polling-map-drawer.theme-dark button,#polling-map-drawer.theme-dark select{background:#1e1e1e !important;color:#e5e5e5 !important;border:1px solid #444444 !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;padding:4px 10px;cursor:pointer;font-size:12px;border-radius:2px}' +
 '#polling-map-drawer.theme-dark button:hover,#polling-map-drawer.theme-dark select:hover{background:#2b2b2b !important;border-color:#ffffff !important}' +
 '#polling-map-drawer.theme-dark .nyt-sec-tab.active{background:#f3f3f3 !important;color:#121212 !important;border-color:#f3f3f3 !important;font-weight:600}' +
@@ -251,20 +292,7 @@
 '.nyt-masthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;padding-right:68px;border-bottom:1px solid rgba(128,128,128,0.28);margin-bottom:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}' +
 '.nyt-live-badge{display:inline-block;background:#c22d2d;color:#ffffff !important;font-weight:700;font-size:10px;letter-spacing:0.06em;padding:2px 5px;border-radius:2px;margin-right:7px;vertical-align:middle}' +
 '.nyt-section-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}' +
-'.nyt-headline{font-family:"Georgia","Times New Roman",Times,serif;font-size:2.05em;font-weight:700;line-height:1.12;margin:0 0 12px 0;letter-spacing:-0.015em}' +
-'.nyt-scoreboard{margin-bottom:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}' +
-'.nyt-score-nums{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px}' +
-'.nyt-big-num{font-size:2.35em;font-weight:800;line-height:1;letter-spacing:-0.02em}' +
-'.nyt-cand-sub{font-size:13px;font-weight:700;margin-top:2px}' +
-'.nyt-bar-wrap{position:relative;width:100%;height:12px;background:rgba(128,128,128,0.22);display:flex;overflow:hidden;border-radius:1px}' +
-'.nyt-bar-dem{height:100%;transition:width 0.25s ease}' +
-'.nyt-bar-rep{height:100%;margin-left:auto;transition:width 0.25s ease}' +
-'.nyt-bar-mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#121212;z-index:2}' +
-'#polling-map-drawer.theme-dark .nyt-bar-mid{background:#ffffff}' +
-'.nyt-bar-footer{display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:0.78;margin-top:3px}' +
 '.nyt-subbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(128,128,128,0.25);padding-top:6px;margin-bottom:8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}' +
-'.polling-map-key{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:11px}' +
-'.polling-map-swatch{display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.25);vertical-align:middle}' +
 '.polling-map-svg-wrap{width:100%;min-height:300px;overflow:auto;padding-top:6px}' +
 '.polling-map-svg-wrap svg{display:block;width:100%;max-width:960px;height:auto;margin:0 auto}' +
 '.polling-map-state{cursor:pointer;transition:opacity 0.1s}.polling-map-state:hover{opacity:0.84;stroke:#d97706 !important;stroke-width:1.6px !important}' +
@@ -276,9 +304,8 @@
 '.nyt-news-banner{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:14px;font-family:"Georgia","Times New Roman",Times,serif}' +
 '.nyt-news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;padding-bottom:10px}' +
 '.nyt-news-panel{padding:12px 14px;display:flex;flex-direction:column}' +
-'.nyt-news-panel-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(128,128,128,0.3);padding-bottom:6px;margin-bottom:10px}' +
-'.nyt-news-panel-title{font-family:"Georgia","Times New Roman",Times,serif;font-size:1.15em;font-weight:700;letter-spacing:0.01em;margin:0}' +
-'.nyt-news-panel-kicker{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#c22d2d}' +
+'.nyt-news-panel-head{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(128,128,128,0.3);padding-bottom:7px;margin-bottom:10px}' +
+'.nyt-news-panel-title{font-family:"Georgia","Times New Roman",Times,serif;font-size:1.18em;font-weight:700;letter-spacing:0.01em;margin:0}' +
 '.nyt-news-panel-body{max-height:245px;overflow-y:auto;padding-right:6px;font-family:"Georgia","Times New Roman",Times,serif;font-size:0.97em;line-height:1.58}' +
 '.nyt-news-story-item{padding-bottom:10px;margin-bottom:10px;border-bottom:1px dashed rgba(128,128,128,0.28)}' +
 '.nyt-news-story-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}';
@@ -511,6 +538,7 @@ function renderAllNewsSections(q, headline, newsBox) {
 newsBox.textContent = '';
 var yr = Number(q.year) || 2021;
 var mo = Math.max(1, Math.min(12, Number(q.month) || 1));
+headline.style.cssText = 'font-family:Georgia,"Times New Roman",serif;font-size:2em;font-weight:700;line-height:1.15;margin:0 0 12px 0;';
 headline.textContent = 'National Briefing & News Dispatches';
 var banner = document.createElement('div');
 banner.className = 'nyt-news-banner';
@@ -525,7 +553,12 @@ rightMeta.textContent = 'Washington · Campaigns · Policy · World';
 banner.appendChild(leftEdition);
 banner.appendChild(rightMeta);
 newsBox.appendChild(banner);
-
+var categories = [
+{ heading: 'Electoral News', icon: 'ballot' },
+{ heading: 'Republican News', icon: 'capitol' },
+{ heading: 'Policy News', icon: 'policy' },
+{ heading: 'Foreign News', icon: 'globe' }
+];
 var box = document.querySelector('.scrollable-box');
 var pCloseRe = new RegExp('\x3c/p\x3e', 'gi');
 var tagRe = new RegExp('\x3c[^\x3e]\x3e', 'g');
@@ -537,14 +570,11 @@ var panel = document.createElement('div');
 panel.className = 'nyt-news-panel';
 var pHead = document.createElement('div');
 pHead.className = 'nyt-news-panel-head';
+pHead.appendChild(buildNytSectionIcon(cat.icon));
 var pTitle = document.createElement('h3');
 pTitle.className = 'nyt-news-panel-title';
 pTitle.textContent = cat.heading;
-var pKicker = document.createElement('span');
-pKicker.className = 'nyt-news-panel-kicker';
-pKicker.textContent = cat.kicker;
 pHead.appendChild(pTitle);
-pHead.appendChild(pKicker);
 panel.appendChild(pHead);
 var pBody = document.createElement('div');
 pBody.className = 'nyt-news-panel-body';
@@ -597,157 +627,124 @@ grid.appendChild(panel);
 newsBox.appendChild(grid);
 }
 function renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount) {
-  function renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount) {
-    var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
-    if (!drawer) return;
-
-    var headline = drawer.querySelector('.nyt-headline');
-    var scoreboard = drawer.querySelector('.nyt-scoreboard');
-    if (!headline || !scoreboard) return;
-
-    headline.style.cssText = 'font-family:Georgia,"Times New Roman",serif;font-size:2em;font-weight:700;line-height:1.15;margin:0 0 12px 0;';
-
-    var presCands = (q.candidates && q.candidates.pres) || { dem: 'Democrat', rep: 'Republican' };
-    var demName = (presCands.dem && presCands.dem !== 'Generic Democrat') ? presCands.dem : 'Democrat';
-    var repName = (presCands.rep && presCands.rep !== 'Generic Republican') ? presCands.rep : 'Republican';
-
-    var demCol = isDarkMode ? '#60a5fa' : '#135087';
-    var repCol = isDarkMode ? '#f87171' : '#991b1b';
-
-    if (activeTab === 'pres') {
-      var leaderText = demTotal >= 270
-        ? demName + ' Leads With ' + demTotal + ' Electoral Votes'
-        : repTotal >= 270
-          ? repName + ' Leads With ' + repTotal + ' Electoral Votes'
-          : 'Electoral Map Tied at ' + demTotal + ' Votes';
-      headline.textContent = 'Presidential Polling Projections: ' + leaderText;
-    } else if (activeTab === 'senate') {
-      var curDemSen = Number(q.dem_senate_seats) || 50;
-      var diff = demTotal - curDemSen;
-      var diffStr = diff > 0 ? ' (+' + diff + ')' : diff < 0 ? ' (' + diff + ')' : '';
-      headline.textContent = 'U.S. Senate Projections: ' + (demTotal >= 51 ? 'Democrats Projected at ' + demTotal + ' Seats' + diffStr : 'Republicans Projected at ' + repTotal + ' Seats');
-    } else {
-      headline.textContent = 'Gubernatorial Projections: ' + demTotal + ' Democratic · ' + repTotal + ' Republican';
-    }
-
-    scoreboard.textContent = '';
-    scoreboard.style.cssText = 'margin-bottom:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;';
-
-    var numsRow = document.createElement('div');
-    numsRow.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5px;';
-
-    var leftSide = document.createElement('div');
-    var dBig = document.createElement('div');
-    dBig.style.cssText = 'font-size:2.4em;font-weight:800;line-height:1;letter-spacing:-0.02em;color:' + demCol + ';';
-    dBig.textContent = String(demTotal);
-    var dSub = document.createElement('div');
-    dSub.style.cssText = 'font-size:13px;font-weight:700;margin-top:3px;color:' + demCol + ';';
-    dSub.textContent = (activeTab === 'pres' ? demName : 'Democrats') + (demTotal >= (activeTab === 'pres' ? 270 : activeTab === 'senate' ? 51 : 999) ? ' ✓' : '');
-    leftSide.appendChild(dBig);
-    leftSide.appendChild(dSub);
-
-    var rightSide = document.createElement('div');
-    rightSide.style.cssText = 'text-align:right;';
-    var rBig = document.createElement('div');
-    rBig.style.cssText = 'font-size:2.4em;font-weight:800;line-height:1;letter-spacing:-0.02em;color:' + repCol + ';';
-    rBig.textContent = String(repTotal);
-    var rSub = document.createElement('div');
-    rSub.style.cssText = 'font-size:13px;font-weight:700;margin-top:3px;color:' + repCol + ';';
-    rSub.textContent = (repTotal >= (activeTab === 'pres' ? 270 : activeTab === 'senate' ? 51 : 999) ? '✓ ' : '') + (activeTab === 'pres' ? repName : 'Republicans');
-    rightSide.appendChild(rBig);
-    rightSide.appendChild(rSub);
-
-    numsRow.appendChild(leftSide);
-    numsRow.appendChild(rightSide);
-    scoreboard.appendChild(numsRow);
-
-    var maxTotal = Math.max(1, demTotal + repTotal);
-    var barWrap = document.createElement('div');
-    barWrap.style.cssText = 'position:relative;width:100%;height:12px;background:rgba(128,128,128,0.22);display:flex;overflow:hidden;border-radius:1px;';
-
-    var barDem = document.createElement('div');
-    barDem.style.cssText = 'height:100%;transition:width 0.25s ease;width:' + ((demTotal / maxTotal) * 100).toFixed(2) + '%;background-color:' + demCol + ';';
-
-    var barMid = document.createElement('div');
-    barMid.style.cssText = 'position:absolute;left:50%;top:0;bottom:0;width:2px;z-index:2;background:' + (isDarkMode ? '#ffffff' : '#121212') + ';';
-
-    var barRep = document.createElement('div');
-    barRep.style.cssText = 'height:100%;margin-left:auto;transition:width 0.25s ease;width:' + ((repTotal / maxTotal) * 100).toFixed(2) + '%;background-color:' + repCol + ';';
-
-    barWrap.appendChild(barDem);
-    barWrap.appendChild(barMid);
-    barWrap.appendChild(barRep);
-    scoreboard.appendChild(barWrap);
-
-    var barFoot = document.createElement('div');
-    barFoot.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:0.82;margin-top:4px;';
-
-    var leftNote = document.createElement('span');
-    leftNote.textContent = 'Click any state to inspect county-level shifts';
-
-    var midNote = document.createElement('strong');
-    midNote.textContent = activeTab === 'pres' ? '270 TO WIN' : activeTab === 'senate' ? '51 FOR MAJORITY' : 'ACTIVE RACES';
-
-    var rightNote = document.createElement('span');
-    rightNote.textContent = tippingText + 'Tossups (<2%): ' + tossupCount;
-
-    barFoot.appendChild(leftNote);
-    barFoot.appendChild(midNote);
-    barFoot.appendChild(rightNote);
-    scoreboard.appendChild(barFoot);
-  }
-
-  function renderPaletteLegend(meta) {
-    if (!meta) return;
-    meta.textContent = '';
-    var pal = palettes[activePalette] || palettes.nyt;
-
-    var keyDiv = document.createElement('div');
-    keyDiv.style.cssText = 'display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:11px;';
-
-    var dLbl = document.createElement('strong');
-    dLbl.textContent = 'D: ';
-    keyDiv.appendChild(dLbl);
-
-    var dSwatches = (activePalette === 'wiki' && wikiGranular)
-      ? pal.dem8.slice().reverse()
-      : pal.dem.slice().reverse();
-
-    dSwatches.forEach(function(col) {
-      var sw = document.createElement('span');
-      sw.style.cssText = 'display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.28);background-color:' + col + ';';
-      keyDiv.appendChild(sw);
-    });
-
-    var sep = document.createElement('span');
-    sep.textContent = ' | ';
-    sep.style.cssText = 'opacity:0.5;margin:0 5px;';
-    keyDiv.appendChild(sep);
-
-    var rLbl = document.createElement('strong');
-    rLbl.textContent = 'R: ';
-    keyDiv.appendChild(rLbl);
-
-    var rSwatches = (activePalette === 'wiki' && wikiGranular)
-      ? pal.rep8.slice().reverse()
-      : pal.rep.slice().reverse();
-
-    rSwatches.forEach(function(col) {
-      var sw = document.createElement('span');
-      sw.style.cssText = 'display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.28);background-color:' + col + ';';
-      keyDiv.appendChild(sw);
-    });
-
-    var rangeNote = document.createElement('span');
-    rangeNote.textContent = (activePalette === 'wiki' && wikiGranular)
-      ? ' (40+ / 30 / 20 / 15 / 10 / 5 / 2 / <2)'
-      : ' (15+ / 5–15 / 1–5 / <1)';
-    rangeNote.style.cssText = 'opacity:0.75;margin-left:5px;';
-    keyDiv.appendChild(rangeNote);
-
-    meta.appendChild(keyDiv);
-  }
-
+var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+if (!drawer) return;
+var headline = drawer.querySelector('.nyt-headline');
+var scoreboard = drawer.querySelector('.nyt-scoreboard');
+if (!headline || !scoreboard) return;
+headline.style.cssText = 'font-family:Georgia,"Times New Roman",serif;font-size:2em;font-weight:700;line-height:1.15;margin:0 0 12px 0;';
+var presCands = (q.candidates && q.candidates.pres) || { dem: 'Democrat', rep: 'Republican' };
+var demName = (presCands.dem && presCands.dem !== 'Generic Democrat') ? presCands.dem : 'Democrat';
+var repName = (presCands.rep && presCands.rep !== 'Generic Republican') ? presCands.rep : 'Republican';
+var demCol = isDarkMode ? '#60a5fa' : '#135087';
+var repCol = isDarkMode ? '#f87171' : '#991b1b';
+if (activeTab === 'pres') {
+var leaderText = demTotal >= 270
+? demName + ' Leads With ' + demTotal + ' Electoral Votes'
+: repTotal >= 270
+? repName + ' Leads With ' + repTotal + ' Electoral Votes'
+: 'Electoral Map Tied at ' + demTotal + ' Votes';
+headline.textContent = 'Presidential Polling Projections: ' + leaderText;
+} else if (activeTab === 'senate') {
+var curDemSen = Number(q.dem_senate_seats) || 50;
+var diff = demTotal - curDemSen;
+var diffStr = diff > 0 ? ' (+' + diff + ')' : diff < 0 ? ' (' + diff + ')' : '';
+headline.textContent = 'U.S. Senate Projections: ' + (demTotal >= 51 ? 'Democrats Projected at ' + demTotal + ' Seats' + diffStr : 'Republicans Projected at ' + repTotal + ' Seats');
+} else {
+headline.textContent = 'Gubernatorial Projections: ' + demTotal + ' Democratic · ' + repTotal + ' Republican';
+}
+scoreboard.textContent = '';
+scoreboard.style.cssText = 'margin-bottom:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;';
+var numsRow = document.createElement('div');
+numsRow.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5px;';
+var leftSide = document.createElement('div');
+var dBig = document.createElement('div');
+dBig.style.cssText = 'font-size:2.4em;font-weight:800;line-height:1;letter-spacing:-0.02em;color:' + demCol + ';';
+dBig.textContent = String(demTotal);
+var dSub = document.createElement('div');
+dSub.style.cssText = 'font-size:13px;font-weight:700;margin-top:3px;color:' + demCol + ';';
+dSub.textContent = (activeTab === 'pres' ? demName : 'Democrats') + (demTotal >= (activeTab === 'pres' ? 270 : activeTab === 'senate' ? 51 : 999) ? ' ✓' : '');
+leftSide.appendChild(dBig);
+leftSide.appendChild(dSub);
+var rightSide = document.createElement('div');
+rightSide.style.cssText = 'text-align:right;';
+var rBig = document.createElement('div');
+rBig.style.cssText = 'font-size:2.4em;font-weight:800;line-height:1;letter-spacing:-0.02em;color:' + repCol + ';';
+rBig.textContent = String(repTotal);
+var rSub = document.createElement('div');
+rSub.style.cssText = 'font-size:13px;font-weight:700;margin-top:3px;color:' + repCol + ';';
+rSub.textContent = (repTotal >= (activeTab === 'pres' ? 270 : activeTab === 'senate' ? 51 : 999) ? '✓ ' : '') + (activeTab === 'pres' ? repName : 'Republicans');
+rightSide.appendChild(rBig);
+rightSide.appendChild(rSub);
+numsRow.appendChild(leftSide);
+numsRow.appendChild(rightSide);
+scoreboard.appendChild(numsRow);
+var maxTotal = Math.max(1, demTotal + repTotal);
+var barWrap = document.createElement('div');
+barWrap.style.cssText = 'position:relative;width:100%;height:14px;background:rgba(128,128,128,0.22);display:flex;overflow:hidden;border-radius:2px;margin:4px 0;';
+var barDem = document.createElement('div');
+barDem.style.cssText = 'height:100%;transition:width 0.25s ease;width:' + ((demTotal / maxTotal) * 100).toFixed(2) + '%;background-color:' + demCol + ';';
+var barMid = document.createElement('div');
+barMid.style.cssText = 'position:absolute;left:50%;top:0;bottom:0;width:2px;z-index:2;background:' + (isDarkMode ? '#ffffff' : '#121212') + ';';
+var barRep = document.createElement('div');
+barRep.style.cssText = 'height:100%;margin-left:auto;transition:width 0.25s ease;width:' + ((repTotal / maxTotal) * 100).toFixed(2) + '%;background-color:' + repCol + ';';
+barWrap.appendChild(barDem);
+barWrap.appendChild(barMid);
+barWrap.appendChild(barRep);
+scoreboard.appendChild(barWrap);
+var barFoot = document.createElement('div');
+barFoot.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:0.85;margin-top:3px;';
+var leftNote = document.createElement('span');
+leftNote.textContent = 'Click any state to inspect county-level shifts';
+var midNote = document.createElement('strong');
+midNote.style.cssText = 'letter-spacing:0.04em;';
+midNote.textContent = activeTab === 'pres' ? '▲ 270 TO WIN' : activeTab === 'senate' ? '▲ 51 FOR MAJORITY' : 'ACTIVE RACES';
+var rightNote = document.createElement('span');
+rightNote.textContent = tippingText + 'Tossups (<2%): ' + tossupCount;
+barFoot.appendChild(leftNote);
+barFoot.appendChild(midNote);
+barFoot.appendChild(rightNote);
+scoreboard.appendChild(barFoot);
+}
+function renderPaletteLegend(meta) {
+if (!meta) return;
+meta.textContent = '';
+var pal = palettes[activePalette] || palettes.nyt;
+var keyDiv = document.createElement('div');
+keyDiv.style.cssText = 'display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:11px;';
+var dLbl = document.createElement('strong');
+dLbl.textContent = 'D: ';
+keyDiv.appendChild(dLbl);
+var dSwatches = (activePalette === 'wiki' && wikiGranular)
+? pal.dem8.slice().reverse()
+: pal.dem.slice().reverse();
+dSwatches.forEach(function(col) {
+var sw = document.createElement('span');
+sw.style.cssText = 'display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.28);background-color:' + col + ';';
+keyDiv.appendChild(sw);
+});
+var sep = document.createElement('span');
+sep.textContent = ' | ';
+sep.style.cssText = 'opacity:0.5;margin:0 5px;';
+keyDiv.appendChild(sep);
+var rLbl = document.createElement('strong');
+rLbl.textContent = 'R: ';
+keyDiv.appendChild(rLbl);
+var rSwatches = (activePalette === 'wiki' && wikiGranular)
+? pal.rep8.slice().reverse()
+: pal.rep.slice().reverse();
+rSwatches.forEach(function(col) {
+var sw = document.createElement('span');
+sw.style.cssText = 'display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.28);background-color:' + col + ';';
+keyDiv.appendChild(sw);
+});
+var rangeNote = document.createElement('span');
+rangeNote.textContent = (activePalette === 'wiki' && wikiGranular)
+? ' (40+ / 30 / 20 / 15 / 10 / 5 / 2 / <2)'
+: ' (15+ / 5–15 / 1–5 / <1)';
+rangeNote.style.cssText = 'opacity:0.75;margin-left:5px;';
+keyDiv.appendChild(rangeNote);
+meta.appendChild(keyDiv);
 }
 function updateMap() {
 var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
@@ -874,9 +871,6 @@ updateMap();
 })
 .catch(function() { tryLoadSvg(urls, idx + 1, wrap); });
 }
-// ============================================================================
-// TPP / NYT-STYLE STATE -> COUNTY ZOOM & DEMOGRAPHIC SIMULATOR
-// ============================================================================
 var stateFips = {
 AL:'01',AK:'02',AZ:'04',AR:'05',CA:'06',CO:'08',CT:'09',DE:'10',DC:'11',
 FL:'12',GA:'13',HI:'15',ID:'16',IL:'17',IN:'18',IA:'19',KS:'20',KY:'21',
@@ -1092,9 +1086,6 @@ document.addEventListener('DOMContentLoaded', initObserver);
 } else {
 initObserver();
 }
-// ============================================================================
-// U.S. ECONOMIC HISTORY DASHBOARD MODAL
-// ============================================================================
 var monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function ensureHistory(q) {
 var curInf = Number(q.inflation !== undefined ? q.inflation : 1.4);
