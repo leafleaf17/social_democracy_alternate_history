@@ -525,12 +525,7 @@ rightMeta.textContent = 'Washington · Campaigns · Policy · World';
 banner.appendChild(leftEdition);
 banner.appendChild(rightMeta);
 newsBox.appendChild(banner);
-var categories = [
-{ heading: 'Electoral News', kicker: 'CAMPAIGNS & PRIMARIES' },
-{ heading: 'Republican News', kicker: 'OPPOSITION & GOP' },
-{ heading: 'Policy News', kicker: 'DOMESTIC & ECONOMY' },
-{ heading: 'Foreign News', kicker: 'WORLD & DIPLOMACY' }
-];
+
 var box = document.querySelector('.scrollable-box');
 var pCloseRe = new RegExp('\x3c/p\x3e', 'gi');
 var tagRe = new RegExp('\x3c[^\x3e]\x3e', 'g');
