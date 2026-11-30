@@ -220,7 +220,6 @@
     s.id = 'polling-map-styles';
     s.textContent =
       '#polling-map-drawer,.polling-map-drawer{width:min(1120px,95vw) !important;height:min(90vh,920px) !important;top:5vh !important;right:2.5vw !important;overflow:auto !important;z-index:45 !important;padding:1.2em 1.6em !important;font-family:"Georgia","Times New Roman",Times,serif !important;box-shadow:0 12px 36px rgba(0,0,0,0.4) !important;transition:background-color 0.15s,color 0.15s}' +
-      /* NYT Crisp White Light Mode */
       '#polling-map-drawer.theme-light,.polling-map-drawer.theme-light{background:#ffffff !important;background-color:#ffffff !important;color:#121212 !important;border:1.5px solid #121212 !important}' +
       '#polling-map-drawer.theme-light h1,#polling-map-drawer.theme-light h2,#polling-map-drawer.theme-light h3,#polling-map-drawer.theme-light p,#polling-map-drawer.theme-light span,#polling-map-drawer.theme-light div{color:inherit}' +
       '#polling-map-drawer.theme-light button,#polling-map-drawer.theme-light select{background:#ffffff !important;color:#121212 !important;border:1px solid #cccccc !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;padding:4px 10px;cursor:pointer;font-size:12px;border-radius:2px}' +
@@ -235,7 +234,6 @@
 '#polling-map-drawer.theme-light .polling-map-tooltip{background:#ffffff !important;color:#121212 !important;border:1px solid #121212 !important;box-shadow:0 4px 14px rgba(0,0,0,0.18)}' +
 '#polling-map-drawer.theme-light .nyt-news-panel{background:#faf9f6 !important;border:1px solid #d8d4c8 !important;border-top:3px solid #121212 !important}' +
 '#polling-map-drawer.theme-light .nyt-news-banner{border-top:2px solid #121212;border-bottom:1px solid #121212;background:#f7f6f2}' +
-/* NYT Dark Mode /
 '#polling-map-drawer.theme-dark,.polling-map-drawer.theme-dark{background:#121212 !important;background-color:#121212 !important;color:#f3f3f3 !important;border:1.5px solid #444444 !important}' +
 '#polling-map-drawer.theme-dark h1,#polling-map-drawer.theme-dark h2,#polling-map-drawer.theme-dark h3,#polling-map-drawer.theme-dark p,#polling-map-drawer.theme-dark span,#polling-map-drawer.theme-dark div{color:inherit}' +
 '#polling-map-drawer.theme-dark button,#polling-map-drawer.theme-dark select{background:#1e1e1e !important;color:#e5e5e5 !important;border:1px solid #444444 !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;padding:4px 10px;cursor:pointer;font-size:12px;border-radius:2px}' +
@@ -250,7 +248,6 @@
 '#polling-map-drawer.theme-dark .polling-map-tooltip{background:#1c1c1c !important;color:#f3f3f3 !important;border:1px solid #777777 !important;box-shadow:0 4px 16px rgba(0,0,0,0.65)}' +
 '#polling-map-drawer.theme-dark .nyt-news-panel{background:#181818 !important;border:1px solid #333333 !important;border-top:3px solid #e5e5e5 !important}' +
 '#polling-map-drawer.theme-dark .nyt-news-banner{border-top:2px solid #e5e5e5;border-bottom:1px solid #444444;background:#191919}' +
-/ NYT Structural Classes /
 '.nyt-masthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;padding-right:68px;border-bottom:1px solid rgba(128,128,128,0.28);margin-bottom:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}' +
 '.nyt-live-badge{display:inline-block;background:#c22d2d;color:#ffffff !important;font-weight:700;font-size:10px;letter-spacing:0.06em;padding:2px 5px;border-radius:2px;margin-right:7px;vertical-align:middle}' +
 '.nyt-section-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}' +
@@ -276,7 +273,6 @@
 '.nyt-county-header-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 12px;margin-bottom:8px;border-left:3.5px solid #135087;background:rgba(128,128,128,0.08);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}' +
 '.polling-map-tooltip{display:none;position:absolute;z-index:10;white-space:normal;padding:0.55em 0.8em;max-width:270px;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;pointer-events:none}' +
 '.polling-map-tooltip.visible{display:block}' +
-/ Unified Newspaper News Grid */
 '.nyt-news-banner{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:14px;font-family:"Georgia","Times New Roman",Times,serif}' +
 '.nyt-news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;padding-bottom:10px}' +
 '.nyt-news-panel{padding:12px 14px;display:flex;flex-direction:column}' +
