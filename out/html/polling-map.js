@@ -606,133 +606,157 @@ grid.appendChild(panel);
 newsBox.appendChild(grid);
 }
 function renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount) {
-var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
-if (!drawer) return;
-var headline = drawer.querySelector('.nyt-headline');
-var scoreboard = drawer.querySelector('.nyt-scoreboard');
-if (!headline || !scoreboard) return;
-var presCands = (q.candidates && q.candidates.pres) || { dem: 'Democrat', rep: 'Republican' };
-var demName = (presCands.dem && presCands.dem !== 'Generic Democrat') ? presCands.dem : 'Democrat';
-var repName = (presCands.rep && presCands.rep !== 'Generic Republican') ? presCands.rep : 'Republican';
-var demCol = isDarkMode ? '#60a5fa' : '#135087';
-var repCol = isDarkMode ? '#f87171' : '#991b1b';
-if (activeTab === 'pres') {
-var leaderText = demTotal >= 270
-? demName + ' Leads With ' + demTotal + ' Electoral Votes'
-: repTotal >= 270
-? repName + ' Leads With ' + repTotal + ' Electoral Votes'
-: 'Electoral Map Tied at ' + demTotal + ' Votes';
-headline.textContent = 'Presidential Polling Projections: ' + leaderText;
-} else if (activeTab === 'senate') {
-var curDemSen = Number(q.dem_senate_seats) || 50;
-var diff = demTotal - curDemSen;
-var diffStr = diff > 0 ? ' (+' + diff + ')' : diff < 0 ? ' (' + diff + ')' : '';
-headline.textContent = 'U.S. Senate Projections: ' + (demTotal >= 51 ? 'Democrats Projected at ' + demTotal + ' Seats' + diffStr : 'Republicans Projected at ' + repTotal + ' Seats');
-} else {
-headline.textContent = 'Gubernatorial Projections: ' + demTotal + ' Democratic · ' + repTotal + ' Republican';
-}
-scoreboard.textContent = '';
-var numsRow = document.createElement('div');
-numsRow.className = 'nyt-score-nums';
-var leftSide = document.createElement('div');
-var dBig = document.createElement('div');
-dBig.className = 'nyt-big-num';
-dBig.style.color = demCol;
-dBig.textContent = String(demTotal);
-var dSub = document.createElement('div');
-dSub.className = 'nyt-cand-sub';
-dSub.style.color = demCol;
-dSub.textContent = (activeTab === 'pres' ? demName : 'Democrats') + (demTotal >= (activeTab === 'pres' ? 270 : activeTab === 'senate' ? 51 : 999) ? ' ✓' : '');
-leftSide.appendChild(dBig);
-leftSide.appendChild(dSub);
-var rightSide = document.createElement('div');
-rightSide.style.textAlign = 'right';
-var rBig = document.createElement('div');
-rBig.className = 'nyt-big-num';
-rBig.style.color = repCol;
-rBig.textContent = String(repTotal);
-var rSub = document.createElement('div');
-rSub.className = 'nyt-cand-sub';
-rSub.style.color = repCol;
-rSub.textContent = (repTotal >= (activeTab === 'pres' ? 270 : activeTab === 'senate' ? 51 : 999) ? '✓ ' : '') + (activeTab === 'pres' ? repName : 'Republicans');
-rightSide.appendChild(rBig);
-rightSide.appendChild(rSub);
-numsRow.appendChild(leftSide);
-numsRow.appendChild(rightSide);
-scoreboard.appendChild(numsRow);
-var maxTotal = Math.max(1, demTotal + repTotal);
-var barWrap = document.createElement('div');
-barWrap.className = 'nyt-bar-wrap';
-var barDem = document.createElement('div');
-barDem.className = 'nyt-bar-dem';
-barDem.style.width = ((demTotal / maxTotal) * 100).toFixed(2) + '%';
-barDem.style.backgroundColor = demCol;
-var barMid = document.createElement('div');
-barMid.className = 'nyt-bar-mid';
-var barRep = document.createElement('div');
-barRep.className = 'nyt-bar-rep';
-barRep.style.width = ((repTotal / maxTotal) * 100).toFixed(2) + '%';
-barRep.style.backgroundColor = repCol;
-barWrap.appendChild(barDem);
-barWrap.appendChild(barMid);
-barWrap.appendChild(barRep);
-scoreboard.appendChild(barWrap);
-var barFoot = document.createElement('div');
-barFoot.className = 'nyt-bar-footer';
-var leftNote = document.createElement('span');
-leftNote.textContent = 'Click any state to inspect county-level shifts';
-var midNote = document.createElement('strong');
-midNote.textContent = activeTab === 'pres' ? '270 TO WIN' : activeTab === 'senate' ? '51 FOR MAJORITY' : 'ACTIVE RACES';
-var rightNote = document.createElement('span');
-rightNote.textContent = tippingText + 'Tossups (<2%): ' + tossupCount;
-barFoot.appendChild(leftNote);
-barFoot.appendChild(midNote);
-barFoot.appendChild(rightNote);
-scoreboard.appendChild(barFoot);
-}
-function renderPaletteLegend(meta) {
-if (!meta) return;
-meta.textContent = '';
-var pal = palettes[activePalette] || palettes.nyt;
-var keyDiv = document.createElement('div');
-keyDiv.className = 'polling-map-key';
-var dLbl = document.createElement('strong');
-dLbl.textContent = 'D: ';
-keyDiv.appendChild(dLbl);
-var dSwatches = (activePalette === 'wiki' && wikiGranular)
-? pal.dem8.slice().reverse()
-: pal.dem.slice().reverse();
-dSwatches.forEach(function(col) {
-var sw = document.createElement('span');
-sw.className = 'polling-map-swatch';
-sw.style.backgroundColor = col;
-keyDiv.appendChild(sw);
-});
-var sep = document.createElement('span');
-sep.textContent = ' | ';
-sep.style.opacity = '0.5';
-sep.style.margin = '0 5px';
-keyDiv.appendChild(sep);
-var rLbl = document.createElement('strong');
-rLbl.textContent = 'R: ';
-keyDiv.appendChild(rLbl);
-var rSwatches = (activePalette === 'wiki' && wikiGranular)
-? pal.rep8.slice().reverse()
-: pal.rep.slice().reverse();
-rSwatches.forEach(function(col) {
-var sw = document.createElement('span');
-sw.className = 'polling-map-swatch';
-sw.style.backgroundColor = col;
-keyDiv.appendChild(sw);
-});
-var rangeNote = document.createElement('span');
-rangeNote.textContent = (activePalette === 'wiki' && wikiGranular)
-? ' (40+ / 30 / 20 / 15 / 10 / 5 / 2 / <2)'
-: ' (15+ / 5–15 / 1–5 / <1)';
-rangeNote.style.opacity = '0.75';
-rangeNote.style.marginLeft = '5px';
-keyDiv.appendChild(rangeNote);
-meta.appendChild(keyDiv);
+  function renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount) {
+    var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+    if (!drawer) return;
+
+    var headline = drawer.querySelector('.nyt-headline');
+    var scoreboard = drawer.querySelector('.nyt-scoreboard');
+    if (!headline || !scoreboard) return;
+
+    headline.style.cssText = 'font-family:Georgia,"Times New Roman",serif;font-size:2em;font-weight:700;line-height:1.15;margin:0 0 12px 0;';
+
+    var presCands = (q.candidates && q.candidates.pres) || { dem: 'Democrat', rep: 'Republican' };
+    var demName = (presCands.dem && presCands.dem !== 'Generic Democrat') ? presCands.dem : 'Democrat';
+    var repName = (presCands.rep && presCands.rep !== 'Generic Republican') ? presCands.rep : 'Republican';
+
+    var demCol = isDarkMode ? '#60a5fa' : '#135087';
+    var repCol = isDarkMode ? '#f87171' : '#991b1b';
+
+    if (activeTab === 'pres') {
+      var leaderText = demTotal >= 270
+        ? demName + ' Leads With ' + demTotal + ' Electoral Votes'
+        : repTotal >= 270
+          ? repName + ' Leads With ' + repTotal + ' Electoral Votes'
+          : 'Electoral Map Tied at ' + demTotal + ' Votes';
+      headline.textContent = 'Presidential Polling Projections: ' + leaderText;
+    } else if (activeTab === 'senate') {
+      var curDemSen = Number(q.dem_senate_seats) || 50;
+      var diff = demTotal - curDemSen;
+      var diffStr = diff > 0 ? ' (+' + diff + ')' : diff < 0 ? ' (' + diff + ')' : '';
+      headline.textContent = 'U.S. Senate Projections: ' + (demTotal >= 51 ? 'Democrats Projected at ' + demTotal + ' Seats' + diffStr : 'Republicans Projected at ' + repTotal + ' Seats');
+    } else {
+      headline.textContent = 'Gubernatorial Projections: ' + demTotal + ' Democratic · ' + repTotal + ' Republican';
+    }
+
+    scoreboard.textContent = '';
+    scoreboard.style.cssText = 'margin-bottom:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;';
+
+    var numsRow = document.createElement('div');
+    numsRow.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5px;';
+
+    var leftSide = document.createElement('div');
+    var dBig = document.createElement('div');
+    dBig.style.cssText = 'font-size:2.4em;font-weight:800;line-height:1;letter-spacing:-0.02em;color:' + demCol + ';';
+    dBig.textContent = String(demTotal);
+    var dSub = document.createElement('div');
+    dSub.style.cssText = 'font-size:13px;font-weight:700;margin-top:3px;color:' + demCol + ';';
+    dSub.textContent = (activeTab === 'pres' ? demName : 'Democrats') + (demTotal >= (activeTab === 'pres' ? 270 : activeTab === 'senate' ? 51 : 999) ? ' ✓' : '');
+    leftSide.appendChild(dBig);
+    leftSide.appendChild(dSub);
+
+    var rightSide = document.createElement('div');
+    rightSide.style.cssText = 'text-align:right;';
+    var rBig = document.createElement('div');
+    rBig.style.cssText = 'font-size:2.4em;font-weight:800;line-height:1;letter-spacing:-0.02em;color:' + repCol + ';';
+    rBig.textContent = String(repTotal);
+    var rSub = document.createElement('div');
+    rSub.style.cssText = 'font-size:13px;font-weight:700;margin-top:3px;color:' + repCol + ';';
+    rSub.textContent = (repTotal >= (activeTab === 'pres' ? 270 : activeTab === 'senate' ? 51 : 999) ? '✓ ' : '') + (activeTab === 'pres' ? repName : 'Republicans');
+    rightSide.appendChild(rBig);
+    rightSide.appendChild(rSub);
+
+    numsRow.appendChild(leftSide);
+    numsRow.appendChild(rightSide);
+    scoreboard.appendChild(numsRow);
+
+    var maxTotal = Math.max(1, demTotal + repTotal);
+    var barWrap = document.createElement('div');
+    barWrap.style.cssText = 'position:relative;width:100%;height:12px;background:rgba(128,128,128,0.22);display:flex;overflow:hidden;border-radius:1px;';
+
+    var barDem = document.createElement('div');
+    barDem.style.cssText = 'height:100%;transition:width 0.25s ease;width:' + ((demTotal / maxTotal) * 100).toFixed(2) + '%;background-color:' + demCol + ';';
+
+    var barMid = document.createElement('div');
+    barMid.style.cssText = 'position:absolute;left:50%;top:0;bottom:0;width:2px;z-index:2;background:' + (isDarkMode ? '#ffffff' : '#121212') + ';';
+
+    var barRep = document.createElement('div');
+    barRep.style.cssText = 'height:100%;margin-left:auto;transition:width 0.25s ease;width:' + ((repTotal / maxTotal) * 100).toFixed(2) + '%;background-color:' + repCol + ';';
+
+    barWrap.appendChild(barDem);
+    barWrap.appendChild(barMid);
+    barWrap.appendChild(barRep);
+    scoreboard.appendChild(barWrap);
+
+    var barFoot = document.createElement('div');
+    barFoot.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:0.82;margin-top:4px;';
+
+    var leftNote = document.createElement('span');
+    leftNote.textContent = 'Click any state to inspect county-level shifts';
+
+    var midNote = document.createElement('strong');
+    midNote.textContent = activeTab === 'pres' ? '270 TO WIN' : activeTab === 'senate' ? '51 FOR MAJORITY' : 'ACTIVE RACES';
+
+    var rightNote = document.createElement('span');
+    rightNote.textContent = tippingText + 'Tossups (<2%): ' + tossupCount;
+
+    barFoot.appendChild(leftNote);
+    barFoot.appendChild(midNote);
+    barFoot.appendChild(rightNote);
+    scoreboard.appendChild(barFoot);
+  }
+
+  function renderPaletteLegend(meta) {
+    if (!meta) return;
+    meta.textContent = '';
+    var pal = palettes[activePalette] || palettes.nyt;
+
+    var keyDiv = document.createElement('div');
+    keyDiv.style.cssText = 'display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:11px;';
+
+    var dLbl = document.createElement('strong');
+    dLbl.textContent = 'D: ';
+    keyDiv.appendChild(dLbl);
+
+    var dSwatches = (activePalette === 'wiki' && wikiGranular)
+      ? pal.dem8.slice().reverse()
+      : pal.dem.slice().reverse();
+
+    dSwatches.forEach(function(col) {
+      var sw = document.createElement('span');
+      sw.style.cssText = 'display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.28);background-color:' + col + ';';
+      keyDiv.appendChild(sw);
+    });
+
+    var sep = document.createElement('span');
+    sep.textContent = ' | ';
+    sep.style.cssText = 'opacity:0.5;margin:0 5px;';
+    keyDiv.appendChild(sep);
+
+    var rLbl = document.createElement('strong');
+    rLbl.textContent = 'R: ';
+    keyDiv.appendChild(rLbl);
+
+    var rSwatches = (activePalette === 'wiki' && wikiGranular)
+      ? pal.rep8.slice().reverse()
+      : pal.rep.slice().reverse();
+
+    rSwatches.forEach(function(col) {
+      var sw = document.createElement('span');
+      sw.style.cssText = 'display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.28);background-color:' + col + ';';
+      keyDiv.appendChild(sw);
+    });
+
+    var rangeNote = document.createElement('span');
+    rangeNote.textContent = (activePalette === 'wiki' && wikiGranular)
+      ? ' (40+ / 30 / 20 / 15 / 10 / 5 / 2 / <2)'
+      : ' (15+ / 5–15 / 1–5 / <1)';
+    rangeNote.style.cssText = 'opacity:0.75;margin-left:5px;';
+    keyDiv.appendChild(rangeNote);
+
+    meta.appendChild(keyDiv);
+  }
+
 }
 function updateMap() {
 var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
