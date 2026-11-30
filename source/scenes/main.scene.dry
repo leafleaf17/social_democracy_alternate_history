@@ -83,9 +83,9 @@ max-cards: 4
 {!</div>!}
 
 {!<h1>Foreign news</h1><div class="news-section">!}
-[? if year == 2021 and month == 2 and no_myanmar_coup = 0: Myanmar's democratic government has been deposed in a coup after the militaries party suffered a crushing defeat in the countries most recent elections. Leaders of the National League for Democracy, who are opponents of the militaries influence in politics, have been placed under house arrest. There are also reports of party sites being raided, and social media blackouts across the country. We suspect China and Russia at the very least knew about the plot, and may have even played a role in it.  ?]
+[? if year == 2021 and month == 2 and no_myanmar_coup = 0: Burma's democratic government has been deposed in a coup after the militaries party suffered a crushing defeat in the countries most recent elections. Leaders of the National League for Democracy, who are opponents of the militaries influence in politics, have been placed under house arrest. There are also reports of party sites being raided, and social media blackouts across the country. We suspect China and Russia at the very least knew about the plot, and may have even played a role in it.  ?]
 
-[? if year == 2021 and month == 2 and no_myanmar_coup = 1: Myanmar's democratic government has seemingly defeated a coup attempt by the military. The military had been plotting to depose the NLD-lead government, but leaks in the militaries plans by the United States had lead to NLD leaders escaping attempted detainments and having loyal sections of the security forces issuing arrests. The NLD has accused Russia and China of suppoting the coup.  ?]
+[? if year == 2021 and month == 2 and no_myanmar_coup = 1: Burma's democratic government has seemingly defeated a coup attempt by the military. The military had been plotting to depose the NLD-lead government, but leaks in the militaries plans by the United States had lead to NLD leaders escaping attempted detainments and having loyal sections of the security forces issuing arrests. The NLD has accused Russia and China of suppoting the coup.  ?]
 
 
 {!</div>!}
