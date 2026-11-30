@@ -53,13 +53,15 @@ Q.starting_dissent = 1; // default dissent = normal
 Q.starting_relations = 1;
 Q.shuffle_leadership_enabled = 0;
 Q.cabinet_enabled = 0;
-Q.seen_news = {};
+Q.seen_news = Q.seen_news || {};
 window.newsOnce = function(id, fn) {
+    Q.seen_news = Q.seen_news || {};
     if (Q.seen_news[id]) return false;
     Q.seen_news[id] = 1;
     if (typeof fn === 'function') fn();
     return true;
 };
+
 
 // whether or not hindenburg can dismiss the government.
 Q.hindenburg_enabled = 0;

@@ -97,6 +97,17 @@ if (Q.dissent < 0) {
 }
 
 // 1. update dates & monthly turn logic
+if (Q.year === 2021 && Q.month === 3) {
+    Q.seen_news = Q.seen_news || {};
+    if (!Q.seen_news['march_border_surge']) {
+        Q.seen_news['march_border_surge'] = 1;
+        Q.state_buffs = Q.state_buffs || {};
+        Q.state_buffs.AZ = (Q.state_buffs.AZ || 0) - 0.2;
+        Q.state_buffs.TX = (Q.state_buffs.TX || 0) - 0.2;
+        Q.state_buffs.NM = (Q.state_buffs.NM || 0) - 0.2;
+    }
+}
+
 if (Q.month_actions >= 1) {
     Q.time += 1;
     Q.month_actions = 0;
