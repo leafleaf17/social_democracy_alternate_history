@@ -553,14 +553,14 @@ Q.big_tech_lawsuit = 0;
 Q.corporate_backlash = 0;
 Q.tech_ideology = 0;
 Q.cost_of_living_opinion = 33;
-Q.bop_econ = 7;
+Q.bop_econ = 10;
 Q.bop_social = 7;
 Q.bop_foreign = 9;
 Q.always_one = 1;
-Q.DSA_relations = 1;
+Q.DSA_relations = 0;
 
 Q.primaries = {
-    va:  { prog: 10, mod: 4, dsa: 1 },
+    va:  { prog: 2, mod: 4, dsa: 1 },
     nyc: { prog: 3, mod: 4 }
 };
 // Universal progressive primary boost (positive = helps progressives everywhere, negative = hurts them)
