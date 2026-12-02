@@ -6,8 +6,8 @@ view-if: year = 2021 and month = 6
 face-image: 2021_va_primary.jpg
 max-visits: 1
 on-arrival: {!
-Q.nyc_eff_prog = Q.primaries.nyc.prog + (Q.prog_primary_buff || 0);
-Q.nyc_eff_mod  = Q.primaries.nyc.mod;
+Q.va_eff_prog = Q.primaries.va.prog + (Q.prog_primary_buff || 0);
+Q.va_eff_mod  = Q.primaries.va.mod;
 !}
 
 
