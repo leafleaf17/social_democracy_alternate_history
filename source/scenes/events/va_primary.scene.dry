@@ -45,7 +45,7 @@ WIP
 @lee_carter
 choose-if: va_eff_prog > va_eff_mod and DSA_relations > 0 and bop_econ < 9 
 face-image: img/w_yang.jpg
-unavailable-subtitle: [? if DSA_relations = 0: The <span style="color: #DE0100;">DSA</span> does not have enough relevance to propell a canidate through the primary. ] [? if bop_econ > 8: The <span style="color: #3E88B3;">Democrat</span> party is not left wing enough for someone like him. ]
+unavailable-subtitle: [? if DSA_relations = 0: The <span style="color: #DE0100;">DSA</span> does not have enough relevance to propell a canidate through the primary. ?] [? if bop_econ > 8: The <span style="color: #3E88B3;">Democrat</span> party is not left wing enough for someone like him. ?]
 subtitle: The tides have turned towards the canidate of the <span style="color: #DE0100;">Democratic Socialists of America.</span>
 on-arrival: {!
 Q.republican_radicalization += 5;
