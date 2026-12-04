@@ -1,0 +1,32 @@
+title: Election Night
+new-page: true
+view-if: (year == 2021 and month == 11 and election_2021_done != 1) or (year == 2022 and month == 11 and election_2022_done != 1) or (year == 2023 and month == 11 and election_2023_done != 1) or (year == 2024 and month == 11 and election_2024_done != 1)
+priority: 10
+on-arrival: {!
+if (Q.year === 2021) {
+    Q.election_2021_done = 1;
+    if (window.startElectionNight) window.startElectionNight('gov');
+} else if (Q.year === 2022) {
+    Q.election_2022_done = 1;
+    if (window.startElectionNight) window.startElectionNight('midterm');
+} else if (Q.year === 2023) {
+    Q.election_2023_done = 1;
+    if (window.startElectionNight) window.startElectionNight('gov');
+} else {
+    Q.election_2024_done = 1;
+    if (window.startElectionNight) window.startElectionNight('pres');
+}
+!}
+
+The polls are closing across the East Coast as networks begin projecting the first returns of the night.
+
+- @election_aftermath: Review the final election results and aftermath.
+
+@election_aftermath
+title: Proceed to the post-election briefing
+on-arrival: {!
+// Final results saved on Q:
+// Q.last_election_winner ('DEM' or 'REP'), Q.gov_winners (e.g. { VA: 'DEM', NJ: 'DEM' })
+!}
+
+The votes have been tallied and the major networks have called the races.
