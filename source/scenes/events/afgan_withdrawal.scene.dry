@@ -2,7 +2,7 @@ title: The Afgan Withdrawal
 new-page: true
 subtitle: America's longest war comes to an end.
 tags: event
-view-if: year = 2021 and month > 5 and afgan_withdraw_month = 0 and afgan_army_strength > 0
+view-if: year = 2021 and month > 5 and afgan_withdraw_month = 0 and afgan_army_strength > 0 and afgan_outcome = 0
 max-visits: 1
 face-image: img/afgan_disaster.jpg
 
@@ -19,6 +19,7 @@ title: What is the reaction of the American public?
 on-arrival: {!
 Q.blue_dog_dissent +=5;
 Q.new_liberal_dissent +=10;
+Q.afgan_outcome +=1;
 window.simulate_polling();
 !}
 

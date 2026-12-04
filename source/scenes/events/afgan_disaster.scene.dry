@@ -2,7 +2,7 @@ title: The Afgan Disaster
 new-page: true
 subtitle: The withdrawal from Afganistan has not gone as planned...
 tags: event
-view-if: year = 2021 and month = 5 and afgan_withdraw_month = 0
+view-if: year = 2021 and month = 5 and afgan_withdraw_month = 0 and afgan_outcome = 0
 max-visits: 1
 face-image: img/afgan_disaster.jpg
 
@@ -26,6 +26,7 @@ Q.afgan_failure_massive +=1;
 Q.blue_dog_dissent +=10;
 Q.afgan_failure_massive_poll_rebound = 10;
 Q.new_liberal_dissent +=10;
+Q.afgan_outcome +=1;
 Q.moderates_loyalty -=10;
 window.simulate_polling();
 !}
