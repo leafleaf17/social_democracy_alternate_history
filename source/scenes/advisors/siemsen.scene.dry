@@ -10,7 +10,6 @@ new-page: true
 Anna Siemsen is an educational reform advocate and pacifist, who was one of the few German women to receive a PhD in the pre-war period. She was a former member of the USPD.
 
 - @campaign_pacifism
-- @structure_
 - @root: Return to main
 
 @campaign_pacifism
@@ -21,11 +20,3 @@ unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +
 on-arrival: advisor_action_timer = 6;
 go-to: rally.pacifism
 
-
-
-@structure_
-title: Change the structure and funding of education.
-choose-if: advisor_action_timer = 0 and dems_in_government and chancellor_party = "SPD" and spd_prussia
-unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] months before next advisor action. ?][? if not dems_in_government : The SPD is not currently in government. ?][? if chancellor_party != "SPD": The SPD must control the chancellorship. ?][? if not spd_prussia: The SPD must control the Prussian government. ?]
-on-arrival: advisor_action_timer = 6; last_advisor_action = 1
-go-to: education_science.structure
