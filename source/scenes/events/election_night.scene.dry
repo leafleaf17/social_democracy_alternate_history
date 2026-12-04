@@ -1,7 +1,6 @@
 title: Election Night
 new-page: true
 tags: event
-
 view-if: (year == 2021 and month == 11 and election_2021_done != 1) or (year == 2022 and month == 11 and election_2022_done != 1) or (year == 2023 and month == 11 and election_2023_done != 1) or (year == 2024 and month == 11 and election_2024_done != 1)
 on-arrival: {!
 if (Q.year === 2021) {
