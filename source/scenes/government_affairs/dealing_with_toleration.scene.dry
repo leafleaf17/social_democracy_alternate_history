@@ -14,7 +14,6 @@ We are currently acting as external support to the government of Chancellor [+ c
 - @break_toleration
 - @urge_against_austerity
 - @improve_relations
-- @new_grand_coalition
 - @stay_course: Stay the course, for stability's sake.
 - @easy_discard
 
@@ -60,22 +59,6 @@ We have increased our level of contact and discussions with the parties of the c
 Our attempts to reach out to the center-right are met with disdain by leftists within our party.
 
 
-
-
-@new_grand_coalition
-title: Can we join the government in a new grand coalition?
-view-if: neo_weimar_coalition >= 50
-choose-if: z_relation >= 50 and dvp_relation >= 30 and resources >= 2
-subtitle: We will need 2 resources to smooth out the process of forming the coalition.
-unavailable-subtitle: [? if z_relation < 50 : We do not have adequate relations with the Center Party. ?][? if dvp_relation < 30 : We do not have adequate relations with the DVP. ?] [? if resources < 2 : We do not have enough resources. ?]
-on-arrival: resources -= 2; dems_in_government = 1; in_grand_coalition = 1; spd_toleration = 0; socialist_dissent += 6; blue_dog_strength += 5; leverage = 20 if leverage >= 20
-achievement: constitutional_coalition
-
-Our negotiations have succeeded, and the Center Party and DVP have agreed to form a new coalition government with us!
-
-We are now part of a "constitutional coalition" government that includes all parties except the extremists of the KPD, DNVP, and NSDAP. [+ chancellor +] will remain as chancellor. Leftists in our party are skeptical of this arrangement.
-
-- @election_1928.ministries: Now, we must select our ministries.
 
 
 
