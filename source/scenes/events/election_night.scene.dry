@@ -3,18 +3,23 @@ new-page: true
 tags: event
 view-if: (year == 2021 and month == 11 and election_2021_done != 1) or (year == 2022 and month == 11 and election_2022_done != 1) or (year == 2023 and month == 11 and election_2023_done != 1) or (year == 2024 and month == 11 and election_2024_done != 1)
 on-arrival: {!
-if (Q.year === 2021) {
-    Q.election_2021_done = 1;
-    if (window.startElectionNight) window.startElectionNight('gov');
-} else if (Q.year === 2022) {
-    Q.election_2022_done = 1;
-    if (window.startElectionNight) window.startElectionNight('midterm');
-} else if (Q.year === 2023) {
-    Q.election_2023_done = 1;
-    if (window.startElectionNight) window.startElectionNight('gov');
+var mode = (Q.year === 2021 || Q.year === 2023) ? 'gov' : (Q.year === 2022 ? 'midterm' : 'pres');
+if (Q.year === 2021) Q.election_2021_done = 1;
+else if (Q.year === 2022) Q.election_2022_done = 1;
+else if (Q.year === 2023) Q.election_2023_done = 1;
+else Q.election_2024_done = 1;
+
+if (typeof window.startElectionNight === 'function') {
+    window.startElectionNight(mode);
 } else {
-    Q.election_2024_done = 1;
-    if (window.startElectionNight) window.startElectionNight('pres');
+    var s = document.createElement('script');
+    s.src = 'election-night.js?v=' + Date.now();
+    s.onload = function() {
+        if (typeof window.startElectionNight === 'function') {
+            window.startElectionNight(mode);
+        }
+    };
+    document.head.appendChild(s);
 }
 !}
 
