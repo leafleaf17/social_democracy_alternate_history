@@ -935,8 +935,10 @@ topPos = Math.max(34, Math.round(rect.top));
 }
 var maxAvailWidth = Math.max(260, window.innerWidth - leftPos - 14);
 var panelWidth = Math.min(430, maxAvailWidth);
-dock.style.cssText =
-'position:fixed;top:' + topPos + 'px;left:' + leftPos + 'px;z-index:35;display:flex;align-items:flex-start;pointer-events:none;transition:left 0.15s;';
+    var absTop = Math.max(34, Math.round(topPos + window.scrollY));
+    dock.style.cssText =
+      'position:absolute;top:' + absTop + 'px;left:' + leftPos + 'px;z-index:35;display:flex;align-items:flex-start;pointer-events:none;transition:left 0.15s;';
+
 // Build or update the vertical edge handle button ("Open news" / "Close news")
 var handle = dock.querySelector('.nyt-news-handle');
 if (!handle) {
@@ -977,7 +979,7 @@ var mo = Math.max(1, Math.min(12, Number(q.month) || 1));
 var rawHtml = box ? box.innerHTML : '';
 var currentHash = yr + '-' + mo + '-' + isNewsDark + '-' + rawHtml.length + '-' + rawHtml.slice(0, 120);
 sheet.style.cssText =
-'pointer-events:auto;display:flex;flex-direction:column;width:' + panelWidth + 'px;max-height:calc(100vh - ' + (topPos + 18) + 'px);' +
+'pointer-events:auto;display:flex;flex-direction:column;width:' + panelWidth + 'px;max-height: 82vh' +
 'background:' + bgCol + ';color:' + fgCol + ';border:1.5px solid ' + borderCol + ';' +
 'box-shadow:0 8px 24px rgba(0,0,0,0.28);padding:12px 14px;overflow-y:auto;font-family:Georgia,"Times New Roman",serif;';
 if (currentHash === lastNewsHash) return;
