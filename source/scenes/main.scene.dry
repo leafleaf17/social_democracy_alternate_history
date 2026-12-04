@@ -18,6 +18,13 @@ if (!window.pollingMapScriptLoaded) {
     pollingMapScript.src = 'polling-map.js?v=wiki-svg-6';
     document.head.appendChild(pollingMapScript);
 }
+if (!window.electionNightLoaded) {
+    window.electionNightLoaded = true;
+    var enScript = document.createElement('script');
+    enScript.src = 'election-night.js?v=' + Date.now();
+    document.head.appendChild(enScript);
+}
+
 !}
 max-cards: 3
 
