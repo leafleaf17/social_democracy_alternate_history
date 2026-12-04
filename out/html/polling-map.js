@@ -228,7 +228,6 @@
       '#polling-map-drawer.theme-light button:hover,#polling-map-drawer.theme-light select:hover{background:#f5f5f5 !important;border-color:#121212 !important}' +
       '#polling-map-drawer.theme-light .nyt-race-tab{border:none !important;border-bottom:2px solid transparent !important;background:transparent !important;font-size:13px !important;padding:6px 12px !important;color:#555555 !important;border-radius:0 !important}' +
       '#polling-map-drawer.theme-light .nyt-race-tab.active{border-bottom:2.5px solid #121212 !important;color:#121212 !important;font-weight:700 !important}' +
-Use code with caution.
 '#polling-map-drawer.theme-light .polling-map-svg-wrap{background:#ffffff !important;border-top:1px solid #e2e2e2 !important}' +
 '#polling-map-drawer.theme-light .polling-map-svg-wrap svg{background:#ffffff !important}' +
 '#polling-map-drawer.theme-light .polling-map-svg-wrap svg rect{fill:#ffffff !important}' +
