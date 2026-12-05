@@ -17,6 +17,15 @@
     ['CT','Connecticut'],['RI','Rhode Island'],['DC','District of Columbia']
   ];
 
+  var base2020Margin = {
+    AL:-25.5,AK:-10.1,AZ:0.3,AR:-27.6,CA:29.2,CO:13.5,CT:20.1,DE:19.0,DC:86.8,
+    FL:-3.4,GA:0.2,HI:29.5,ID:-30.8,IL:17.0,IN:-16.1,IA:-8.2,KS:-14.6,KY:-25.9,
+    LA:-18.6,ME:9.1,MD:33.2,MA:33.5,MI:2.8,MN:7.1,MS:-16.5,MO:-15.4,MT:-16.4,
+    NE:-19.1,NV:2.4,NH:7.4,NJ:15.9,NM:10.8,NY:23.1,NC:-1.3,ND:-33.4,OH:-8.0,
+    OK:-33.1,OR:16.1,PA:1.2,RI:20.8,SC:-11.7,SD:-26.2,TN:-23.2,TX:-5.6,UT:-20.5,
+    VT:35.4,VA:10.1,WA:19.2,WV:-38.9,WI:0.6,WY:-43.4
+  };
+
   var svgUrls = [
     'img/Blank_US_Map_(states_only).svg',
     'Blank_US_Map_(states_only).svg',
@@ -26,30 +35,30 @@
   var palettes = {
     nyt: {
       name: 'NYT',
-      dem: ['#b6c6d6', '#7fa6c9', '#4678a8', '#135087'],
-      rep: ['#dfb5ad', '#d98477', '#c24d3e', '#991b1b']
+      dem: ['rgb(182,198,214)', 'rgb(127,166,201)', 'rgb(70,120,168)', 'rgb(19,80,135)'],
+      rep: ['rgb(223,181,173)', 'rgb(217,132,119)', 'rgb(194,77,62)', 'rgb(153,27,27)']
     },
     yapms: {
       name: 'YAPms',
-      dem: ['#949bb3', '#8aafff', '#577ccc', '#1c408c'],
-      rep: ['#cf8980', '#ff8b98', '#ff5865', '#bf1d29']
+      dem: ['rgb(148,155,179)', 'rgb(138,175,255)', 'rgb(87,124,204)', 'rgb(28,64,140)'],
+      rep: ['rgb(207,137,128)', 'rgb(255,139,152)', 'rgb(255,88,101)', 'rgb(191,29,41)']
     },
     wiki: {
       name: 'Wikipedia',
-      dem: ['#b0d0ff', '#7cb0ff', '#4586e8', '#1552b8'],
-      rep: ['#ffb8b8', '#ff7d7d', '#e04141', '#a61414'],
-      dem8: ['#d3e7ff', '#b0d0ff', '#8ab8ff', '#649ef5', '#4283e0', '#2667c7', '#134ca6', '#083278'],
-      rep8: ['#ffd6d6', '#ffb3b3', '#ff8c8c', '#f56464', '#e04141', '#c72424', '#a31212', '#780606']
+      dem: ['rgb(176,208,255)', 'rgb(124,176,255)', 'rgb(69,134,232)', 'rgb(21,82,184)'],
+      rep: ['rgb(255,184,184)', 'rgb(255,125,125)', 'rgb(224,65,65)', 'rgb(166,20,20)'],
+      dem8: ['rgb(211,231,255)', 'rgb(176,208,255)', 'rgb(138,184,255)', 'rgb(100,158,245)', 'rgb(66,131,224)', 'rgb(38,103,199)', 'rgb(19,76,166)', 'rgb(8,50,120)'],
+      rep8: ['rgb(255,214,214)', 'rgb(255,179,179)', 'rgb(255,140,140)', 'rgb(245,100,100)', 'rgb(224,65,65)', 'rgb(199,36,36)', 'rgb(163,18,18)', 'rgb(120,6,6)']
     },
     twoseventy: {
       name: '270toWin',
-      dem: ['#a6c8e0', '#6baed6', '#3182bd', '#08519c'],
-      rep: ['#fcae91', '#fb6a4a', '#de2d26', '#a50f15']
+      dem: ['rgb(166,200,224)', 'rgb(107,174,214)', 'rgb(49,130,189)', 'rgb(8,81,156)'],
+      rep: ['rgb(252,174,145)', 'rgb(251,106,74)', 'rgb(222,45,38)', 'rgb(165,15,21)']
     },
     colorblind: {
       name: 'Colorblind Safe',
-      dem: ['#a6cee3', '#6baed6', '#2171b5', '#08306b'],
-      rep: ['#fdd0a2', '#fd8d3c', '#d94801', '#7f2704']
+      dem: ['rgb(166,206,227)', 'rgb(107,174,214)', 'rgb(33,113,181)', 'rgb(8,48,107)'],
+      rep: ['rgb(253,208,162)', 'rgb(253,141,60)', 'rgb(217,72,1)', 'rgb(127,39,4)']
     }
   };
 
@@ -57,11 +66,11 @@
   var svgLoading = false;
   var activeTab = 'pres';
   var activePalette = 'nyt';
+  var mapViewMode = 'results'; // 'results' or 'flips'
   var wikiGranular = true;
   var isDarkMode = false;
   var zoomedState = null;
 
-  // News Dock State (Open by default on game start)
   var isNewsOpen = true;
   var isNewsDark = false;
 
@@ -90,6 +99,17 @@
 
     var band4 = abs >= 15 ? 3 : abs >= 5 ? 2 : abs >= 1 ? 1 : 0;
     return (margin >= 0 ? pal.dem : pal.rep).at(band4);
+  }
+
+  function colorForFlip(margin, prevMargin) {
+    var isFlipped = (margin >= 0 && prevMargin < 0) || (margin < 0 && prevMargin >= 0);
+    if (isFlipped) {
+      return margin >= 0 ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
+    }
+    if (margin >= 0) {
+      return isDarkMode ? 'rgb(30, 48, 72)' : 'rgb(219, 234, 254)';
+    }
+    return isDarkMode ? 'rgb(72, 32, 32)' : 'rgb(254, 226, 226)';
   }
 
   function getActiveRaces(q, tab) {
@@ -159,7 +179,7 @@
     };
   }
 
-  function renderTooltipDOM(tip, code, res, tab, isActive) {
+  function renderTooltipDOM(tip, code, res, tab, isActive, prevMarginOverride) {
     tip.textContent = '';
 
     var title = document.createElement('strong');
@@ -178,9 +198,9 @@
 
     var m = Number(res.margin);
     var pre = m > 0 ? 'D+' : m < 0 ? 'R+' : 'Even ';
-    var demCol = isDarkMode ? '#60a5fa' : '#135087';
-    var repCol = isDarkMode ? '#f87171' : '#991b1b';
-    var marginColor = m > 0 ? demCol : m < 0 ? repCol : (isDarkMode ? '#ffffff' : '#121212');
+    var demCol = isDarkMode ? 'rgb(96,165,250)' : 'rgb(19,80,135)';
+    var repCol = isDarkMode ? 'rgb(248,113,113)' : 'rgb(153,27,27)';
+    var marginColor = m > 0 ? demCol : m < 0 ? repCol : (isDarkMode ? 'rgb(255,255,255)' : 'rgb(18,18,18)');
 
     var demName = (res.demCand && res.demCand !== 'Generic Democrat' && res.demCand !== 'Democrats') ? res.demCand : 'Democrat';
     var repName = (res.repCand && res.repCand !== 'Generic Republican' && res.repCand !== 'Republicans') ? res.repCand : 'Republican';
@@ -215,44 +235,58 @@
     mVal.textContent = pre + Math.abs(m).toFixed(2);
     mRow.appendChild(mVal);
     tip.appendChild(mRow);
-  }
 
-  function addStyles() {
-    if (document.getElementById('polling-map-styles')) return;
-    var s = document.createElement('style');
-    s.id = 'polling-map-styles';
-    s.textContent =
-      '#polling-map-drawer,.polling-map-drawer{width:min(1120px,95vw) !important;height:min(90vh,920px) !important;top:5vh !important;right:2.5vw !important;overflow:auto !important;z-index:45 !important;padding:1.2em 1.6em !important;font-family:"Georgia","Times New Roman",Times,serif !important;box-shadow:0 12px 36px rgba(0,0,0,0.4) !important;transition:background-color 0.15s,color 0.15s}' +
-      '#polling-map-drawer.theme-light,.polling-map-drawer.theme-light{background:#ffffff !important;background-color:#ffffff !important;color:#121212 !important;border:1.5px solid #121212 !important}' +
-      '#polling-map-drawer.theme-light button,#polling-map-drawer.theme-light select{background:#ffffff !important;color:#121212 !important;border:1px solid #cccccc !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;padding:4px 10px;cursor:pointer;font-size:12px;border-radius:2px}' +
-      '#polling-map-drawer.theme-light button:hover,#polling-map-drawer.theme-light select:hover{background:#f5f5f5 !important;border-color:#121212 !important}' +
-      '#polling-map-drawer.theme-light .nyt-race-tab{border:none !important;border-bottom:2px solid transparent !important;background:transparent !important;font-size:13px !important;padding:6px 12px !important;color:#555555 !important;border-radius:0 !important}' +
-      '#polling-map-drawer.theme-light .nyt-race-tab.active{border-bottom:2.5px solid #121212 !important;color:#121212 !important;font-weight:700 !important}' +
-'#polling-map-drawer.theme-light .polling-map-svg-wrap{background:#ffffff !important;border-top:1px solid #e2e2e2 !important}' +
-'#polling-map-drawer.theme-light .polling-map-svg-wrap svg{background:#ffffff !important}' +
-'#polling-map-drawer.theme-light .polling-map-svg-wrap svg rect{fill:#ffffff !important}' +
-'#polling-map-drawer.theme-light .polling-map-state{stroke:#ffffff !important;stroke-width:0.9px}' +
-'#polling-map-drawer.theme-light .polling-map-tooltip{background:#ffffff !important;color:#121212 !important;border:1px solid #121212 !important;box-shadow:0 4px 14px rgba(0,0,0,0.18)}' +
-'#polling-map-drawer.theme-dark,.polling-map-drawer.theme-dark{background:#121212 !important;background-color:#121212 !important;color:#f3f3f3 !important;border:1.5px solid #444444 !important}' +
-'#polling-map-drawer.theme-dark button,#polling-map-drawer.theme-dark select{background:#1e1e1e !important;color:#e5e5e5 !important;border:1px solid #444444 !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;padding:4px 10px;cursor:pointer;font-size:12px;border-radius:2px}' +
-'#polling-map-drawer.theme-dark button:hover,#polling-map-drawer.theme-dark select:hover{background:#2b2b2b !important;border-color:#ffffff !important}' +
-'#polling-map-drawer.theme-dark .nyt-race-tab{border:none !important;border-bottom:2px solid transparent !important;background:transparent !important;font-size:13px !important;padding:6px 12px !important;color:#999999 !important;border-radius:0 !important}' +
-'#polling-map-drawer.theme-dark .nyt-race-tab.active{border-bottom:2.5px solid #ffffff !important;color:#ffffff !important;font-weight:700 !important}' +
-'#polling-map-drawer.theme-dark .polling-map-svg-wrap{background:#121212 !important;border-top:1px solid #2e2e2e !important}' +
-'#polling-map-drawer.theme-dark .polling-map-svg-wrap svg{background:#121212 !important}' +
-'#polling-map-drawer.theme-dark .polling-map-svg-wrap svg rect{fill:#121212 !important}' +
-'#polling-map-drawer.theme-dark .polling-map-state{stroke:#1f1f1f !important;stroke-width:0.9px}' +
-'#polling-map-drawer.theme-dark .polling-map-tooltip{background:#1c1c1c !important;color:#f3f3f3 !important;border:1px solid #777777 !important;box-shadow:0 4px 16px rgba(0,0,0,0.65)}' +
+    var prevM = (prevMarginOverride !== undefined) ? prevMarginOverride : (base2020Margin[code] !== undefined ? base2020Margin[code] : 0);
+    var shift = +(m - prevM).toFixed(1);
+    var isFlipped = (m >= 0 && prevM < 0) || (m < 0 && prevM >= 0);
+
+    var sRow = document.createElement('div');
+    sRow.style.fontSize = '11.5px';
+    sRow.style.fontWeight = 'bold';
+Use code with caution.
+sRow.style.marginTop = '2px';
+sRow.style.color = shift >= 0 ? demCol : repCol;
+sRow.textContent = 'vs. 2020: ' + (shift >= 0 ? 'D+' : 'R+') + Math.abs(shift).toFixed(1) + (isFlipped ? ' (FLIP)' : '');
+tip.appendChild(sRow);
+}
+function addStyles() {
+if (document.getElementById('polling-map-styles')) return;
+var s = document.createElement('style');
+s.id = 'polling-map-styles';
+s.textContent =
+'#polling-map-drawer,.polling-map-drawer{width:min(1120px,95vw) !important;height:min(90vh,920px) !important;top:5vh !important;right:2.5vw !important;overflow:auto !important;z-index:45 !important;padding:1.2em 1.6em !important;font-family:"Georgia","Times New Roman",Times,serif !important;box-shadow:0 12px 36px rgba(0,0,0,0.4) !important;transition:background-color 0.15s,color 0.15s}' +
+'#polling-map-drawer.theme-light,.polling-map-drawer.theme-light{background:rgb(255,255,255) !important;background-color:rgb(255,255,255) !important;color:rgb(18,18,18) !important;border:1.5px solid rgb(18,18,18) !important}' +
+'#polling-map-drawer.theme-light button,#polling-map-drawer.theme-light select{background:rgb(255,255,255) !important;color:rgb(18,18,18) !important;border:1px solid rgb(204,204,204) !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;padding:4px 10px;cursor:pointer;font-size:12px;border-radius:2px}' +
+'#polling-map-drawer.theme-light button:hover,#polling-map-drawer.theme-light select:hover{background:rgb(245,245,245) !important;border-color:rgb(18,18,18) !important}' +
+'#polling-map-drawer.theme-light .nyt-flips-btn.active{background:rgb(18,18,18) !important;color:rgb(255,255,255) !important;border-color:rgb(18,18,18) !important;font-weight:700}' +
+'#polling-map-drawer.theme-light .nyt-race-tab{border:none !important;border-bottom:2px solid transparent !important;background:transparent !important;font-size:13px !important;padding:6px 12px !important;color:rgb(85,85,85) !important;border-radius:0 !important}' +
+'#polling-map-drawer.theme-light .nyt-race-tab.active{border-bottom:2.5px solid rgb(18,18,18) !important;color:rgb(18,18,18) !important;font-weight:700 !important}' +
+'#polling-map-drawer.theme-light .polling-map-svg-wrap{background:rgb(255,255,255) !important;border-top:1px solid rgb(226,226,226) !important}' +
+'#polling-map-drawer.theme-light .polling-map-svg-wrap svg{background:rgb(255,255,255) !important}' +
+'#polling-map-drawer.theme-light .polling-map-svg-wrap svg rect{fill:rgb(255,255,255) !important}' +
+'#polling-map-drawer.theme-light .polling-map-state{stroke:rgb(255,255,255) !important;stroke-width:0.9px}' +
+'#polling-map-drawer.theme-light .polling-map-tooltip{background:rgb(255,255,255) !important;color:rgb(18,18,18) !important;border:1px solid rgb(18,18,18) !important;box-shadow:0 4px 14px rgba(0,0,0,0.18)}' +
+'#polling-map-drawer.theme-dark,.polling-map-drawer.theme-dark{background:rgb(18,18,18) !important;background-color:rgb(18,18,18) !important;color:rgb(243,243,243) !important;border:1.5px solid rgb(68,68,68) !important}' +
+'#polling-map-drawer.theme-dark button,#polling-map-drawer.theme-dark select{background:rgb(30,30,30) !important;color:rgb(229,229,229) !important;border:1px solid rgb(68,68,68) !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;padding:4px 10px;cursor:pointer;font-size:12px;border-radius:2px}' +
+'#polling-map-drawer.theme-dark button:hover,#polling-map-drawer.theme-dark select:hover{background:rgb(43,43,43) !important;border-color:rgb(255,255,255) !important}' +
+'#polling-map-drawer.theme-dark .nyt-flips-btn.active{background:rgb(243,243,243) !important;color:rgb(18,18,18) !important;border-color:rgb(243,243,243) !important;font-weight:700}' +
+'#polling-map-drawer.theme-dark .nyt-race-tab{border:none !important;border-bottom:2px solid transparent !important;background:transparent !important;font-size:13px !important;padding:6px 12px !important;color:rgb(153,153,153) !important;border-radius:0 !important}' +
+'#polling-map-drawer.theme-dark .nyt-race-tab.active{border-bottom:2.5px solid rgb(255,255,255) !important;color:rgb(255,255,255) !important;font-weight:700 !important}' +
+'#polling-map-drawer.theme-dark .polling-map-svg-wrap{background:rgb(18,18,18) !important;border-top:1px solid rgb(46,46,46) !important}' +
+'#polling-map-drawer.theme-dark .polling-map-svg-wrap svg{background:rgb(18,18,18) !important}' +
+'#polling-map-drawer.theme-dark .polling-map-svg-wrap svg rect{fill:rgb(18,18,18) !important}' +
+'#polling-map-drawer.theme-dark .polling-map-state{stroke:rgb(31,31,31) !important;stroke-width:0.9px}' +
+'#polling-map-drawer.theme-dark .polling-map-tooltip{background:rgb(28,28,28) !important;color:rgb(243,243,243) !important;border:1px solid rgb(119,119,119) !important;box-shadow:0 4px 16px rgba(0,0,0,0.65)}' +
 '.nyt-masthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;padding-right:68px;border-bottom:1px solid rgba(128,128,128,0.28);margin-bottom:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}' +
-'.nyt-live-badge{display:inline-block;background:#c22d2d;color:#ffffff !important;font-weight:700;font-size:10px;letter-spacing:0.06em;padding:2px 5px;border-radius:2px;margin-right:7px;vertical-align:middle}' +
+'.nyt-live-badge{display:inline-block;background:rgb(194,45,45);color:rgb(255,255,255) !important;font-weight:700;font-size:10px;letter-spacing:0.06em;padding:2px 5px;border-radius:2px;margin-right:7px;vertical-align:middle}' +
 '.nyt-section-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}' +
 '.nyt-subbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(128,128,128,0.25);padding-top:6px;margin-bottom:8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}' +
 '.polling-map-svg-wrap{width:100%;min-height:300px;overflow:auto;padding-top:6px}' +
 '.polling-map-svg-wrap svg{display:block;width:100%;max-width:960px;height:auto;margin:0 auto}' +
-'.polling-map-state{cursor:pointer;transition:opacity 0.1s}.polling-map-state:hover{opacity:0.84;stroke:#d97706 !important;stroke-width:1.6px !important}' +
-'.nyt-county-path{cursor:pointer;transition:opacity 0.08s}.nyt-county-path:hover{opacity:0.85;stroke:#121212 !important;stroke-width:1.1px !important}' +
-'#polling-map-drawer.theme-dark .nyt-county-path:hover{stroke:#ffffff !important}' +
-'.nyt-county-header-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 12px;margin-bottom:8px;border-left:3.5px solid #135087;background:rgba(128,128,128,0.08);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}' +
+'.polling-map-state{cursor:pointer;transition:opacity 0.1s}.polling-map-state:hover{opacity:0.84;stroke:rgb(217,119,6) !important;stroke-width:1.6px !important}' +
+'.nyt-county-path{cursor:pointer;transition:opacity 0.08s}.nyt-county-path:hover{opacity:0.85;stroke:rgb(18,18,18) !important;stroke-width:1.1px !important}' +
+'#polling-map-drawer.theme-dark .nyt-county-path:hover{stroke:rgb(255,255,255) !important}' +
+'.nyt-county-header-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 12px;margin-bottom:8px;border-left:3.5px solid rgb(19,80,135);background:rgba(128,128,128,0.08);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}' +
 '.polling-map-tooltip{display:none;position:absolute;z-index:10;white-space:normal;padding:0.55em 0.8em;max-width:270px;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;pointer-events:none}' +
 '.polling-map-tooltip.visible{display:block}';
 document.head.appendChild(s);
@@ -263,9 +297,9 @@ var targetClass = isDarkMode ? 'theme-dark' : 'theme-light';
 var otherClass = isDarkMode ? 'theme-light' : 'theme-dark';
 if (drawer.classList.contains(otherClass)) drawer.classList.remove(otherClass);
 if (!drawer.classList.contains(targetClass)) drawer.classList.add(targetClass);
-drawer.style.setProperty('background', isDarkMode ? '#121212' : '#ffffff', 'important');
-drawer.style.setProperty('background-color', isDarkMode ? '#121212' : '#ffffff', 'important');
-drawer.style.setProperty('color', isDarkMode ? '#f3f3f3' : '#121212', 'important');
+drawer.style.setProperty('background', isDarkMode ? 'rgb(18,18,18)' : 'rgb(255,255,255)', 'important');
+drawer.style.setProperty('background-color', isDarkMode ? 'rgb(18,18,18)' : 'rgb(255,255,255)', 'important');
+drawer.style.setProperty('color', isDarkMode ? 'rgb(243,243,243)' : 'rgb(18,18,18)', 'important');
 }
 function findStateShape(svg, code, name) {
 var byId = svg.querySelector('#' + code) || svg.querySelector('#' + code.toLowerCase());
@@ -306,6 +340,13 @@ leftLive.className = 'nyt-live-wrap';
 masthead.appendChild(leftLive);
 var secBar = document.createElement('div');
 secBar.className = 'nyt-section-bar';
+var flipsBtn = document.createElement('button');
+flipsBtn.type = 'button';
+flipsBtn.className = 'nyt-flips-btn';
+flipsBtn.onclick = function() {
+mapViewMode = (mapViewMode === 'results') ? 'flips' : 'results';
+updateMap();
+};
 var palSelect = document.createElement('select');
 palSelect.className = 'polling-map-palette-select';
 Object.keys(palettes).forEach(function(k) {
@@ -333,6 +374,7 @@ isDarkMode = !isDarkMode;
 applyDrawerTheme(drawer);
 updateMap();
 };
+secBar.appendChild(flipsBtn);
 secBar.appendChild(palSelect);
 secBar.appendChild(wikiBtn);
 secBar.appendChild(themeBtn);
@@ -355,11 +397,20 @@ stamp.style.opacity = '0.78';
 stamp.textContent = 'Updated ' + monthNamesFull.at(mo - 1) + ' ' + yr + ' · Election Desk';
 leftLive.appendChild(stamp);
 }
+var fBtn = masthead.querySelector('.nyt-flips-btn');
+if (fBtn) {
+fBtn.textContent = mapViewMode === 'flips' ? 'View: Flips vs. 2020 ✓' : 'View: Flips vs. 2020';
+if (mapViewMode === 'flips') fBtn.classList.add('active');
+else fBtn.classList.remove('active');
+}
 var palSel = masthead.querySelector('.polling-map-palette-select');
-if (palSel) palSel.value = activePalette;
+if (palSel) {
+palSel.value = activePalette;
+palSel.style.display = mapViewMode === 'results' ? 'inline-block' : 'none';
+}
 var wikiBtn = masthead.querySelector('.nyt-wiki-scale-btn');
 if (wikiBtn) {
-wikiBtn.style.display = (activePalette === 'wiki') ? 'inline-block' : 'none';
+wikiBtn.style.display = (mapViewMode === 'results' && activePalette === 'wiki') ? 'inline-block' : 'none';
 wikiBtn.textContent = wikiGranular ? 'Wiki Scale: 8 Bands' : 'Wiki Scale: 4 Bands';
 }
 var tBtn = masthead.querySelector('.polling-map-theme-btn');
@@ -439,7 +490,7 @@ svgLoading = true;
 tryLoadSvg(svgUrls, 0, wrap);
 }
 }
-function renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount) {
+function renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount, flipCount) {
 var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
 if (!drawer) return;
 var headline = drawer.querySelector('.nyt-headline');
@@ -449,8 +500,8 @@ headline.style.cssText = 'font-family:Georgia,"Times New Roman",serif;font-size:
 var presCands = (q.candidates && q.candidates.pres) || { dem: 'Democrat', rep: 'Republican' };
 var demName = (presCands.dem && presCands.dem !== 'Generic Democrat') ? presCands.dem : 'Democrat';
 var repName = (presCands.rep && presCands.rep !== 'Generic Republican') ? presCands.rep : 'Republican';
-var demCol = isDarkMode ? '#60a5fa' : '#135087';
-var repCol = isDarkMode ? '#f87171' : '#991b1b';
+var demCol = isDarkMode ? 'rgb(96,165,250)' : 'rgb(19,80,135)';
+var repCol = isDarkMode ? 'rgb(248,113,113)' : 'rgb(153,27,27)';
 if (activeTab === 'pres') {
 var leaderText = demTotal >= 270
 ? demName + ' Leads With ' + demTotal + ' Electoral Votes'
@@ -498,7 +549,7 @@ barWrap.style.cssText = 'position:relative;width:100%;height:14px;background:rgb
 var barDem = document.createElement('div');
 barDem.style.cssText = 'height:100%;transition:width 0.25s ease;width:' + ((demTotal / maxTotal) * 100).toFixed(2) + '%;background-color:' + demCol + ';';
 var barMid = document.createElement('div');
-barMid.style.cssText = 'position:absolute;left:50%;top:0;bottom:0;width:2px;z-index:2;background:' + (isDarkMode ? '#ffffff' : '#121212') + ';';
+barMid.style.cssText = 'position:absolute;left:50%;top:0;bottom:0;width:2px;z-index:2;background:' + (isDarkMode ? 'rgb(255,255,255)' : 'rgb(18,18,18)') + ';';
 var barRep = document.createElement('div');
 barRep.style.cssText = 'height:100%;margin-left:auto;transition:width 0.25s ease;width:' + ((repTotal / maxTotal) * 100).toFixed(2) + '%;background-color:' + repCol + ';';
 barWrap.appendChild(barDem);
@@ -513,7 +564,7 @@ var midNote = document.createElement('strong');
 midNote.style.cssText = 'letter-spacing:0.04em;';
 midNote.textContent = activeTab === 'pres' ? '▲ 270 TO WIN' : activeTab === 'senate' ? '▲ 51 FOR MAJORITY' : 'ACTIVE RACES';
 var rightNote = document.createElement('span');
-rightNote.textContent = tippingText + 'Tossups (<2%): ' + tossupCount;
+rightNote.textContent = tippingText + 'Flips vs 2020: ' + flipCount + ' · Tossups (<2%): ' + tossupCount;
 barFoot.appendChild(leftNote);
 barFoot.appendChild(midNote);
 barFoot.appendChild(rightNote);
@@ -522,9 +573,27 @@ scoreboard.appendChild(barFoot);
 function renderPaletteLegend(meta) {
 if (!meta) return;
 meta.textContent = '';
-var pal = palettes[activePalette] || palettes.nyt;
 var keyDiv = document.createElement('div');
-keyDiv.style.cssText = 'display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:11px;';
+keyDiv.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;';
+if (mapViewMode === 'flips') {
+var items = [
+{ col: 'rgb(19, 80, 135)', lbl: 'Dem Flip' },
+{ col: isDarkMode ? 'rgb(30, 48, 72)' : 'rgb(219, 234, 254)', lbl: 'Dem Hold' },
+{ col: 'rgb(153, 27, 27)', lbl: 'Rep Flip' },
+{ col: isDarkMode ? 'rgb(72, 32, 32)' : 'rgb(254, 226, 226)', lbl: 'Rep Hold' }
+];
+items.forEach(function(it) {
+var sw = document.createElement('span');
+sw.style.cssText = 'display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.28);background-color:' + it.col + ';margin-left:6px;';
+var tx = document.createElement('span');
+tx.textContent = it.lbl;
+keyDiv.appendChild(sw);
+keyDiv.appendChild(tx);
+});
+meta.appendChild(keyDiv);
+return;
+}
+var pal = palettes[activePalette] || palettes.nyt;
 var dLbl = document.createElement('strong');
 dLbl.textContent = 'D: ';
 keyDiv.appendChild(dLbl);
@@ -575,6 +644,7 @@ var yr = Number(q.year) || 2021;
 var activeList = getActiveRaces(q, activeTab);
 var demTotal = 0, repTotal = 0;
 var tossupCount = 0;
+var flipCount = 0;
 var activeResults = [];
 if (activeTab === 'senate') {
 if (yr >= 2023) {
@@ -597,10 +667,13 @@ var code = pair.at(0);
 var name = pair.at(1);
 var res = calcRaceResult(q, polling, code, activeTab);
 if (!res) return;
+var prevM = base2020Margin[code] !== undefined ? base2020Margin[code] : 0;
+var isFlipped = (res.margin >= 0 && prevM < 0) || (res.margin < 0 && prevM >= 0);
 var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
 if (isActive) {
 activeResults.push({ code: code, name: res.name, margin: res.margin, ev: Number(res.ev) || 1 });
 if (Math.abs(res.margin) < 2.0) tossupCount += 1;
+if (isFlipped) flipCount += 1;
 if (activeTab === 'pres') {
 if (res.margin >= 0) demTotal += Number(res.ev);
 else repTotal += Number(res.ev);
@@ -611,8 +684,11 @@ else repTotal += 1;
 }
 var shape = findStateShape(svg, code, name);
 if (!shape) return;
-var inactiveFill = isDarkMode ? '#262626' : '#e5e5e5';
-var col = isActive ? colorForMargin(res.margin) : inactiveFill;
+var inactiveFill = isDarkMode ? 'rgb(38,38,38)' : 'rgb(229,229,229)';
+var col = inactiveFill;
+if (isActive) {
+col = (mapViewMode === 'flips') ? colorForFlip(res.margin, prevM) : colorForMargin(res.margin);
+}
 shape.style.setProperty('fill', col, 'important');
 shape.setAttribute('fill', col);
 shape.querySelectorAll('path, circle, polygon').forEach(function(el) {
@@ -625,11 +701,11 @@ e.stopPropagation();
 window.openStateCountyView(code);
 };
 shape.onpointerenter = function(e) {
-renderTooltipDOM(tip, code, res, activeTab, isActive);
+renderTooltipDOM(tip, code, res, activeTab, isActive, prevM);
 tip.classList.add('visible');
 var r = drawer.getBoundingClientRect();
 tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 280) + 'px';
-tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 155) + 'px';
+tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 165) + 'px';
 };
 shape.onpointermove = shape.onpointerenter;
 shape.onpointerleave = function() {
@@ -651,7 +727,7 @@ break;
 }
 }
 }
-renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount);
+renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount, flipCount);
 renderPaletteLegend(drawer.querySelector('.polling-map-meta'));
 }
 function tryLoadSvg(urls, idx, wrap) {
@@ -743,11 +819,12 @@ if (fips.slice(0, 2) !== prefix) return;
 var entry = countyData[fips];
 var cName = entry.at(0);
 var baseDem = Number(entry.at(1));
+var base20M = +(baseDem - (100 - baseDem)).toFixed(2);
 var weight = Number(entry.at(2)) || 1;
 var urbanIndex = Math.max(-1.6, Math.min(1.6, (baseDem - 48) / 22));
 var suburbWeight = Math.max(0, 1 - Math.abs(baseDem - 50) / 15);
 var rawDem = baseDem + (urbanIndex * coalitionTilt) + (suburbWeight * dSuburb * 0.8);
-list.push({ fips: fips, name: cName, dem: rawDem, weight: weight });
+list.push({ fips: fips, name: cName, dem: rawDem, weight: weight, prevMargin: base20M });
 weightedSum += rawDem * weight;
 totalWeight += weight;
 });
@@ -784,193 +861,220 @@ stSvg.style.display = 'block';
 stSvg.style.margin = '0 auto';
 var outlineGroup = document.createElementNS(ns, 'g');
 var fillGroup = document.createElementNS(ns, 'g');
-var demCounties = 0, repCounties = 0;
+var demCounties = 0, repCounties = 0, flippedCounties = 0;
 var tip = drawer.querySelector('.polling-map-tooltip');
 if (tip) tip.classList.remove('visible');
 counties.forEach(function(c) {
 if (c.margin >= 0) demCounties += 1;
 else repCounties += 1;
+if ((c.margin >= 0 && c.prevMargin < 0) || (c.margin < 0 && c.prevMargin >= 0)) flippedCounties += 1;
 var entry = countyData[c.fips];
 var dStr = entry && entry.at(3);
 if (!dStr) return;
 var backPath = document.createElementNS(ns, 'path');
 backPath.setAttribute('d', dStr);
 backPath.style.setProperty('fill', 'none', 'important');
-backPath.style.setProperty('stroke', isDarkMode ? '#666666' : '#121212', 'important');
+backPath.style.setProperty('stroke', isDarkMode ? 'rgb(102,102,102)' : 'rgb(18,18,18)', 'important');
 backPath.style.setProperty('stroke-width', '1.4px', 'important');
 backPath.style.setProperty('stroke-linejoin', 'round', 'important');
-outlineGroup.appendChild(backPath);
-var path = document.createElementNS(ns, 'path');
-path.setAttribute('d', dStr);
-path.setAttribute('class', 'nyt-county-path');
-var col = colorForMargin(c.margin);
-path.style.setProperty('fill', col, 'important');
-path.style.setProperty('stroke', isDarkMode ? '#181818' : '#ffffff', 'important');
-path.style.setProperty('stroke-width', '0.45px', 'important');
-path.style.setProperty('stroke-linejoin', 'round', 'important');
-path.onpointerenter = function(e) {
-if (!tip) return;
-renderTooltipDOM(tip, c.fips, {
-name: c.name,
-ev: 0,
-dem: c.dem,
-rep: c.rep,
-margin: c.margin,
-demCand: 'Democrat',
-repCand: 'Republican'
-}, 'county', true);
-tip.classList.add('visible');
-var r = drawer.getBoundingClientRect();
-tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 280) + 'px';
-tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 155) + 'px';
-};
-path.onpointermove = path.onpointerenter;
-path.onpointerleave = function() {
-if (tip) tip.classList.remove('visible');
-};
-fillGroup.appendChild(path);
-});
-stSvg.appendChild(outlineGroup);
-stSvg.appendChild(fillGroup);
-var countyBar = document.createElement('div');
-countyBar.className = 'nyt-county-header-bar';
-var demCol = isDarkMode ? '#60a5fa' : '#135087';
-var repCol = isDarkMode ? '#f87171' : '#991b1b';
-if (stRes) {
-countyBar.style.borderLeftColor = stRes.margin >= 0 ? demCol : repCol;
-var leftSummary = document.createElement('div');
-var stBold = document.createElement('strong');
-stBold.textContent = stRes.name + ' County Map';
-leftSummary.appendChild(stBold);
-leftSummary.appendChild(document.createTextNode(' · ' + demCounties + ' Democratic counties, ' + repCounties + ' Republican counties'));
-var rightSummary = document.createElement('div');
-rightSummary.style.fontSize = '12px';
-rightSummary.style.fontWeight = '600';
-var demName = (stRes.demCand && stRes.demCand !== 'Generic Democrat') ? stRes.demCand : 'Democrat';
-var repName = (stRes.repCand && stRes.repCand !== 'Generic Republican') ? stRes.repCand : 'Republican';
-rightSummary.textContent = demName + ' ' + stRes.dem.toFixed(1) + '% · ' + repName + ' ' + stRes.rep.toFixed(1) + '%';
-countyBar.appendChild(leftSummary);
-countyBar.appendChild(rightSummary);
-}
-wrap.textContent = '';
-wrap.appendChild(countyBar);
-wrap.appendChild(stSvg);
-var bbox = fillGroup.getBBox();
-if (bbox && bbox.width > 0 && bbox.height > 0) {
-var pad = Math.max(bbox.width, bbox.height) * 0.06;
-stSvg.setAttribute('viewBox', (bbox.x - pad) + ' ' + (bbox.y - pad) + ' ' + (bbox.width + pad * 2) + ' ' + (bbox.height + pad * 2));
-}
-var headline = drawer.querySelector('.nyt-headline');
-if (headline && stRes) {
-var m = stRes.margin;
-var pre = m > 0 ? 'D+' : m < 0 ? 'R+' : 'Even ';
-headline.textContent = stRes.name + ' County Projections: ' + pre + Math.abs(m).toFixed(2);
-}
-}, wrap);
-};
-// ============================================================================
-// DOCKED, EXPANDABLE NYT NEWS SIDEBAR (OPEN BY DEFAULT ON GAME START)
-// ============================================================================
-function buildNytSectionIcon(iconType) {
-var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
-var svg = document.createElementNS(ns, 'svg');
-svg.setAttribute('viewBox', '0 0 24 24');
-svg.setAttribute('width', '16');
-svg.setAttribute('height', '16');
-svg.style.cssText = 'flex-shrink:0;opacity:0.85;vertical-align:middle;';
-var makeEl = function(tag, attrs) {
-var el = document.createElementNS(ns, tag);
-Object.keys(attrs).forEach(function(k) {
-el.setAttribute(k, attrs[k]);
-});
-return el;
-};
-var strokeCol = 'currentColor';
-if (iconType === 'globe') {
-svg.appendChild(makeEl('circle', { cx: '12', cy: '12', r: '9.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
-svg.appendChild(makeEl('ellipse', { cx: '12', cy: '12', rx: '4.5', ry: '9.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.3' }));
-svg.appendChild(makeEl('line', { x1: '2.8', y1: '9', x2: '21.2', y2: '9', stroke: strokeCol, 'stroke-width': '1.2' }));
-svg.appendChild(makeEl('line', { x1: '2.8', y1: '15', x2: '21.2', y2: '15', stroke: strokeCol, 'stroke-width': '1.2' }));
-} else if (iconType === 'ballot') {
-svg.appendChild(makeEl('rect', { x: '3.5', y: '10', width: '17', height: '10.5', rx: '1', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
-svg.appendChild(makeEl('line', { x1: '7', y1: '13', x2: '17', y2: '13', stroke: strokeCol, 'stroke-width': '1.6' }));
-svg.appendChild(makeEl('polygon', { points: '9,13 11,4 16,5.5 14,13', fill: 'none', stroke: strokeCol, 'stroke-width': '1.5' }));
-} else if (iconType === 'capitol') {
-svg.appendChild(makeEl('line', { x1: '12', y1: '2', x2: '12', y2: '5', stroke: strokeCol, 'stroke-width': '1.5' }));
-svg.appendChild(makeEl('path', { d: 'M7 11 C7 6.8, 17 6.8, 17 11 Z', fill: 'none', stroke: strokeCol, 'stroke-width': '1.5' }));
-svg.appendChild(makeEl('rect', { x: '5', y: '11', width: '14', height: '3.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.4' }));
-svg.appendChild(makeEl('rect', { x: '3', y: '14.5', width: '18', height: '5.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
-svg.appendChild(makeEl('line', { x1: '7', y1: '14.5', x2: '7', y2: '20', stroke: strokeCol, 'stroke-width': '1.3' }));
-svg.appendChild(makeEl('line', { x1: '12', y1: '14.5', x2: '12', y2: '20', stroke: strokeCol, 'stroke-width': '1.3' }));
-svg.appendChild(makeEl('line', { x1: '17', y1: '14.5', x2: '17', y2: '20', stroke: strokeCol, 'stroke-width': '1.3' }));
-} else {
-svg.appendChild(makeEl('rect', { x: '5', y: '3', width: '14', height: '18', rx: '1.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
-svg.appendChild(makeEl('line', { x1: '8.5', y1: '8', x2: '15.5', y2: '8', stroke: strokeCol, 'stroke-width': '1.4' }));
-svg.appendChild(makeEl('line', { x1: '8.5', y1: '12', x2: '15.5', y2: '12', stroke: strokeCol, 'stroke-width': '1.4' }));
-svg.appendChild(makeEl('line', { x1: '8.5', y1: '16', x2: '13', y2: '16', stroke: strokeCol, 'stroke-width': '1.4' }));
-}
-return svg;
-}
-var lastNewsHash = '';
-function syncDockedNewsPanel() {
-var box = document.querySelector('.scrollable-box');
-var q = getQ();
-if (!q) return;
-var dock = document.getElementById('nyt-news-dock');
-if (!dock) {
-dock = document.createElement('div');
-dock.id = 'nyt-news-dock';
-document.body.appendChild(dock);
-}
-// Position the dock right beside the main game column (or top-right if column rect isn't found)
-var mainCol = (box && box.parentElement) || document.getElementById('content') || document.querySelector('#page');
-var leftPos = 665;
-var topPos = 38;
-if (mainCol) {
-var rect = mainCol.getBoundingClientRect();
-if (rect && rect.right > 200 && rect.right < window.innerWidth - 60) {
-leftPos = Math.round(rect.right + 6);
-topPos = Math.max(34, Math.round(rect.top));
-}
-}
-var maxAvailWidth = Math.max(260, window.innerWidth - leftPos - 14);
-var panelWidth = Math.min(430, maxAvailWidth);
-    var absTop = Math.max(34, Math.round(topPos + window.scrollY));
-    dock.style.cssText =
-      'position:absolute;top:' + absTop + 'px;left:' + leftPos + 'px;z-index:35;display:flex;align-items:flex-start;pointer-events:none;transition:left 0.15s;';
+ outlineGroup.appendChild(backPath);
 
-// Build or update the vertical edge handle button ("Open news" / "Close news")
-var handle = dock.querySelector('.nyt-news-handle');
-if (!handle) {
-handle = document.createElement('button');
-handle.type = 'button';
-handle.className = 'nyt-news-handle';
-handle.onclick = function(e) {
-e.stopPropagation();
-isNewsOpen = !isNewsOpen;
-lastNewsHash = '';
-syncDockedNewsPanel();
-};
-dock.appendChild(handle);
-}
-var bgCol = isNewsDark ? '#121212' : '#ffffff';
-var fgCol = isNewsDark ? '#f3f3f3' : '#121212';
-var borderCol = isNewsDark ? '#555555' : '#121212';
-handle.style.cssText =
-'pointer-events:auto;writing-mode:vertical-rl;text-orientation:mixed;padding:12px 6px;' +
-'background:' + bgCol + ';color:' + fgCol + ';border:1.5px solid ' + borderCol + ';' +
-'border-right:' + (isNewsOpen ? 'none' : '1.5px solid ' + borderCol) + ';' +
-'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;' +
-'cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.22);margin-top:34px;border-radius:3px 0 0 3px;';
-handle.textContent = isNewsOpen ? 'Close news' : 'Open news';
-// Build or update the main docked NYT news sheet
-var sheet = dock.querySelector('.nyt-news-sheet');
-if (!sheet) {
-sheet = document.createElement('div');
-sheet.className = 'nyt-news-sheet';
-dock.appendChild(sheet);
-}
-if (!isNewsOpen) {
+        var isCountyFlipped = (c.margin >= 0 && c.prevMargin < 0) || (c.margin < 0 && c.prevMargin >= 0);
+        var col = colorForMargin(c.margin);
+        if (mapViewMode === 'flips') {
+          if (isCountyFlipped) col = c.margin >= 0 ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
+          else col = c.margin >= 0 ? (isDarkMode ? 'rgb(30, 48, 72)' : 'rgb(219, 234, 254)') : (isDarkMode ? 'rgb(72, 32, 32)' : 'rgb(254, 226, 226)');
+        }
+
+        var path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', dStr);
+        path.setAttribute('class', 'nyt-county-path');
+        path.style.setProperty('fill', col, 'important');
+        path.style.setProperty('stroke', isDarkMode ? 'rgb(24,24,24)' : 'rgb(255,255,255)', 'important');
+        path.style.setProperty('stroke-width', '0.45px', 'important');
+        path.style.setProperty('stroke-linejoin', 'round', 'important');
+
+        path.onpointerenter = function(e) {
+          if (!tip) return;
+          renderTooltipDOM(tip, c.fips, {
+            name: c.name,
+            ev: 0,
+            dem: c.dem,
+            rep: c.rep,
+            margin: c.margin,
+            prevMargin: c.prevMargin,
+            demCand: 'Democrat',
+            repCand: 'Republican'
+          }, 'county', true);
+          tip.classList.add('visible');
+          var r = drawer.getBoundingClientRect();
+          tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 280) + 'px';
+          tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 155) + 'px';
+        };
+        path.onpointermove = path.onpointerenter;
+        path.onpointerleave = function() {
+          if (tip) tip.classList.remove('visible');
+        };
+
+        fillGroup.appendChild(path);
+      });
+
+      stSvg.appendChild(outlineGroup);
+      stSvg.appendChild(fillGroup);
+
+      var countyBar = document.createElement('div');
+      countyBar.className = 'nyt-county-header-bar';
+      var demCol = isDarkMode ? 'rgb(96, 165, 250)' : 'rgb(19, 80, 135)';
+      var repCol = isDarkMode ? 'rgb(248, 113, 113)' : 'rgb(153, 27, 27)';
+      if (stRes) {
+        countyBar.style.borderLeftColor = stRes.margin >= 0 ? demCol : repCol;
+        var leftSummary = document.createElement('div');
+        var stBold = document.createElement('strong');
+        stBold.textContent = stRes.name + ' County Map';
+        leftSummary.appendChild(stBold);
+        var flipNote = mapViewMode === 'flips' ? (' · ' + flippedCounties + ' Flipped Counties') : '';
+        leftSummary.appendChild(document.createTextNode(' · ' + demCounties + ' Democratic, ' + repCounties + ' Republican' + flipNote));
+
+        var rightSummary = document.createElement('div');
+        rightSummary.style.fontSize = '12px';
+        rightSummary.style.fontWeight = '600';
+        var demName = (stRes.demCand && stRes.demCand !== 'Generic Democrat') ? stRes.demCand : 'Democrat';
+        var repName = (stRes.repCand && stRes.repCand !== 'Generic Republican') ? stRes.repCand : 'Republican';
+        rightSummary.textContent = demName + ' ' + stRes.dem.toFixed(1) + '% · ' + repName + ' ' + stRes.rep.toFixed(1) + '%';
+
+        countyBar.appendChild(leftSummary);
+        countyBar.appendChild(rightSummary);
+      }
+
+      wrap.textContent = '';
+      wrap.appendChild(countyBar);
+      wrap.appendChild(stSvg);
+
+      var bbox = fillGroup.getBBox();
+      if (bbox && bbox.width > 0 && bbox.height > 0) {
+        var pad = Math.max(bbox.width, bbox.height) * 0.06;
+        stSvg.setAttribute('viewBox', (bbox.x - pad) + ' ' + (bbox.y - pad) + ' ' + (bbox.width + pad * 2) + ' ' + (bbox.height + pad * 2));
+      }
+
+      var headline = drawer.querySelector('.nyt-headline');
+      if (headline && stRes) {
+        var m = stRes.margin;
+        var pre = m > 0 ? 'D+' : m < 0 ? 'R+' : 'Even ';
+        headline.textContent = stRes.name + ' County Projections: ' + pre + Math.abs(m).toFixed(2);
+      }
+    }, wrap);
+  };
+
+  // ============================================================================
+  // DOCKED, EXPANDABLE NYT NEWS SIDEBAR (SOLID BG, PINNED TO TOP OF PAGE)
+  // ============================================================================
+  function buildNytSectionIcon(iconType) {
+    var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.style.cssText = 'flex-shrink:0;opacity:0.85;vertical-align:middle;';
+
+    var makeEl = function(tag, attrs) {
+      var el = document.createElementNS(ns, tag);
+      Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
+      return el;
+    };
+
+    var strokeCol = 'currentColor';
+    if (iconType === 'globe') {
+      svg.appendChild(makeEl('circle', { cx: '12', cy: '12', r: '9.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
+      svg.appendChild(makeEl('ellipse', { cx: '12', cy: '12', rx: '4.5', ry: '9.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.3' }));
+      svg.appendChild(makeEl('line', { x1: '2.8', y1: '9', x2: '21.2', y2: '9', stroke: strokeCol, 'stroke-width': '1.2' }));
+      svg.appendChild(makeEl('line', { x1: '2.8', y1: '15', x2: '21.2', y2: '15', stroke: strokeCol, 'stroke-width': '1.2' }));
+    } else if (iconType === 'ballot') {
+      svg.appendChild(makeEl('rect', { x: '3.5', y: '10', width: '17', height: '10.5', rx: '1', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
+      svg.appendChild(makeEl('line', { x1: '7', y1: '13', x2: '17', y2: '13', stroke: strokeCol, 'stroke-width': '1.6' }));
+      svg.appendChild(makeEl('polygon', { points: '9,13 11,4 16,5.5 14,13', fill: 'none', stroke: strokeCol, 'stroke-width': '1.5' }));
+    } else if (iconType === 'capitol') {
+      svg.appendChild(makeEl('line', { x1: '12', y1: '2', x2: '12', y2: '5', stroke: strokeCol, 'stroke-width': '1.5' }));
+      svg.appendChild(makeEl('path', { d: 'M7 11 C7 6.8, 17 6.8, 17 11 Z', fill: 'none', stroke: strokeCol, 'stroke-width': '1.5' }));
+      svg.appendChild(makeEl('rect', { x: '5', y: '11', width: '14', height: '3.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.4' }));
+      svg.appendChild(makeEl('rect', { x: '3', y: '14.5', width: '18', height: '5.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
+      svg.appendChild(makeEl('line', { x1: '7', y1: '14.5', x2: '7', y2: '20', stroke: strokeCol, 'stroke-width': '1.3' }));
+      svg.appendChild(makeEl('line', { x1: '12', y1: '14.5', x2: '12', y2: '20', stroke: strokeCol, 'stroke-width': '1.3' }));
+      svg.appendChild(makeEl('line', { x1: '17', y1: '14.5', x2: '17', y2: '20', stroke: strokeCol, 'stroke-width': '1.3' }));
+    } else {
+      svg.appendChild(makeEl('rect', { x: '5', y: '3', width: '14', height: '18', rx: '1.5', fill: 'none', stroke: strokeCol, 'stroke-width': '1.6' }));
+      svg.appendChild(makeEl('line', { x1: '8.5', y1: '8', x2: '15.5', y2: '8', stroke: strokeCol, 'stroke-width': '1.4' }));
+      svg.appendChild(makeEl('line', { x1: '8.5', y1: '12', x2: '15.5', y2: '12', stroke: strokeCol, 'stroke-width': '1.4' }));
+      svg.appendChild(makeEl('line', { x1: '8.5', y1: '16', x2: '13', y2: '16', stroke: strokeCol, 'stroke-width': '1.4' }));
+    }
+    return svg;
+  }
+
+  var lastNewsHash = '';
+
+  function syncDockedNewsPanel() {
+    var box = document.querySelector('.scrollable-box');
+    var q = getQ();
+    if (!q) return;
+
+    var dock = document.getElementById('nyt-news-dock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.id = 'nyt-news-dock';
+      document.body.appendChild(dock);
+    }
+
+    var mainCol = (box && box.parentElement) || document.getElementById('content') || document.querySelector('#page');
+    var leftPos = 665;
+    if (mainCol) {
+      var rect = mainCol.getBoundingClientRect();
+      if (rect && rect.right > 200 && rect.right < window.innerWidth - 60) {
+        leftPos = Math.round(rect.right + 6);
+      }
+    }
+
+    var maxAvailWidth = Math.max(260, window.innerWidth - leftPos - 14);
+    var panelWidth = Math.min(430, maxAvailWidth);
+
+    dock.style.cssText =
+      'position:absolute;top:38px;left:' + leftPos + 'px;z-index:35;display:flex;align-items:flex-start;pointer-events:none;';
+
+    var handle = dock.querySelector('.nyt-news-handle');
+    if (!handle) {
+      handle = document.createElement('button');
+      handle.type = 'button';
+      handle.className = 'nyt-news-handle';
+      handle.onclick = function(e) {
+        e.stopPropagation();
+        isNewsOpen = !isNewsOpen;
+        lastNewsHash = '';
+        syncDockedNewsPanel();
+      };
+      dock.appendChild(handle);
+    }
+
+    var bgCol = isNewsDark ? 'rgb(18, 18, 18)' : 'rgb(255, 255, 255)';
+    var fgCol = isNewsDark ? 'rgb(243, 243, 243)' : 'rgb(18, 18, 18)';
+    var borderCol = isNewsDark ? 'rgb(85, 85, 85)' : 'rgb(18, 18, 18)';
+    var cardBg = isNewsDark ? 'rgb(28, 28, 28)' : 'rgb(250, 249, 246)';
+    var cardBorder = isNewsDark ? 'rgb(55, 55, 55)' : 'rgb(216, 212, 200)';
+
+    handle.style.cssText =
+      'pointer-events:auto;writing-mode:vertical-rl;text-orientation:mixed;padding:12px 6px;' +
+      'background-color:' + bgCol + ';color:' + fgCol + ';border:1.5px solid ' + borderCol + ';' +
+      'border-right:' + (isNewsOpen ? 'none' : '1.5px solid ' + borderCol) + ';' +
+      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;' +
+      'cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.22);margin-top:34px;border-radius:3px 0 0 3px;opacity:1;';
+    handle.textContent = isNewsOpen ? 'Close news' : 'Open news';
+
+    var sheet = dock.querySelector('.nyt-news-sheet');
+    if (!sheet) {
+      sheet = document.createElement('div');
+      sheet.className = 'nyt-news-sheet';
+      dock.appendChild(sheet);
+    }
+
+    if (!isNewsOpen) {
+Use code with caution.
 sheet.style.display = 'none';
 return;
 }
@@ -979,18 +1083,17 @@ var mo = Math.max(1, Math.min(12, Number(q.month) || 1));
 var rawHtml = box ? box.innerHTML : '';
 var currentHash = yr + '-' + mo + '-' + isNewsDark + '-' + rawHtml.length + '-' + rawHtml.slice(0, 120);
 sheet.style.cssText =
-'pointer-events:auto;display:flex;flex-direction:column;width:' + panelWidth + 'px;max-height: 82vh' +
-'background:' + bgCol + ';color:' + fgCol + ';border:1.5px solid ' + borderCol + ';' +
-'box-shadow:0 8px 24px rgba(0,0,0,0.28);padding:12px 14px;overflow-y:auto;font-family:Georgia,"Times New Roman",serif;';
+'pointer-events:auto;display:flex;flex-direction:column;width:' + panelWidth + 'px;max-height:84vh;' +
+'background-color:' + bgCol + ';color:' + fgCol + ';border:1.5px solid ' + borderCol + ';' +
+'box-shadow:0 8px 24px rgba(0,0,0,0.3);padding:12px 14px;overflow-y:auto;font-family:Georgia,"Times New Roman",serif;opacity:1;';
 if (currentHash === lastNewsHash) return;
 lastNewsHash = currentHash;
 sheet.textContent = '';
-// Masthead inside the docked news sheet
 var topBar = document.createElement('div');
 topBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid ' + borderCol + ';padding-bottom:6px;margin-bottom:10px;';
 var titleGroup = document.createElement('div');
 var liveTag = document.createElement('span');
-liveTag.style.cssText = 'display:inline-block;background:#c22d2d;color:#ffffff;font-family:-apple-system,sans-serif;font-weight:700;font-size:9px;letter-spacing:0.06em;padding:2px 4px;border-radius:2px;margin-right:6px;vertical-align:middle;';
+liveTag.style.cssText = 'display:inline-block;background-color:rgb(194,45,45);color:rgb(255,255,255);font-family:-apple-system,sans-serif;font-weight:700;font-size:9px;letter-spacing:0.06em;padding:2px 4px;border-radius:2px;margin-right:6px;vertical-align:middle;';
 liveTag.textContent = 'LIVE';
 titleGroup.appendChild(liveTag);
 var mastTitle = document.createElement('strong');
@@ -1000,7 +1103,7 @@ titleGroup.appendChild(mastTitle);
 var darkToggle = document.createElement('button');
 darkToggle.type = 'button';
 darkToggle.style.cssText =
-'background:' + (isNewsDark ? '#222222' : '#f4f4f4') + ';color:' + fgCol + ';border:1px solid ' + (isNewsDark ? '#555' : '#bbb') + ';' +
+'background-color:' + (isNewsDark ? 'rgb(38,38,38)' : 'rgb(242,242,242)') + ';color:' + fgCol + ';border:1px solid ' + borderCol + ';' +
 'font-family:-apple-system,sans-serif;font-size:11px;padding:2px 7px;cursor:pointer;border-radius:2px;';
 darkToggle.textContent = isNewsDark ? 'Light' : 'Dark';
 darkToggle.onclick = function() {
@@ -1023,10 +1126,8 @@ var brSplitRe = new RegExp('\x3cbr\s/?\x3e\s*\x3cbr\s*/?\x3e|\n\s*\n');
 categories.forEach(function(cat) {
 var card = document.createElement('div');
 card.style.cssText =
-'background:' + (isNewsDark ? '#181818' : '#faf9f6') + ';' +
-'border:1px solid ' + (isNewsDark ? '#333333' : '#d8d4c8') + ';' +
-'border-top:2.5px solid ' + (isNewsDark ? '#e5e5e5' : '#121212') + ';' +
-'padding:9px 11px;margin-bottom:10px;';
+'background-color:' + cardBg + ';border:1px solid ' + cardBorder + ';' +
+'border-top:2.5px solid ' + borderCol + ';padding:9px 11px;margin-bottom:10px;';
 var cHead = document.createElement('div');
 cHead.style.cssText = 'display:flex;align-items:center;gap:7px;border-bottom:1px solid rgba(128,128,128,0.28);padding-bottom:5px;margin-bottom:7px;';
 cHead.appendChild(buildNytSectionIcon(cat.icon));
@@ -1043,17 +1144,13 @@ var headings = box.querySelectorAll('h1');
 for (var i = 0; i < headings.length; i++) {
 if (headings[i].textContent.trim().toLowerCase() === cat.heading.toLowerCase()) {
 var next = headings[i].nextElementSibling;
-if (next && next.classList.contains('news-section')) {
-foundSection = next;
-}
+if (next && next.classList.contains('news-section')) foundSection = next;
 break;
 }
 }
 }
 if (foundSection && foundSection.innerHTML.trim().length > 0) {
-var cleaned = foundSection.innerHTML
-.replace(pCloseRe, '\n\n')
-.replace(/<\s*$/g, '');
+var cleaned = foundSection.innerHTML.replace(pCloseRe, '\n\n').replace(/<\s*$/g, '');
 var blocks = cleaned.split(brSplitRe).filter(function(s) {
 return s.replace(tagRe, '').trim().length > 0;
 });
@@ -1090,16 +1187,10 @@ var isUpdating = false;
 var safeUpdate = function() {
 if (isUpdating) return;
 isUpdating = true;
-try {
-updateMap();
-} finally {
-isUpdating = false;
-}
+try { updateMap(); } finally { isUpdating = false; }
 };
 var obs = new MutationObserver(function() {
-if (drawer.classList.contains('open')) {
-safeUpdate();
-}
+if (drawer.classList.contains('open')) safeUpdate();
 });
 obs.observe(drawer, { attributes: true, attributeFilter: ['class', 'style'] });
 if (drawer.classList.contains('open')) safeUpdate();
@@ -1123,7 +1214,7 @@ document.addEventListener('DOMContentLoaded', initObserver);
 initObserver();
 }
 // ============================================================================
-// U.S. ECONOMIC HISTORY DASHBOARD MODAL
+// U.S. ECONOMIC HISTORY DASHBOARD MODAL (FLICKER-FREE SIDEBAR BUTTON)
 // ============================================================================
 var monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function ensureHistory(q) {
@@ -1149,12 +1240,8 @@ sp500:        [2954, 2585, 2912, 3044, 3100, 3271, 3500, 3363, 3270, 3622, 3756,
 }
 var h = q.econ_history;
 if (!h.gdp) h.gdp = [21.5, 21.1, 19.6, 19.8, 20.4, 21.0, 21.4, 21.6, 21.7, 21.8, 21.8, curGdp];
-if (!h.unemployment || isNaN(h.unemployment.at(-1))) {
-h.unemployment = [3.5, 4.4, 14.8, 13.3, 11.1, 10.2, 8.4, 7.9, 6.9, 6.7, 6.7, curUnemp];
-}
-if (!h.sp500 || isNaN(h.sp500.at(-1))) {
-h.sp500 = [2954, 2585, 2912, 3044, 3100, 3271, 3500, 3363, 3270, 3622, 3756, curSp];
-}
+if (!h.unemployment || isNaN(h.unemployment.at(-1))) h.unemployment = [3.5, 4.4, 14.8, 13.3, 11.1, 10.2, 8.4, 7.9, 6.9, 6.7, 6.7, curUnemp];
+if (!h.sp500 || isNaN(h.sp500.at(-1))) h.sp500 = [2954, 2585, 2912, 3044, 3100, 3271, 3500, 3363, 3270, 3622, 3756, curSp];
 var yr = Number(q.year) || 2021;
 var mo = Math.max(1, Math.min(12, Number(q.month) || 1));
 var currentLabel = monthNames.at(mo - 1) + ' ' + String(yr).slice(-2);
@@ -1184,73 +1271,52 @@ var plotW = w - padL - padR;
 var plotH = h - padT - padB;
 var rawMin = Math.min.apply(null, data);
 var rawMax = Math.max.apply(null, data);
-if (zeroLine) {
-rawMin = Math.min(rawMin, 0);
-rawMax = Math.max(rawMax, 0);
-}
+if (zeroLine) { rawMin = Math.min(rawMin, 0); rawMax = Math.max(rawMax, 0); }
 if (rawMax === rawMin) { rawMax += 1; rawMin -= 1; }
 var range = rawMax - rawMin;
 var min = rawMin - range * 0.08;
 var max = rawMax + range * 0.08;
-var toX = function(i) {
-return padL + (data.length <= 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
-};
-var toY = function(v) {
-return padT + plotH - ((v - min) / (max - min)) * plotH;
-};
+var toX = function(i) { return padL + (data.length <= 1 ? plotW / 2 : (i / (data.length - 1)) * plotW); };
+var toY = function(v) { return padT + plotH - ((v - min) / (max - min)) * plotH; };
 var svg = document.createElementNS(ns, 'svg');
 svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-svg.style.width = '100%';
-svg.style.height = 'auto';
-svg.style.display = 'block';
-svg.style.marginTop = '4px';
+svg.style.cssText = 'width:100%;height:auto;display:block;margin-top:4px;';
 var makeLine = function(x1, y1, x2, y2, stroke, width, dash) {
 var l = document.createElementNS(ns, 'line');
-l.setAttribute('x1', x1);
-l.setAttribute('y1', y1);
-l.setAttribute('x2', x2);
-l.setAttribute('y2', y2);
-l.setAttribute('stroke', stroke);
-l.setAttribute('stroke-width', width);
+l.setAttribute('x1', x1); l.setAttribute('y1', y1);
+l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+l.setAttribute('stroke', stroke); l.setAttribute('stroke-width', width);
 if (dash) l.setAttribute('stroke-dasharray', dash);
 return l;
 };
 var makeText = function(x, y, text, anchor) {
 var tx = document.createElementNS(ns, 'text');
-tx.setAttribute('x', x);
-tx.setAttribute('y', y);
-tx.setAttribute('font-size', '9');
-tx.setAttribute('font-family', 'Times New Roman, serif');
-tx.setAttribute('fill', '#222');
-tx.setAttribute('text-anchor', anchor);
+tx.setAttribute('x', x); tx.setAttribute('y', y);
+tx.setAttribute('font-size', '9'); tx.setAttribute('font-family', 'Times New Roman, serif');
+tx.setAttribute('fill', 'rgb(34,34,34)'); tx.setAttribute('text-anchor', anchor);
 tx.textContent = text;
 return tx;
 };
-svg.appendChild(makeLine(padL, padT, padL, padT + plotH, '#222', '1'));
-svg.appendChild(makeLine(padL, padT + plotH, w - padR, padT + plotH, '#222', '1'));
+svg.appendChild(makeLine(padL, padT, padL, padT + plotH, 'rgb(34,34,34)', '1'));
+svg.appendChild(makeLine(padL, padT + plotH, w - padR, padT + plotH, 'rgb(34,34,34)', '1'));
 if (zeroLine && min < 0 && max > 0) {
 var zy = toY(0).toFixed(1);
-svg.appendChild(makeLine(padL, zy, w - padR, zy, '#888', '1', '2,2'));
+svg.appendChild(makeLine(padL, zy, w - padR, zy, 'rgb(136,136,136)', '1', '2,2'));
 }
-var tickCount = 4;
-for (var t = 0; t <= tickCount; t++) {
-var val = min + (t / tickCount) * (max - min);
+for (var t = 0; t <= 4; t++) {
+var val = min + (t / 4) * (max - min);
 var ty = toY(val).toFixed(1);
 var lbl = Math.abs(val) >= 100 ? String(Math.round(val)) : val.toFixed(1);
-svg.appendChild(makeLine(padL - 4, ty, padL, ty, '#222', '1'));
+svg.appendChild(makeLine(padL - 4, ty, padL, ty, 'rgb(34,34,34)', '1'));
 svg.appendChild(makeText(padL - 6, Number(ty) + 3, lbl, 'end'));
 }
-var idxs = [0, Math.floor((data.length - 1) / 2), data.length - 1];
-idxs.forEach(function(idx) {
+[0, Math.floor((data.length - 1) / 2), data.length - 1].forEach(function(idx) {
 if (idx < 0 || idx >= data.length) return;
 var tx = toX(idx).toFixed(1);
-var xLbl = labels[idx] || '';
-svg.appendChild(makeLine(tx, padT + plotH, tx, padT + plotH + 4, '#222', '1'));
-svg.appendChild(makeText(tx, padT + plotH + 14, xLbl, 'middle'));
+svg.appendChild(makeLine(tx, padT + plotH, tx, padT + plotH + 4, 'rgb(34,34,34)', '1'));
+svg.appendChild(makeText(tx, padT + plotH + 14, labels[idx] || '', 'middle'));
 });
-var pts = data.map(function(v, i) {
-return toX(i).toFixed(1) + ',' + toY(v).toFixed(1);
-}).join(' ');
+var pts = data.map(function(v, i) { return toX(i).toFixed(1) + ',' + toY(v).toFixed(1); }).join(' ');
 var poly = document.createElementNS(ns, 'polyline');
 poly.setAttribute('fill', 'none');
 poly.setAttribute('stroke', strokeColor);
@@ -1264,19 +1330,19 @@ if (document.getElementById('us-econ-styles')) return;
 var s = document.createElement('style');
 s.id = 'us-econ-styles';
 s.textContent =
-'#us-econ-modal{display:none;position:fixed;top:6vh;left:50%;transform:translateX(-50%);width:min(960px,94vw);max-height:88vh;overflow-y:auto;z-index:50;background:#f4f1ea;color:#1c1b18;border:2px solid #2c2a26;box-shadow:0 10px 30px rgba(0,0,0,0.55);padding:16px 20px;font-family:"Times New Roman",Times,Georgia,serif}' +
+'#us-econ-modal{display:none;position:fixed;top:6vh;left:50%;transform:translateX(-50%);width:min(960px,94vw);max-height:88vh;overflow-y:auto;z-index:50;background:rgb(244,241,234);color:rgb(28,27,24);border:2px solid rgb(44,42,38);box-shadow:0 10px 30px rgba(0,0,0,0.55);padding:16px 20px;font-family:"Times New Roman",Times,Georgia,serif}' +
 '#us-econ-modal.open{display:block}' +
-'.us-econ-header{display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid #2c2a26;border-bottom:1.5px solid #2c2a26;padding:6px 4px;margin-bottom:14px}' +
-'.us-econ-header h2{margin:0;font-size:1.3em;letter-spacing:0.14em;text-transform:uppercase;font-weight:normal;color:#1c1b18}' +
-'.us-econ-close{background:#eae6dc;border:1px solid #555;color:#1c1b18;padding:3px 10px;cursor:pointer;font-family:inherit;font-size:0.95em}' +
-'.us-econ-close:hover{background:#dcd6c8}' +
+'.us-econ-header{display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid rgb(44,42,38);border-bottom:1.5px solid rgb(44,42,38);padding:6px 4px;margin-bottom:14px}' +
+'.us-econ-header h2{margin:0;font-size:1.3em;letter-spacing:0.14em;text-transform:uppercase;font-weight:normal;color:rgb(28,27,24)}' +
+'.us-econ-close{background:rgb(234,230,220);border:1px solid rgb(85,85,85);color:rgb(28,27,24);padding:3px 10px;cursor:pointer;font-family:inherit;font-size:0.95em}' +
+'.us-econ-close:hover{background:rgb(220,214,200)}' +
 '.us-econ-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}' +
-'.us-econ-card{background:#faf8f3;border:1px solid #3c3a35;padding:10px 12px}' +
-'.us-econ-card-title{text-align:center;font-size:0.95em;letter-spacing:0.06em;text-transform:uppercase;border-bottom:1px solid #bfb8a8;padding-bottom:4px;margin-bottom:6px;color:#1c1b18}' +
+'.us-econ-card{background:rgb(250,248,243);border:1px solid rgb(60,58,53);padding:10px 12px}' +
+'.us-econ-card-title{text-align:center;font-size:0.95em;letter-spacing:0.06em;text-transform:uppercase;border-bottom:1px solid rgb(191,184,168);padding-bottom:4px;margin-bottom:6px;color:rgb(28,27,24)}' +
 '.us-econ-val{text-align:center;font-size:1.35em;margin:3px 0}' +
-'.us-econ-sub{text-align:center;font-size:0.85em;color:#444;margin-bottom:4px}' +
-'#open-us-econ-btn{display:block;width:100%;margin-top:8px;padding:5px 8px;background:#eae6dc;color:#1c1b18;border:1px solid #555;font-family:"Times New Roman",Times,Georgia,serif;font-size:0.95em;cursor:pointer;text-align:center}' +
-'#open-us-econ-btn:hover{background:#dcd6c8}';
+'.us-econ-sub{text-align:center;font-size:0.85em;color:rgb(68,68,68);margin-bottom:4px}' +
+'#open-us-econ-btn{display:block;width:100%;margin-top:8px;padding:5px 8px;background:rgb(234,230,220);color:rgb(28,27,24);border:1px solid rgb(85,85,85);font-family:"Times New Roman",Times,Georgia,serif;font-size:0.95em;cursor:pointer;text-align:center}' +
+'#open-us-econ-btn:hover{background:rgb(220,214,200)}';
 document.head.appendChild(s);
 }
 function buildCardDOM(titleText, valText, deltaArr, invertGood, decimals, subText, chartData, labels, strokeColor, zeroLine, isBudget) {
@@ -1290,9 +1356,7 @@ var valDiv = document.createElement('div');
 valDiv.className = 'us-econ-val';
 var mainSpan = document.createElement('span');
 mainSpan.textContent = valText;
-if (isBudget) {
-mainSpan.style.color = chartData.at(-1) < 0 ? '#7f1d1d' : '#15803d';
-}
+if (isBudget) mainSpan.style.color = chartData.at(-1) < 0 ? 'rgb(127,29,29)' : 'rgb(21,128,61)';
 valDiv.appendChild(mainSpan);
 if (deltaArr && deltaArr.length >= 2) {
 var cur = deltaArr.at(-1);
@@ -1302,12 +1366,12 @@ var badge = document.createElement('span');
 badge.style.fontSize = '0.7em';
 badge.style.marginLeft = '5px';
 if (diff === 0) {
-badge.style.color = '#666';
+badge.style.color = 'rgb(102,102,102)';
 badge.textContent = '—';
 } else {
 var up = diff > 0;
 var good = invertGood ? !up : up;
-badge.style.color = good ? '#15803d' : '#7f1d1d';
+badge.style.color = good ? 'rgb(21,128,61)' : 'rgb(127,29,29)';
 badge.textContent = (up ? '▲ ' : '▼ ') + Math.abs(diff).toFixed(decimals);
 }
 valDiv.appendChild(badge);
@@ -1336,7 +1400,7 @@ var header = document.createElement('div');
 header.className = 'us-econ-header';
 var dateSpan = document.createElement('span');
 dateSpan.style.fontSize = '0.9em';
-dateSpan.style.color = '#444';
+dateSpan.style.color = 'rgb(68,68,68)';
 dateSpan.textContent = h.labels.at(-1);
 var h2 = document.createElement('h2');
 h2.textContent = 'U.S. Economic History';
@@ -1344,9 +1408,7 @@ var closeBtn = document.createElement('button');
 closeBtn.type = 'button';
 closeBtn.className = 'us-econ-close';
 closeBtn.textContent = 'Close ×';
-closeBtn.onclick = function() {
-modal.classList.remove('open');
-};
+closeBtn.onclick = function() { modal.classList.remove('open'); };
 header.appendChild(dateSpan);
 header.appendChild(h2);
 header.appendChild(closeBtn);
@@ -1364,11 +1426,11 @@ var budSeriesBillions = h.budget.map(function(v) { return Math.round(v * 100); }
 var budText = budBillions < 0
 ? 'Deficit $' + Math.abs(budBillions).toLocaleString() + 'B'
 : 'Surplus +$' + budBillions.toLocaleString() + 'B';
-grid.appendChild(buildCardDOM('Inflation (CPI YoY)', inf.toFixed(1) + '%', h.inflation, true, 1, 'Fed Target: 2.0%', h.inflation, h.labels, '#1a237e', false, false));
-grid.appendChild(buildCardDOM('Unemployment Rate', unemp.toFixed(1) + '%', h.unemployment, true, 1, 'Civilian Labor Force', h.unemployment, h.labels, '#b71c1c', false, false));
-grid.appendChild(buildCardDOM('U.S. Nominal GDP', '$' + gdp.toFixed(2) + 'T', h.gdp, false, 2, 'Annualized Growth: ' + (growthRate >= 0 ? '+' : '') + growthRate.toFixed(1) + '%', h.gdp, h.labels, '#1b5e20', false, false));
-grid.appendChild(buildCardDOM('Federal Budget', budText, budSeriesBillions, false, 0, 'Annualized Balance ($ Billions)', budSeriesBillions, h.labels, '#0d47a1', true, true));
-grid.appendChild(buildCardDOM('S&P 500 Index', Math.round(sp).toLocaleString(), h.sp500, false, 0, 'Wall Street Benchmark', h.sp500, h.labels, '#2e7d32', false, false));
+grid.appendChild(buildCardDOM('Inflation (CPI YoY)', inf.toFixed(1) + '%', h.inflation, true, 1, 'Fed Target: 2.0%', h.inflation, h.labels, 'rgb(26,35,126)', false, false));
+grid.appendChild(buildCardDOM('Unemployment Rate', unemp.toFixed(1) + '%', h.unemployment, true, 1, 'Civilian Labor Force', h.unemployment, h.labels, 'rgb(183,28,28)', false, false));
+grid.appendChild(buildCardDOM('U.S. Nominal GDP', '$' + gdp.toFixed(2) + 'T', h.gdp, false, 2, 'Annualized Growth: ' + (growthRate >= 0 ? '+' : '') + growthRate.toFixed(1) + '%', h.gdp, h.labels, 'rgb(27,94,32)', false, false));
+grid.appendChild(buildCardDOM('Federal Budget', budText, budSeriesBillions, false, 0, 'Annualized Balance ($ Billions)', budSeriesBillions, h.labels, 'rgb(13,71,161)', true, true));
+grid.appendChild(buildCardDOM('S&P 500 Index', Math.round(sp).toLocaleString(), h.sp500, false, 0, 'Wall Street Benchmark', h.sp500, h.labels, 'rgb(46,125,50)', false, false));
 modal.appendChild(grid);
 }
 window.openUsEconModal = function() {
@@ -1376,19 +1438,30 @@ renderEconModal();
 var m = document.getElementById('us-econ-modal');
 if (m) m.classList.add('open');
 };
+var sidebarObserverAttached = false;
 function injectSidebarButton() {
 addEconStyles();
-if (document.getElementById('open-us-econ-btn')) return;
 var all = document.querySelectorAll('p, div, span, li');
 for (var i = all.length - 1; i >= 0; i--) {
 var el = all[i];
 if (el.children.length === 0 && el.textContent && el.textContent.indexOf('Budget:') !== -1) {
+if (!sidebarObserverAttached && el.parentNode) {
+sidebarObserverAttached = true;
+var sbObs = new MutationObserver(function() {
+if (!document.getElementById('open-us-econ-btn')) {
+injectSidebarButton();
+}
+});
+sbObs.observe(el.parentNode, { childList: true, subtree: true });
+}
+if (!document.getElementById('open-us-econ-btn')) {
 var btn = document.createElement('button');
 btn.id = 'open-us-econ-btn';
 btn.type = 'button';
 btn.textContent = 'View Economic Charts';
 btn.onclick = window.openUsEconModal;
 el.parentNode.insertBefore(btn, el.nextSibling);
+}
 break;
 }
 }
