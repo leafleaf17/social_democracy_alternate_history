@@ -514,9 +514,7 @@ Q.senate_buffs = {
     GA: 1.5,
     WI: -1.5
 };
-Q.state_dem_support = {
-        VA: { geo: { suburban: -14 } },
-}
+
 window.simulate_polling();
 Q.build_back_better = 0;
 Q.build_back_better_lite = 0;
