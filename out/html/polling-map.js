@@ -1150,9 +1150,10 @@ svg.appendChild(arrowGroup);
 
   function renderSingleStateCountyZoom(mapWrap, q, code, tip, positionTip) {
     var st = getStateRaceData(q, code, activeTab);
-
+    var baseM = getBaselineMargin(code, activeTab);
 
     var topBar = document.createElement('div');
+
     topBar.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(128,128,128,0.28);font-family:-apple-system,sans-serif;';
 
     var leftGrp = document.createElement('div');
@@ -1367,190 +1368,217 @@ svg.appendChild(arrowG);
 }
 });
 }
-// =========================================================================
-// 2. DOCKED EXPANDABLE NYT NEWS SIDEBAR (#nyt-news-dock)
-// =========================================================================
-var newsDockOpen = true;
-var newsDarkMode = false;
-function updateNewsDock() {
-var scrollBox = document.querySelector('.scrollable-box');
-var pageCol = document.querySelector('#page') || document.body;
-if (!scrollBox) return;
-var dock = document.getElementById('nyt-news-dock');
-if (!dock) {
-dock = document.createElement('aside');
-dock.id = 'nyt-news-dock';
-pageCol.appendChild(dock);
-}
-var bgMain = newsDarkMode ? 'rgb(18,18,18)' : 'rgb(255,255,255)';
-var fgMain = newsDarkMode ? 'rgb(245,245,245)' : 'rgb(18,18,18)';
-var bdrMain = newsDarkMode ? 'rgb(65,65,65)' : 'rgb(18,18,18)';
-dock.style.cssText = 'position:absolute;top:38px;right:10px;z-index:900;display:flex;align-items:flex-start;font-family:Georgia,"Times New Roman",serif;';
-dock.textContent = '';
-// Vertical Handle Tab
-var handle = document.createElement('button');
-handle.type = 'button';
-handle.style.cssText = 'writing-mode:vertical-rl;transform:rotate(180deg);background:' + bdrMain + ';color:rgb(255,255,255);border:none;padding:10px 6px;font:700 11px/1 -apple-system,sans-serif;letter-spacing:0.06em;cursor:pointer;border-radius:0 3px 3px 0;';
-handle.textContent = newsDockOpen ? 'Close news' : 'Open news';
-handle.onclick = function() {
-newsDockOpen = !newsDockOpen;
-updateNewsDock();
-};
-dock.appendChild(handle);
-if (!newsDockOpen) return;
-var panel = document.createElement('div');
-panel.style.cssText = 'width:295px;max-height:82vh;overflow-y:auto;background:' + bgMain + ';color:' + fgMain + ';border:1.5px solid ' + bdrMain + ';padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,0.22);';
-var hdr = document.createElement('div');
-hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid ' + bdrMain + ';padding-bottom:6px;margin-bottom:8px;';
-var title = document.createElement('strong');
-title.style.cssText = 'font-size:14px;letter-spacing:-0.01em;';
-title.textContent = 'The National Dispatch';
-var themeBtn = document.createElement('button');
-themeBtn.type = 'button';
-themeBtn.textContent = newsDarkMode ? 'Light' : 'Dark';
-themeBtn.style.cssText = 'background:transparent;color:' + fgMain + ';border:1px solid ' + bdrMain + ';padding:2px 6px;font:600 10px -apple-system,sans-serif;cursor:pointer;border-radius:2px;';
-themeBtn.onclick = function() {
-newsDarkMode = !newsDarkMode;
-updateNewsDock();
-};
-hdr.appendChild(title);
-hdr.appendChild(themeBtn);
-panel.appendChild(hdr);
-var sections = [
-{ key: 'Electoral News', label: 'Electoral News', accent: 'rgb(19,80,135)' },
-{ key: 'Republican News', label: 'Republican News', accent: 'rgb(153,27,27)' },
-{ key: 'Policy News', label: 'Policy News', accent: 'rgb(21,128,61)' },
-{ key: 'Foreign News', label: 'Foreign News', accent: 'rgb(107,114,128)' }
-];
-var rawText = scrollBox.innerText || '';
-sections.forEach(function(sec) {
-var card = document.createElement('div');
-card.style.cssText = 'border:1px solid rgba(128,128,128,0.35);border-left:3.5px solid ' + sec.accent + ';padding:6px 8px;margin-bottom:8px;max-height:135px;overflow-y:auto;background:' + (newsDarkMode ? 'rgb(28,28,30)' : 'rgb(250,249,246)') + ';';
-var cTitle = document.createElement('div');
-cTitle.style.cssText = 'font:800 10px -apple-system,sans-serif;text-transform:uppercase;letter-spacing:0.06em;color:' + sec.accent + ';margin-bottom:4px;';
-cTitle.textContent = sec.label;
-card.appendChild(cTitle);
-var idx = rawText.indexOf(sec.key);
-var snippet = 'No breaking dispatches this month.';
-if (idx !== -1) {
-var after = rawText.slice(idx + sec.key.length).trim();
-var nextCut = after.length;
-sections.forEach(function(other) {
-if (other.key !== sec.key) {
-var oIdx = after.indexOf(other.key);
-if (oIdx !== -1 && oIdx < nextCut) nextCut = oIdx;
-}
-});
-var extracted = after.slice(0, nextCut).replace(/\s+/g, ' ').trim();
-if (extracted) snippet = extracted;
-}
-var bodyP = document.createElement('div');
-bodyP.style.cssText = 'font-size:12px;line-height:1.4;';
-bodyP.textContent = snippet;
-card.appendChild(bodyP);
-panel.appendChild(card);
-});
-dock.appendChild(panel);
-}
-// =========================================================================
-// 3. U.S. ECONOMIC HISTORY MODAL (#us-econ-modal) + SIDEBAR BUTTON
-// =========================================================================
-function recordEconSnapshot(q) {
-if (!q) return;
-q.econ_history = q.econ_history || [];
-var stamp = (Number(q.year) || 2021) + '-' + (Number(q.month) || 1);
-var last = q.econ_history.length > 0 ? q.econ_history[q.econ_history.length - 1] : null;
-var entry = {
-stamp: stamp,
-label: (Number(q.month) || 1) + '/' + String(Number(q.year) || 2021).slice(-2),
-inflation: Number(q.inflation || 0),
-unemployment: Number(q.unemployment || 0),
-us_gdp: Number(q.us_gdp || 0),
-budget: Number(q.budget || 0),
-sp500: Number(q.sp500 || 0)
-};
-if (last && last.stamp === stamp) {
-q.econ_history[q.econ_history.length - 1] = entry;
-} else {
-q.econ_history.push(entry);
-}
-}
-function openEconHistoryModal() {
-var q = getQ();
-if (!q) return;
-recordEconSnapshot(q);
-var hist = q.econ_history || [];
-var modal = document.getElementById('us-econ-modal');
-if (!modal) {
-modal = document.createElement('div');
-modal.id = 'us-econ-modal';
-document.body.appendChild(modal);
-}
-modal.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
-modal.textContent = '';
-var sheet = document.createElement('div');
-sheet.style.cssText = 'width:min(960px,95vw);max-height:90vh;overflow-y:auto;background:rgb(255,255,255);color:rgb(18,18,18);border:2px solid rgb(18,18,18);padding:18px 22px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 16px 44px rgba(0,0,0,0.5);';
-var topRow = document.createElement('div');
-topRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid rgb(18,18,18);padding-bottom:8px;margin-bottom:14px;';
-var h2 = document.createElement('h2');
-h2.style.cssText = 'margin:0;font-size:1.5em;';
-h2.textContent = 'U.S. Macroeconomic Indicators (' + (q.year || 2021) + ')';
-var closeBtn = document.createElement('button');
-closeBtn.type = 'button';
-closeBtn.textContent = 'Close ✕';
-closeBtn.style.cssText = 'background:rgb(18,18,18);color:rgb(255,255,255);border:none;padding:5px 12px;font:700 12px -apple-system,sans-serif;cursor:pointer;border-radius:2px;';
-closeBtn.onclick = function() { modal.remove(); };
-topRow.appendChild(h2);
-topRow.appendChild(closeBtn);
-sheet.appendChild(topRow);
-var metrics = [
-{ key: 'inflation', title: 'Inflation Rate (CPI)', suffix: '%', color: 'rgb(194, 77, 62)' },
-{ key: 'unemployment', title: 'Unemployment Rate', suffix: '%', color: 'rgb(19, 80, 135)' },
-{ key: 'us_gdp', title: 'Nominal U.S. GDP ($T)', suffix: 'T', color: 'rgb(21, 128, 61)' },
-{ key: 'budget', title: 'Federal Budget Balance ($B)', suffix: 'B', color: 'rgb(109, 40, 217)' },
-{ key: 'sp500', title: 'S&P 500 Index', suffix: '', color: 'rgb(180, 83, 9)' }
-];
-var grid = document.createElement('div');
-grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;font-family:-apple-system,sans-serif;';
-var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
-metrics.forEach(function(m) {
-var card = document.createElement('div');
-card.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:10px 12px;';
-var vals = hist.map(function(pt) { return Number(pt[m.key] || 0); });
-var latest = vals.length > 0 ? vals[vals.length - 1] : 0;
-var cHdr = document.createElement('div');
-cHdr.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;';
-var cName = document.createElement('strong');
-cName.style.fontSize = '12.5px';
-cName.textContent = m.title;
-var cVal = document.createElement('strong');
-cVal.style.cssText = 'font-size:14px;color:' + m.color + ';';
-cVal.textContent = latest.toFixed(m.key === 'sp500' ? 0 : 1) + m.suffix;
-cHdr.appendChild(cName);
-cHdr.appendChild(cVal);
-card.appendChild(cHdr);
-var svg = document.createElementNS(ns, 'svg');
-svg.setAttribute('viewBox', '0 0 260 90');
-svg.style.cssText = 'width:100%;height:90px;display:block;background:rgb(255,255,255);border:1px solid rgb(229,231,235);';
-if (vals.length >= 1) {
-var minV = Math.min.apply(null, vals);
-var maxV = Math.max.apply(null, vals);
-if (maxV === minV) { maxV += 1; minV -= 1; }
-var span = maxV - minV;
-var pts = vals.map(function(v, idx) {
-var x = vals.length === 1 ? 130 : (14 + (idx / (vals.length - 1)) * 232);
-var y = 76 - ((v - minV) / span) * 62;
-return x.toFixed(1) + ',' + y.toFixed(1);
-});
-if (vals.length >= 2) {
-var poly = document.createElementNS(ns, 'polyline');
-poly.setAttribute('points', pts.join(' '));
-poly.setAttribute('fill', 'none');
-poly.setAttribute('stroke', m.color);
-poly.setAttribute('stroke-width', '2.2');
-svg.appendChild(poly);
-}
-pts.forEach(function(ptStr) {
+ // =========================================================================
+  // 2. DOCKED EXPANDABLE NYT NEWS SIDEBAR (#nyt-news-dock)
+  // =========================================================================
+  var newsDockOpen = true;
+  var newsDarkMode = false;
+
+  function updateNewsDock() {
+    var scrollBox = document.querySelector('.scrollable-box');
+    if (!scrollBox) return;
+
+    var dock = document.getElementById('nyt-news-dock');
+    if (!dock) {
+      dock = document.createElement('aside');
+      dock.id = 'nyt-news-dock';
+      document.body.appendChild(dock);
+    }
+
+    var bgMain = newsDarkMode ? 'rgb(18,18,18)' : 'rgb(255,255,255)';
+    var fgMain = newsDarkMode ? 'rgb(245,245,245)' : 'rgb(18,18,18)';
+    var bdrMain = newsDarkMode ? 'rgb(65,65,65)' : 'rgb(18,18,18)';
+
+    dock.style.cssText = 'position:fixed;top:42px;right:12px;z-index:40;display:flex;align-items:flex-start;font-family:Georgia,"Times New Roman",serif;';
+    dock.textContent = '';
+
+    var handle = document.createElement('button');
+    handle.type = 'button';
+    handle.style.cssText = 'writing-mode:vertical-rl;transform:rotate(180deg);background:' + bdrMain + ';color:rgb(255,255,255);border:none;padding:10px 6px;font:700 11px/1 -apple-system,sans-serif;letter-spacing:0.06em;cursor:pointer;border-radius:3px 0 0 3px;';
+    handle.textContent = newsDockOpen ? 'Close news' : 'Open news';
+    handle.onclick = function() {
+      newsDockOpen = !newsDockOpen;
+      updateNewsDock();
+    };
+    dock.appendChild(handle);
+
+    if (!newsDockOpen) return;
+
+    var panel = document.createElement('div');
+    panel.style.cssText = 'width:295px;max-height:82vh;overflow-y:auto;background:' + bgMain + ';color:' + fgMain + ';border:1.5px solid ' + bdrMain + ';padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,0.22);';
+
+    var hdr = document.createElement('div');
+    hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid ' + bdrMain + ';padding-bottom:6px;margin-bottom:8px;';
+    var title = document.createElement('strong');
+    title.style.cssText = 'font-size:14px;letter-spacing:-0.01em;';
+    title.textContent = 'The National Dispatch';
+    var themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.textContent = newsDarkMode ? 'Light' : 'Dark';
+    themeBtn.style.cssText = 'background:transparent;color:' + fgMain + ';border:1px solid ' + bdrMain + ';padding:2px 6px;font:600 10px -apple-system,sans-serif;cursor:pointer;border-radius:2px;';
+    themeBtn.onclick = function() {
+      newsDarkMode = !newsDarkMode;
+      updateNewsDock();
+    };
+    hdr.appendChild(title);
+    hdr.appendChild(themeBtn);
+    panel.appendChild(hdr);
+
+    var sections = [
+      { key: 'Electoral News', label: 'Electoral News', accent: 'rgb(19,80,135)' },
+      { key: 'Republican News', label: 'Republican News', accent: 'rgb(153,27,27)' },
+      { key: 'Policy News', label: 'Policy News', accent: 'rgb(21,128,61)' },
+      { key: 'Foreign News', label: 'Foreign News', accent: 'rgb(107,114,128)' }
+    ];
+
+    var rawText = scrollBox.innerText || '';
+    sections.forEach(function(sec) {
+      var card = document.createElement('div');
+      card.style.cssText = 'border:1px solid rgba(128,128,128,0.35);border-left:3.5px solid ' + sec.accent + ';padding:6px 8px;margin-bottom:8px;max-height:135px;overflow-y:auto;background:' + (newsDarkMode ? 'rgb(28,28,30)' : 'rgb(250,249,246)') + ';';
+
+      var cTitle = document.createElement('div');
+      cTitle.style.cssText = 'font:800 10px -apple-system,sans-serif;text-transform:uppercase;letter-spacing:0.06em;color:' + sec.accent + ';margin-bottom:4px;';
+      cTitle.textContent = sec.label;
+      card.appendChild(cTitle);
+
+      var idx = rawText.indexOf(sec.key);
+      var snippet = 'No breaking dispatches this month.';
+      if (idx !== -1) {
+        var after = rawText.slice(idx + sec.key.length).trim();
+        var nextCut = after.length;
+        sections.forEach(function(other) {
+          if (other.key !== sec.key) {
+            var oIdx = after.indexOf(other.key);
+            if (oIdx !== -1 && oIdx < nextCut) nextCut = oIdx;
+          }
+        });
+        var extracted = after.slice(0, nextCut).replace(/\s+/g, ' ').trim();
+        if (extracted) snippet = extracted;
+      }
+
+      var bodyP = document.createElement('div');
+      bodyP.style.cssText = 'font-size:12px;line-height:1.4;';
+      bodyP.textContent = snippet;
+      card.appendChild(bodyP);
+      panel.appendChild(card);
+    });
+
+    dock.appendChild(panel);
+  }
+
+  // =========================================================================
+  // 3. U.S. ECONOMIC HISTORY MODAL (#us-econ-modal) + SIDEBAR BUTTON
+  // =========================================================================
+  function recordEconSnapshot(q) {
+    if (!q) return;
+    q.econ_history = q.econ_history || [];
+    var stamp = (Number(q.year) || 2021) + '-' + (Number(q.month) || 1);
+    var last = q.econ_history.length > 0 ? q.econ_history[q.econ_history.length - 1] : null;
+    var entry = {
+      stamp: stamp,
+      label: (Number(q.month) || 1) + '/' + String(Number(q.year) || 2021).slice(-2),
+      inflation: Number(q.inflation || 0),
+      unemployment: Number(q.unemployment || 0),
+      us_gdp: Number(q.us_gdp || 0),
+      budget: Number(q.budget || 0),
+      sp500: Number(q.sp500 || 0)
+    };
+    if (last && last.stamp === stamp) {
+      q.econ_history[q.econ_history.length - 1] = entry;
+    } else {
+      q.econ_history.push(entry);
+    }
+  }
+
+  function openEconHistoryModal() {
+    var q = getQ();
+    if (!q) return;
+    recordEconSnapshot(q);
+    var hist = q.econ_history || [];
+
+    var modal = document.getElementById('us-econ-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'us-econ-modal';
+      document.body.appendChild(modal);
+    }
+    modal.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.textContent = '';
+
+    var sheet = document.createElement('div');
+    sheet.style.cssText = 'width:min(960px,95vw);max-height:90vh;overflow-y:auto;background:rgb(255,255,255);color:rgb(18,18,18);border:2px solid rgb(18,18,18);padding:18px 22px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 16px 44px rgba(0,0,0,0.5);';
+
+    var topRow = document.createElement('div');
+    topRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid rgb(18,18,18);padding-bottom:8px;margin-bottom:14px;';
+    var h2 = document.createElement('h2');
+    h2.style.cssText = 'margin:0;font-size:1.5em;';
+    h2.textContent = 'U.S. Macroeconomic Indicators (' + (q.year || 2021) + ')';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = 'Close ✕';
+    closeBtn.style.cssText = 'background:rgb(18,18,18);color:rgb(255,255,255);border:none;padding:5px 12px;font:700 12px -apple-system,sans-serif;cursor:pointer;border-radius:2px;';
+    closeBtn.onclick = function() { modal.remove(); };
+    topRow.appendChild(h2);
+    topRow.appendChild(closeBtn);
+    sheet.appendChild(topRow);
+
+    var metrics = [
+      { key: 'inflation', title: 'Inflation Rate (CPI)', suffix: '%', color: 'rgb(194, 77, 62)' },
+      { key: 'unemployment', title: 'Unemployment Rate', suffix: '%', color: 'rgb(19, 80, 135)' },
+      { key: 'us_gdp', title: 'Nominal U.S. GDP ($T)', suffix: 'T', color: 'rgb(21, 128, 61)' },
+      { key: 'budget', title: 'Federal Budget Balance ($B)', suffix: 'B', color: 'rgb(109, 40, 217)' },
+      { key: 'sp500', title: 'S&P 500 Index', suffix: '', color: 'rgb(180, 83, 9)' }
+    ];
+
+    var grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;font-family:-apple-system,sans-serif;';
+
+    var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
+    metrics.forEach(function(m) {
+      var card = document.createElement('div');
+      card.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:10px 12px;';
+
+      var vals = hist.map(function(pt) { return Number(pt[m.key] || 0); });
+      var latest = vals.length > 0 ? vals[vals.length - 1] : 0;
+
+      var cHdr = document.createElement('div');
+      cHdr.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;';
+      var cName = document.createElement('strong');
+      cName.style.fontSize = '12.5px';
+      cName.textContent = m.title;
+      var cVal = document.createElement('strong');
+      cVal.style.cssText = 'font-size:14px;color:' + m.color + ';';
+      cVal.textContent = latest.toFixed(m.key === 'sp500' ? 0 : 1) + m.suffix;
+      cHdr.appendChild(cName);
+      cHdr.appendChild(cVal);
+      card.appendChild(cHdr);
+
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 260 90');
+      svg.style.cssText = 'width:100%;height:90px;display:block;background:rgb(255,255,255);border:1px solid rgb(229,231,235);';
+
+      if (vals.length >= 1) {
+        var minV = Math.min.apply(null, vals);
+        var maxV = Math.max.apply(null, vals);
+        if (maxV === minV) { maxV += 1; minV -= 1; }
+        var span = maxV - minV;
+
+        var pts = vals.map(function(v, idx) {
+          var x = vals.length === 1 ? 130 : (14 + (idx / (vals.length - 1)) * 232);
+          var y = 76 - ((v - minV) / span) * 62;
+          return x.toFixed(1) + ',' + y.toFixed(1);
+        });
+
+        if (vals.length >= 2) {
+          var poly = document.createElementNS(ns, 'polyline');
+          poly.setAttribute('points', pts.join(' '));
+          poly.setAttribute('fill', 'none');
+          poly.setAttribute('stroke', m.color);
+          poly.setAttribute('stroke-width', '2.2');
+          svg.appendChild(poly);
+        }
+
+        pts.forEach(function(ptStr) {
 var xy = ptStr.split(',');
 var dot = document.createElementNS(ns, 'circle');
 dot.setAttribute('cx', xy[0]);
@@ -1586,15 +1614,32 @@ break;
 }
 }
 }
-// Bootstrap & MutationObserver to keep News Dock, Econ Charts, and Map Toggle alive across turns
+// Watch the built-in #polling-map-drawer so clicking the top "Close/Open polling maps" button renders immediately
+function watchBuiltInDrawer() {
+var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+if (!drawer || drawer.dataset.nytBound) return;
+drawer.dataset.nytBound = 'true';
+drawer.style.position = 'fixed';
+ensureDrawerContent(drawer);
+var drawerObs = new MutationObserver(function() {
+var isHidden = drawer.style.display === 'none' || drawer.hasAttribute('hidden');
+if (!isHidden) {
+ensureDrawerContent(drawer);
+updateMap();
+}
+});
+drawerObs.observe(drawer, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+}
 function syncUiHooks() {
 var q = getQ();
 if (q) recordEconSnapshot(q);
 injectSidebarEconButton();
 updateNewsDock();
+watchBuiltInDrawer();
 }
 var observer = new MutationObserver(function() {
 injectSidebarEconButton();
+watchBuiltInDrawer();
 });
 if (document.body) {
 observer.observe(document.body, { childList: true, subtree: true });
@@ -1606,49 +1651,17 @@ setTimeout(syncUiHooks, 150);
 });
 }
 window.openPollingMap = function() {
-var drawer = document.getElementById('polling-map-drawer');
+var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
 if (drawer) {
 drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
-if (drawer.style.display === 'block') renderPollingDrawer();
+if (drawer.style.display !== 'none') renderPollingDrawer();
 } else {
 renderPollingDrawer();
 }
 };
 window.refreshPollingMap = function() {
 syncUiHooks();
-var drawer = document.getElementById('polling-map-drawer');
+var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
 if (drawer && drawer.style.display !== 'none') renderPollingDrawer();
 };
-  function injectSidebarMapButton() {
-    if (document.getElementById('polling-map-sidebar-btn')) return;
-    var anchor = document.getElementById('us-econ-sidebar-btn');
-    if (anchor && anchor.parentNode) {
-      var wrap = document.createElement('div');
-      wrap.style.cssText = 'margin:4px 0 6px 0;';
-      var btn = document.createElement('button');
-      btn.id = 'polling-map-sidebar-btn';
-      btn.type = 'button';
-      btn.textContent = 'View Polling Map';
-      btn.style.cssText = 'background:rgb(19,80,135);color:rgb(255,255,255);border:none;padding:5px 10px;font:700 11.5px -apple-system,sans-serif;cursor:pointer;border-radius:2px;width:100%;';
-      btn.onclick = function() { window.openPollingMap(); };
-      wrap.appendChild(btn);
-      anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
-    }
-  }
-
-  var prevSyncUiHooks = syncUiHooks;
-  syncUiHooks = function() {
-    prevSyncUiHooks();
-    injectSidebarMapButton();
-  };
-
-  var mapBtnObserver = new MutationObserver(function() {
-    injectSidebarEconButton();
-    injectSidebarMapButton();
-  });
-
-  if (document.body) {
-    mapBtnObserver.observe(document.body, { childList: true, subtree: true });
-    setTimeout(syncUiHooks, 150);
-  }
 })();
