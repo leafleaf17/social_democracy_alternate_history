@@ -1014,7 +1014,13 @@ backPath.style.setProperty('stroke-linejoin', 'round', 'important');
     var box = document.querySelector('.scrollable-box');
     var q = getQ();
     if (!q) return;
-
+ var engine = window.dendryUI && window.dendryUI.dendryEngine;
+    var curScene = (engine && engine.state && engine.state.sceneId) || 'main';
+    var existingDock = document.getElementById('nyt-news-dock');
+    if (curScene !== 'main') {
+      if (existingDock) existingDock.style.display = 'none';
+      return;
+    }
     var dock = document.getElementById('nyt-news-dock');
     if (!dock) {
       dock = document.createElement('div');
