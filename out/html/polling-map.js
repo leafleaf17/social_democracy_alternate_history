@@ -245,72 +245,93 @@ repCand: cands.rep
 };
 }
 // Computes county margins using nat_support demographic swings reconciled to the state's exact margin
-function computeCountyResultsForState(q, cData, stateCode, stateTargetMargin, stateBaseMargin) {
-var pref = stateFips[stateCode];
-var nat = (q && q.nat_support) || {};
-var geo = nat.geo || {};
-var edu = nat.edu || {};
-var dUrban = (Number(geo.urban) || 68) - 68;
-var dSuburb = (Number(geo.suburban) || 50) - 50;
-var dRural = (Number(geo.rural) || 32) - 32;
-var dCollege = (Number(edu.college) || 58) - 58;
-var dNonCol = (Number(edu.noncollege) || 44) - 44;
-var state2020 = base2020PresMargin[stateCode] !== undefined ? base2020PresMargin[stateCode] : 0;
-var baselineOffset = stateBaseMargin - state2020;
-var rawList = [];
-var totalWeight = 0;
-var weightedSum = 0;
-Object.keys(cData || {}).forEach(function(fips) {
-if (fips.slice(0, 2) !== pref) return;
-var entry = cData[fips];
-var cName = entry[0];
-var base20Dem = Number(entry[1]);
-var weight = Math.max(0.0001, Number(entry[2]) || 1);
-var dStr = entry[3];
-if (!dStr) return;
-var c20Margin = (base20Dem - (100 - base20Dem));
-var cBaseMargin = Math.max(-96, Math.min(96, c20Margin + baselineOffset));
-var urbanScore = Math.min(1, Math.max(0, (weight * 12) + ((c20Margin + 25) / 80) * 0.55));
-var ruralScore = Math.min(1, Math.max(0, 1 - urbanScore * 1.15));
-var suburbScore = Math.max(0, 1 - urbanScore - ruralScore);
-var collegeScore = Math.min(1, Math.max(0.15, 0.25 + urbanScore * 0.45 + suburbScore * 0.35));
-var demoSwing = (urbanScore * dUrban + suburbScore * dSuburb + ruralScore * dRural) * 0.55 +
-(collegeScore * dCollege + (1 - collegeScore) * dNonCol) * 0.45;
-var rawMargin = cBaseMargin + demoSwing;
-rawList.push({
-fips: fips,
-name: cName,
-baseMargin: cBaseMargin,
-weight: weight,
-dStr: dStr,
-rawMargin: rawMargin
-});
-totalWeight += weight;
-weightedSum += rawMargin * weight;
-});
-var rawAvg = totalWeight > 0 ? (weightedSum / totalWeight) : stateTargetMargin;
-var reconcileDelta = stateTargetMargin - rawAvg;
-var out = {};
-rawList.forEach(function(c) {
-var finalMargin = Math.max(-96, Math.min(96, +(c.rawMargin + reconcileDelta).toFixed(2)));
-var demPct = +(50 + finalMargin / 2).toFixed(2);
-var repPct = +(100 - demPct).toFixed(2);
-var shiftDelta = +(finalMargin - c.baseMargin).toFixed(1);
-var isFlip = (finalMargin >= 0 && c.baseMargin < 0) || (finalMargin < 0 && c.baseMargin >= 0);
-out[c.fips] = {
-fips: c.fips,
-name: c.name,
-dem: demPct,
-rep: repPct,
-margin: finalMargin,
-baseMargin: +c.baseMargin.toFixed(1),
-shift: shiftDelta,
-flipped: isFlip,
-dStr: c.dStr
-};
-});
-return out;
-}
+ function buildCountyDataForState(q, cData, stateCode, stateTargetMargin, stateBaseMargin) {
+    var pref = stateFips[stateCode];
+    var nat = (q && q.nat_support) || {};
+    var geo = nat.geo || {};
+    var edu = nat.edu || {};
+    var stSup = (q && q.state_dem_support && q.state_dem_support[stateCode]) || {};
+    var stGeo = stSup.geo || {};
+    var stEdu = stSup.edu || {};
+
+    // Exact initial baselines from root.scene.dry (urban: 65, suburban: 49, rural: 38; college: 55, noncollege: 49)
+    var dUrban = ((Number(geo.urban) || 65) + (Number(stGeo.urban) || 0)) - 65;
+    var dSuburb = ((Number(geo.suburban) || 49) + (Number(stGeo.suburban) || 0)) - 49;
+    var dRural = ((Number(geo.rural) || 38) + (Number(stGeo.rural) || 0)) - 38;
+    var dCollege = ((Number(edu.college) || 55) + (Number(stEdu.college) || 0)) - 55;
+    var dNonCol = ((Number(edu.noncollege) || 49) + (Number(stEdu.noncollege) || 0)) - 49;
+
+    var rawList = [];
+    var totalWeight = 0;
+    var weightedSum = 0;
+
+    Object.keys(cData || {}).forEach(function(fips) {
+      if (fips.slice(0, 2) !== pref) return;
+      var entry = cData[fips];
+      var cName = entry[0];
+      var base20Dem = Number(entry[1]);
+      var weight = Math.max(0.0001, Number(entry[2]) || 1);
+      var dStr = entry[3];
+      if (!dStr) return;
+
+      var c20Margin = (base20Dem - (100 - base20Dem));
+
+      // Distinct county urban/suburban/rural classification from vote weight + 2020 baseline
+      var urbanScore = 0;
+      var suburbScore = 0;
+      var ruralScore = 0;
+      if (weight >= 0.045 || c20Margin >= 28) {
+        urbanScore = 0.78;
+        suburbScore = 0.22;
+      } else if (weight >= 0.014 || c20Margin >= -5) {
+        urbanScore = 0.15;
+        suburbScore = 0.65;
+        ruralScore = 0.20;
+      } else {
+        suburbScore = 0.12;
+        ruralScore = 0.88;
+      }
+
+      var collegeScore = Math.min(0.85, Math.max(0.15, 0.22 + urbanScore * 0.42 + suburbScore * 0.36));
+
+      // Full-strength log-odds-to-margin demographic swing (~1.1x percentage swing)
+      var geoSwing = (urbanScore * dUrban + suburbScore * dSuburb + ruralScore * dRural) * 0.85;
+      var eduSwing = (collegeScore * dCollege + (1 - collegeScore) * dNonCol) * 0.45;
+      var rawMargin = c20Margin + geoSwing + eduSwing;
+
+      rawList.push({
+        fips: fips,
+        name: cName,
+        baseMargin: c20Margin,
+        weight: weight,
+        dStr: dStr,
+        rawMargin: rawMargin
+      });
+      totalWeight += weight;
+      weightedSum += rawMargin * weight;
+    });
+
+    // Reconcile vote-weighted county average so the statewide total matches exact polling/election margin
+    var rawAvg = totalWeight > 0 ? (weightedSum / totalWeight) : stateTargetMargin;
+    var reconcileDelta = stateTargetMargin - rawAvg;
+
+    var out = {};
+    rawList.forEach(function(c) {
+      var finalMargin = Math.max(-96, Math.min(96, +(c.rawMargin + reconcileDelta).toFixed(2)));
+      var shiftDelta = +(finalMargin - c.baseMargin).toFixed(2);
+      var isFlip = (finalMargin >= 0 && c.baseMargin < 0) || (finalMargin < 0 && c.baseMargin >= 0);
+      out[c.fips] = {
+        fips: c.fips,
+        name: c.name,
+        baseMargin: +c.baseMargin.toFixed(1),
+        margin: finalMargin,
+        shift: shiftDelta,
+        flipped: isFlip,
+        dStr: c.dStr
+      };
+    });
+    return out;
+  }
 function renderTooltipDOM(tip, code, res, tab, isActive, prevMarginOverride) {
 tip.textContent = '';
 var title = document.createElement('strong');
