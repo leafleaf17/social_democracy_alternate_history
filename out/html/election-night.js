@@ -238,7 +238,6 @@
 
     segments.forEach(function(seg) {
       svg.appendChild(makeEl('path', {
-Use code with caution.
 d: describeArc(cx, cy, r, seg.a0, seg.a1),
 fill: 'none',
 stroke: seg.col,
@@ -1125,7 +1124,6 @@ leg.appendChild(sep);
             var t2 = document.createElement('div');
             t2.style.fontSize = '11.5px';
             if (!isReporting) {
-Use code with caution.
 t2.textContent = 'Polls close at ' + formatTime(stObj.closeMin);
 } else {
 var dPct = +(50 + c.margin / 2).toFixed(1);
