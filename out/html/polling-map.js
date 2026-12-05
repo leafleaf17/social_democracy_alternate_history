@@ -1421,24 +1421,20 @@ break;
     }
 
     // Also hook the top "Open/Close polling maps" button directly
+        // Hook the top "Open/Close polling maps" button directly so it toggles window.openPollingMap() cleanly
     var allBtns = document.querySelectorAll('button, a');
     for (var i = 0; i < allBtns.length; i++) {
       var b = allBtns[i];
       if (!b.dataset.nytMapBtn && b.textContent && /polling map/i.test(b.textContent)) {
         b.dataset.nytMapBtn = 'true';
-        b.addEventListener('click', function() {
-          setTimeout(function() {
-            var d = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
-            if (d && getComputedStyle(d).display !== 'none') {
-              showDrawerEl(d);
-              ensureDrawerContent(d);
-              updateMap();
-            }
-          }, 20);
-        });
+        b.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          window.openPollingMap();
+        }, true);
       }
     }
-  }
+
 
   function syncUiHooks() {
     var q = getQ();
