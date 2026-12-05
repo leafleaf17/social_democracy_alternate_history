@@ -1434,7 +1434,7 @@ break;
         }, true);
       }
     }
-
+  }
 
   function syncUiHooks() {
     var q = getQ();
