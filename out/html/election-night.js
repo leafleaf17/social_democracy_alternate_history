@@ -332,15 +332,16 @@ var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
 var arrowGroup = document.createElementNS(ns, 'g');
 arrowGroup.setAttribute('pointer-events', 'none');
 var centerTweaks = {
-FL:,
-LA: [-5, 4],
-MI:,
-CA: [-3, 4],
-MD: [4, -2],
-VA:,
-NY: [5, -2],
-ID: [-2, 10]
+  FL:,
+  LA: [-5, 4],
+  MI:,
+  CA: [-3, 4],
+  MD: [4, -2],
+  VA:,
+  NY: [5, -2],
+  ID: [-2, 10]
 };
+
 Object.keys(enState.states).forEach(function(code) {
 var st = enState.states[code];
 if (st.reporting === 0 || Math.abs(st.shift) < 0.15) return;
@@ -886,8 +887,7 @@ btnGroup.appendChild(doneBtn);
 topBar.appendChild(btnGroup);
 sheet.appendChild(topBar);
 var h1 = document.createElement('h1');
-h1.style.cssText = 'font-size:2.1em;font-weight:700;margin:0 0 14px 0;line-height:1.12;letter-spacing:-0.0
-15em;';
+h1.style.cssText = 'font-size:2.1em;font-weight:700;margin:0 0 14px 0;line-height:1.12;letter-spacing:-0.015em;';
 if (enState.mode === 'gov') {
 h1.textContent = enState.raceCalled ? (enState.year + ' Gubernatorial Results: Final Projections') : ('Live ' + enState.year + ' Gubernatorial Election Results');
 } else if (enState.raceCalled === 'DEM') {
