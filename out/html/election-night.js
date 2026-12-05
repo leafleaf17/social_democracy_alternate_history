@@ -861,8 +861,7 @@ btnGroup.appendChild(plus1HrBtn);
 var skipBtn = document.createElement('button');
 skipBtn.type = 'button';
 skipBtn.textContent = 'Skip to Final Results ⏭';
-skipBtn.style.cssText = 'background:rgb(243,244,
-246);color:rgb(18,18,18);border:1px solid rgb(136,136,136);padding:6px 12px;font-weight:600;cursor:pointer;border-radius:2px;';
+skipBtn.style.cssText = 'background:rgb(243,244,246);color:rgb(18,18,18);border:1px solid rgb(136,136,136);padding:6px 12px;font-weight:600;cursor:pointer;border-radius:2px;';
 skipBtn.onclick = function() {
 stopClock();
 enState.started = true;
