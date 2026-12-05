@@ -229,7 +229,6 @@
     var pref = stateFips[stateCode];
     var nat = (q && q.nat_support) || {};
     var geo = nat.geo || {};
-Use code with caution.
 var edu = nat.edu || {};
 var stDemo = (q && q.state_demo_buffs && q.state_demo_buffs[stateCode]) || {};
 var dUrban = ((Number(geo.urban) || 65) - 65) + (Number(stDemo.urban) || 0);
@@ -740,201 +739,425 @@ barFoot.appendChild(midNote);
 barFoot.appendChild(rightNote);
 scoreboard.appendChild(barFoot);
 }
-function updateMap() {
-var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
-if (!drawer) return;
-ensureDrawerContent(drawer);
-var q = getQ();
-var polling = getPolling();
-if (!q || !polling) return;
-var activeList = getActiveRaces(q, activeTab);
-var demTotal = 0;
-var repTotal = 0;
-if (activeTab === 'senate') {
-demTotal = Number(q.year) >= 2023 ? 28 : 36;
-repTotal = Number(q.year) >= 2023 ? 39 : 30;
-}
-var tossupCount = 0;
-var flipCount = 0;
-states.forEach(function(pair) {
-var code = pair[0];
-var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
-if (!isActive) return;
-var res = calcRaceResult(q, polling, code, activeTab);
-if (!res) return;
-var val = activeTab === 'pres' ? Number(res.ev) : 1;
-if (res.margin >= 0) demTotal += val;
-else repTotal += val;
-if (Math.abs(res.margin) < 2) tossupCount++;
-var baseM = getStateBaselineMargin(code, activeTab);
-if ((res.margin >= 0 && baseM < 0) || (res.margin < 0 && baseM >= 0)) flipCount++;
-});
-renderNytScoreboard(q, activeTab, demTotal, repTotal, tossupCount, flipCount);
-var mapWrap = drawer.querySelector('.polling-map-svg-wrap');
-if (!mapWrap) return;
-mapWrap.textContent = '';
-var tip = document.getElementById('pm-fixed-tooltip');
-if (!tip) {
-tip = document.createElement('div');
-tip.id = 'pm-fixed-tooltip';
-document.body.appendChild(tip);
-}
-tip.style.cssText = 'display:none;position:fixed;z-index:10060;background:' + (isDarkMode ? 'rgb(31,41,55)' : 'rgb(255,255,255)') + ';color:' + (isDarkMode ? 'rgb(249,250,251)' : 'rgb(18,18,18)') + ';border:1.5px solid ' + (isDarkMode ? 'rgb(156,163,175)' : 'rgb(18,18,18)') + ';padding:8px 10px;font:12px/1.4 -apple-system,sans-serif;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,0.28);width:240px;';
-function positionTip(e) {
-tip.style.display = 'block';
-var w = 240;
-var h = tip.offsetHeight || 125;
-var x = e.clientX + 14;
-var y = e.clientY + 14;
-if (x + w > window.innerWidth - 12) x = Math.max(12, e.clientX - w - 14);
-if (y + h > window.innerHeight - 12) y = Math.max(12, e.clientY - h - 12);
-tip.style.left = x + 'px';
-tip.style.top = y + 'px';
-}
-if (zoomedStateCode && q.polling && q.polling[zoomedStateCode]) {
-renderSingleStateCountyZoom(mapWrap, q, zoomedStateCode, tip, positionTip);
-return;
-}
-if (mapViewMode === 'shifts' && geoLevel === 'county') {
-renderNationalCountyShiftMap(mapWrap, q, tip, positionTip);
-return;
-}
-loadMapSvgText(function(txt) {
-var doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
-var parsed = doc.querySelector('svg');
-if (!parsed) return;
-var svg = document.importNode(parsed, true);
-svg.removeAttribute('width');
-svg.removeAttribute('height');
-if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 959 593');
-svg.style.cssText = 'width:100%;max-height:540px;height:auto;display:block;margin:0 auto;';
-svg.querySelectorAll('title').forEach(function(t) { t.remove(); });
-var inactiveCol = isDarkMode ? 'rgb(55,65,81)' : 'rgb(229,231,235)';
-var strokeCol = isDarkMode ? 'rgb(31,41,55)' : 'rgb(255,255,255)';
-svg.querySelectorAll('path,circle,polygon').forEach(function(p) {
-var origFill = (p.getAttribute('fill') || '').toLowerCase();
-var origStyle = (p.getAttribute('style') || '').toLowerCase();
-if (origFill === 'none' || origStyle.indexOf('fill:none') !== -1 || origStyle.indexOf('fill: none') !== -1) return;
-p.style.setProperty('fill', inactiveCol, 'important');
-p.style.setProperty('stroke', strokeCol, 'important');
-p.style.setProperty('stroke-width', '1px', 'important');
-});
-var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
-var arrowGroup = document.createElementNS(ns, 'g');
-arrowGroup.setAttribute('pointer-events', 'none');
-var centerTweaks = {
-FL:, LA: [-5, 4], MI:, CA: [-3, 4],
-MD: [4, -2], VA:, NY: [5, -2], ID: [-2, 10]
-};
-states.forEach(function(pair) {
-var code = pair[0];
-var name = pair[1];
-var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
-var st = calcRaceResult(q, polling, code, activeTab);
-if (!st || !isActive) return;
-var el = findStateShape(svg, code, name);
-if (!el) return;
-var baseM = getStateBaselineMargin(code, activeTab);
-var shiftDelta = +(st.margin - baseM).toFixed(2);
-var isFlip = (st.margin >= 0 && baseM < 0) || (st.margin < 0 && baseM >= 0);
-var col = inactiveCol;
-if (mapViewMode === 'flips') {
-if (isFlip) {
-col = st.margin >= 0 ? colorForMargin(20) : colorForMargin(-20);
-} else {
-col = st.margin >= 0
-? (isDarkMode ? 'rgb(30,58,95)' : 'rgb(219,234,254)')
-: (isDarkMode ? 'rgb(95,30,30)' : 'rgb(254,226,226)');
-}
-} else if (mapViewMode === 'shifts') {
-col = shiftStyle === 'arrows'
-? (isDarkMode ? 'rgb(55,65,81)' : 'rgb(233,235,238)')
-: colorForShift(shiftDelta);
-} else {
-col = colorForMargin(st.margin);
-}
-  el.style.cursor = 'pointer';
-      if (el.tagName && el.tagName.toLowerCase() !== 'g') {
-        el.style.setProperty('fill', col, 'important');
-      }
-      el.querySelectorAll('path,circle,polygon').forEach(function(p) {
+  function renderStateTooltip(tip, positionTip, code, res, tab, isActive) {
+    tip.textContent = '';
+
+    var title = document.createElement('strong');
+    title.style.fontSize = '14px';
+    title.textContent = res.name + (isActive && tab === 'pres' ? ' · ' + res.ev + ' EV' : '');
+    tip.appendChild(title);
+    tip.appendChild(document.createElement('br'));
+
+    if (!isActive) {
+      var inactiveSpan = document.createElement('span');
+      inactiveSpan.style.opacity = '0.75';
+      inactiveSpan.textContent = 'No ' + (tab === 'senate' ? 'Senate' : 'Gubernatorial') + ' election this cycle';
+      tip.appendChild(inactiveSpan);
+      return;
+    }
+
+    var m = Number(res.margin);
+    var demCol = isDarkMode ? 'rgb(96,165,250)' : 'rgb(19,80,135)';
+    var repCol = isDarkMode ? 'rgb(248,113,113)' : 'rgb(153,27,27)';
+
+    var dRow = document.createElement('div');
+    dRow.style.marginTop = '3px';
+    var dLbl = document.createElement('span');
+    dLbl.style.color = demCol;
+    dLbl.style.fontWeight = 'bold';
+    dLbl.textContent = res.demCand + ': ';
+    dRow.appendChild(dLbl);
+    dRow.appendChild(document.createTextNode(res.dem.toFixed(2) + '%'));
+    tip.appendChild(dRow);
+
+    var rRow = document.createElement('div');
+    var rLbl = document.createElement('span');
+    rLbl.style.color = repCol;
+    rLbl.style.fontWeight = 'bold';
+    rLbl.textContent = res.repCand + ': ';
+    rRow.appendChild(rLbl);
+    rRow.appendChild(document.createTextNode(res.rep.toFixed(2) + '%'));
+    tip.appendChild(rRow);
+
+    var baseM = getStateBaselineMargin(code, tab);
+    var shiftDelta = +(m - baseM).toFixed(2);
+    var isFlip = (m >= 0 && baseM < 0) || (m < 0 && baseM >= 0);
+
+    var mRow = document.createElement('div');
+    mRow.style.cssText = 'margin-top:4px;padding-top:4px;border-top:1px solid rgba(128,128,128,0.3);';
+    mRow.appendChild(document.createTextNode('Margin: '));
+    var mVal = document.createElement('strong');
+    mVal.style.color = m > 0 ? demCol : m < 0 ? repCol : 'inherit';
+    mVal.textContent = formatMargin(m);
+    mRow.appendChild(mVal);
+    tip.appendChild(mRow);
+
+    var sRow = document.createElement('div');
+    sRow.style.cssText = 'font-size:11px;margin-top:2px;font-weight:700;';
+    sRow.style.color = shiftDelta >= 0 ? demCol : repCol;
+    sRow.textContent = 'Shift vs ' + getBaselineLabel(tab) + ': ' + formatMargin(shiftDelta) + (isFlip ? ' (FLIP)' : '');
+    tip.appendChild(sRow);
+  }
+
+  function updateMap() {
+    var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+    if (!drawer) return;
+    ensureDrawerContent(drawer);
+
+    var q = getQ();
+    var polling = getPolling();
+    if (!q || !polling) return;
+
+    var activeList = getActiveRaces(q, activeTab);
+    var demTotal = 0;
+    var repTotal = 0;
+    if (activeTab === 'senate') {
+      demTotal = Number(q.year) >= 2023 ? 28 : 36;
+      repTotal = Number(q.year) >= 2023 ? 39 : 30;
+    }
+    var tossupCount = 0;
+    var flipCount = 0;
+
+    states.forEach(function(pair) {
+      var code = pair[0];
+      var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
+      if (!isActive) return;
+      var res = calcRaceResult(q, polling, code, activeTab);
+      if (!res) return;
+      var val = activeTab === 'pres' ? Number(res.ev) : 1;
+      if (res.margin >= 0) demTotal += val;
+      else repTotal += val;
+      if (Math.abs(res.margin) < 2) tossupCount++;
+      var baseM = getStateBaselineMargin(code, activeTab);
+      if ((res.margin >= 0 && baseM < 0) || (res.margin < 0 && baseM >= 0)) flipCount++;
+    });
+
+    renderNytScoreboard(q, activeTab, demTotal, repTotal, tossupCount, flipCount);
+
+    var mapWrap = drawer.querySelector('.polling-map-svg-wrap');
+    if (!mapWrap) return;
+    mapWrap.textContent = '';
+
+    var tip = document.getElementById('pm-fixed-tooltip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'pm-fixed-tooltip';
+      document.body.appendChild(tip);
+    }
+    tip.style.cssText = 'display:none;position:fixed;z-index:10060;background:' + (isDarkMode ? 'rgb(31,41,55)' : 'rgb(255,255,255)') + ';color:' + (isDarkMode ? 'rgb(249,250,251)' : 'rgb(18,18,18)') + ';border:1.5px solid ' + (isDarkMode ? 'rgb(156,163,175)' : 'rgb(18,18,18)') + ';padding:8px 10px;font:12px/1.4 -apple-system,sans-serif;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,0.28);width:240px;';
+
+    function positionTip(e) {
+      tip.style.display = 'block';
+      var w = 240;
+      var h = tip.offsetHeight || 125;
+      var x = e.clientX + 14;
+      var y = e.clientY + 14;
+      if (x + w > window.innerWidth - 12) x = Math.max(12, e.clientX - w - 14);
+      if (y + h > window.innerHeight - 12) y = Math.max(12, e.clientY - h - 12);
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+    }
+
+    if (zoomedStateCode && q.polling && q.polling[zoomedStateCode]) {
+      renderSingleStateCountyZoom(mapWrap, q, polling, zoomedStateCode, tip, positionTip);
+      return;
+    }
+
+    if (mapViewMode === 'shifts' && geoLevel === 'county') {
+      renderNationalCountyShiftMap(mapWrap, q, polling, tip, positionTip);
+      return;
+    }
+
+    loadMapSvgText(function(txt) {
+      var doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+      var parsed = doc.querySelector('svg');
+      if (!parsed) return;
+      var svg = document.importNode(parsed, true);
+      svg.removeAttribute('width');
+      svg.removeAttribute('height');
+      if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 959 593');
+      svg.style.cssText = 'width:100%;max-height:540px;height:auto;display:block;margin:0 auto;';
+      svg.querySelectorAll('title').forEach(function(t) { t.remove(); });
+
+      var inactiveCol = isDarkMode ? 'rgb(55,65,81)' : 'rgb(229,231,235)';
+      var strokeCol = isDarkMode ? 'rgb(31,41,55)' : 'rgb(255,255,255)';
+
+      svg.querySelectorAll('path,circle,polygon').forEach(function(p) {
         var origFill = (p.getAttribute('fill') || '').toLowerCase();
         var origStyle = (p.getAttribute('style') || '').toLowerCase();
         if (origFill === 'none' || origStyle.indexOf('fill:none') !== -1 || origStyle.indexOf('fill: none') !== -1) return;
-        p.style.setProperty('fill', col, 'important');
+        p.style.setProperty('fill', inactiveCol, 'important');
+        p.style.setProperty('stroke', strokeCol, 'important');
+        p.style.setProperty('stroke-width', '1px', 'important');
       });
 
-      el.onclick = function(e) {
-        e.stopPropagation();
-        window.openStateCountyView(code);
+      var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
+      var arrowGroup = document.createElementNS(ns, 'g');
+      arrowGroup.setAttribute('pointer-events', 'none');
+
+      var centerTweaks = {
+        FL:, LA: [-5, 4], MI:, CA: [-3, 4],
+        MD: [4, -2], VA:, NY: [5, -2], ID: [-2, 10]
       };
 
-      el.onpointerenter = function(e) {
-        renderTooltipDOM(tip, code, res, activeTab, isActive);
-        tip.classList.add('visible');
-        var r = drawer.getBoundingClientRect();
-        tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 280) + 'px';
-        tip.style.top = Math.min(e.clientY - r.top + 12, r.height - 165) + 'px';
-      };
-      el.onpointermove = el.onpointerenter;
-      el.onpointerleave = function() {
-        tip.classList.remove('visible');
-      };
+      states.forEach(function(pair) {
+        var code = pair[0];
+        var name = pair[1];
+        var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
+        var st = calcRaceResult(q, polling, code, activeTab);
+        if (!st) return;
+
+        var el = findStateShape(svg, code, name);
+        if (!el) return;
+
+        var baseM = getStateBaselineMargin(code, activeTab);
+        var shiftDelta = +(st.margin - baseM).toFixed(2);
+        var isFlip = (st.margin >= 0 && baseM < 0) || (st.margin < 0 && baseM >= 0);
+
+        var col = inactiveCol;
+        if (isActive) {
+          if (mapViewMode === 'flips') {
+            if (isFlip) {
+              col = st.margin >= 0 ? colorForMargin(20) : colorForMargin(-20);
+            } else {
+              col = st.margin >= 0
+                ? (isDarkMode ? 'rgb(30,58,95)' : 'rgb(219,234,254)')
+                : (isDarkMode ? 'rgb(95,30,30)' : 'rgb(254,226,226)');
+            }
+          } else if (mapViewMode === 'shifts') {
+            col = shiftStyle === 'arrows'
+              ? (isDarkMode ? 'rgb(55,65,81)' : 'rgb(233,235,238)')
+              : colorForShift(shiftDelta);
+          } else {
+            col = colorForMargin(st.margin);
+          }
+        }
+
+        el.style.cursor = 'pointer';
+        if (el.tagName && el.tagName.toLowerCase() !== 'g') {
+          el.style.setProperty('fill', col, 'important');
+        }
+        el.querySelectorAll('path,circle,polygon').forEach(function(p) {
+          var origFill = (p.getAttribute('fill') || '').toLowerCase();
+          var origStyle = (p.getAttribute('style') || '').toLowerCase();
+          if (origFill === 'none' || origStyle.indexOf('fill:none') !== -1 || origStyle.indexOf('fill: none') !== -1) return;
+          p.style.setProperty('fill', col, 'important');
+        });
+
+        el.onclick = function(e) {
+          e.stopPropagation();
+          zoomedStateCode = code;
+          updateMap();
+        };
+
+        el.onpointerenter = function(e) {
+          renderStateTooltip(tip, positionTip, code, st, activeTab, isActive);
+          positionTip(e);
+        };
+        el.onpointermove = positionTip;
+        el.onpointerleave = function() {
+          tip.style.display = 'none';
+        };
+
+        if (isActive && mapViewMode === 'shifts' && shiftStyle === 'arrows' && Math.abs(shiftDelta) >= 0.25) {
+          try {
+            var bb = el.getBBox();
+            if (bb && bb.width > 0) {
+              var tw = centerTweaks[code] ||;
+              var cx = bb.x + bb.width * 0.5 + tw[0];
+              var cy = bb.y + bb.height * 0.5 + tw[1];
+              arrowGroup.appendChild(createPaletteShiftArrow(ns, cx, cy, shiftDelta, 1, true));
+            }
+          } catch (err) {}
+        }
+      });
+
+      if (mapViewMode === 'shifts' && shiftStyle === 'arrows') {
+        svg.appendChild(arrowGroup);
+      }
+      mapWrap.appendChild(svg);
     });
+  }
+  function renderSingleStateCountyZoom(mapWrap, q, polling, stCode, tip, positionTip) {
+    var stRes = calcRaceResult(q, polling, stCode, activeTab);
+    if (!stRes) return;
+    var stateBaseM = getStateBaselineMargin(stCode, activeTab);
 
-    var tippingText = '';
-    if (activeTab === 'pres' || activeTab === 'senate') {
-      var sorted = activeResults.slice().sort(function(a, b) { return b.margin - a.margin; });
-      var cum = (activeTab === 'senate') ? (yr >= 2023 ? 28 : 36) : 0;
-      var target = (activeTab === 'pres') ? 270 : 51;
-      for (var i = 0; i < sorted.length; i++) {
-        cum += (activeTab === 'pres') ? sorted[i].ev : 1;
-        if (cum >= target) {
-          var tm = sorted[i].margin;
-          var tPre = tm > 0 ? 'D+' : tm < 0 ? 'R+' : 'Even ';
-          tippingText = 'Tipping Point: ' + sorted[i].name + ' (' + tPre + Math.abs(tm).toFixed(1) + ') · ';
-          break;
+    loadCountyJson(function(cData) {
+      if (!cData) {
+        mapWrap.textContent = 'Could not load counties.json';
+        return;
+      }
+      var counties = buildCountyDataForState(q, cData, stCode, stRes.margin, stateBaseM);
+      var fipsList = Object.keys(counties);
+      var demCounties = 0;
+      var repCounties = 0;
+      var flippedCounties = 0;
+
+      fipsList.forEach(function(fips) {
+        var c = counties[fips];
+        if (c.margin >= 0) demCounties++;
+        else repCounties++;
+        if (c.flipped) flippedCounties++;
+      });
+
+      var countyBar = document.createElement('div');
+      countyBar.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 12px;margin-bottom:8px;border-left:3.5px solid ' + (stRes.margin >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)') + ';background:rgba(128,128,128,0.08);font-family:-apple-system,sans-serif;';
+
+      var leftSum = document.createElement('div');
+      var boldSt = document.createElement('strong');
+      boldSt.textContent = stRes.name + ' County Map';
+      leftSum.appendChild(boldSt);
+      leftSum.appendChild(document.createTextNode(' · ' + demCounties + ' Democratic, ' + repCounties + ' Republican' + (mapViewMode === 'flips' ? ' · ' + flippedCounties + ' Flips' : '')));
+
+      var rightSum = document.createElement('div');
+      rightSum.style.cssText = 'font-size:12px;font-weight:600;';
+      rightSum.textContent = stRes.demCand + ' ' + stRes.dem.toFixed(1) + '% · ' + stRes.repCand + ' ' + stRes.rep.toFixed(1) + '%';
+
+      countyBar.appendChild(leftSum);
+      countyBar.appendChild(rightSum);
+      mapWrap.appendChild(countyBar);
+
+      var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
+      var stSvg = document.createElementNS(ns, 'svg');
+      stSvg.style.cssText = 'width:100%;max-height:520px;display:block;margin:0 auto;';
+
+      var outlineGroup = document.createElementNS(ns, 'g');
+      var fillGroup = document.createElementNS(ns, 'g');
+      var arrowGroup = document.createElementNS(ns, 'g');
+      arrowGroup.setAttribute('pointer-events', 'none');
+
+      fipsList.forEach(function(fips) {
+        var c = counties[fips];
+        var backPath = document.createElementNS(ns, 'path');
+        backPath.setAttribute('d', c.dStr);
+        backPath.style.cssText = 'fill:none;stroke:' + (isDarkMode ? 'rgb(102,102,102)' : 'rgb(18,18,18)') + ';stroke-width:1.4px;stroke-linejoin:round;';
+        outlineGroup.appendChild(backPath);
+
+        var col = colorForMargin(c.margin);
+        if (mapViewMode === 'flips') {
+          if (c.flipped) col = c.margin >= 0 ? colorForMargin(20) : colorForMargin(-20);
+          else col = c.margin >= 0 ? (isDarkMode ? 'rgb(30,58,95)' : 'rgb(219,234,254)') : (isDarkMode ? 'rgb(95,30,30)' : 'rgb(254,226,226)');
+        } else if (mapViewMode === 'shifts') {
+          col = shiftStyle === 'arrows' ? (isDarkMode ? 'rgb(55,65,81)' : 'rgb(233,235,238)') : colorForShift(c.shift);
+        }
+
+        var path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', c.dStr);
+        path.style.cssText = 'fill:' + col + ';stroke:' + (isDarkMode ? 'rgb(24,24,24)' : 'rgb(255,255,255)') + ';stroke-width:0.45px;stroke-linejoin:round;cursor:pointer;';
+
+        path.onpointerenter = function(e) {
+          tip.textContent = '';
+          var t1 = document.createElement('strong');
+          t1.textContent = c.name;
+          tip.appendChild(t1);
+          tip.appendChild(document.createElement('br'));
+          var t2 = document.createElement('div');
+          t2.textContent = 'Projected Margin: ' + formatMargin(c.margin);
+          tip.appendChild(t2);
+          var t3 = document.createElement('div');
+          t3.style.cssText = 'font-weight:700;margin-top:2px;color:' + (c.shift >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)');
+          t3.textContent = 'Shift vs ' + getBaselineLabel(activeTab) + ': ' + formatMargin(c.shift) + (c.flipped ? ' (FLIP)' : '');
+          tip.appendChild(t3);
+          positionTip(e);
+        };
+        path.onpointermove = positionTip;
+        path.onpointerleave = function() { tip.style.display = 'none'; };
+
+        fillGroup.appendChild(path);
+      });
+
+      stSvg.appendChild(outlineGroup);
+      stSvg.appendChild(fillGroup);
+      mapWrap.appendChild(stSvg);
+
+      var bbox = fillGroup.getBBox();
+      if (bbox && bbox.width > 0 && bbox.height > 0) {
+        var pad = Math.max(bbox.width, bbox.height) * 0.06;
+        stSvg.setAttribute('viewBox', (bbox.x - pad) + ' ' + (bbox.y - pad) + ' ' + (bbox.width + pad * 2) + ' ' + (bbox.height + pad * 2));
+        if (mapViewMode === 'shifts' && shiftStyle === 'arrows') {
+          var baseScale = Math.max(bbox.width, bbox.height);
+          fillGroup.querySelectorAll('path').forEach(function(p, idx) {
+            var c = counties[fipsList[idx]];
+            if (!c || Math.abs(c.shift) < 0.25) return;
+            var cb = p.getBBox();
+            if (cb && cb.width > 0) {
+              arrowGroup.appendChild(createPaletteShiftArrow(ns, cb.x + cb.width * 0.5, cb.y + cb.height * 0.5, c.shift, baseScale, false));
+            }
+          });
+          stSvg.appendChild(arrowGroup);
         }
       }
-    }
-
-    renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount);
-    renderPaletteLegend(drawer.querySelector('.polling-map-meta'));
+    });
   }
 
-  function tryLoadSvg(urls, idx, wrap) {
-    if (idx >= urls.length) {
-      svgLoading = false;
-      wrap.textContent = 'Failed to load U.S. SVG map.';
-      return;
-    }
-    fetch(urls[idx])
-      .then(function(r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(function(txt) {
-        var doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
-        var parsed = doc.querySelector('svg');
-        if (!parsed) throw new Error('Bad SVG');
-        var svg = document.importNode(parsed, true);
-        svg.removeAttribute('width');
-        svg.removeAttribute('height');
-        if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 959 593');
-        svg.querySelectorAll('title').forEach(function(t) { t.remove(); });
+  function renderNationalCountyShiftMap(mapWrap, q, polling, tip, positionTip) {
+    loadCountyJson(function(cData) {
+      if (!cData) {
+        mapWrap.textContent = 'Could not load counties.json';
+        return;
+      }
+      var activeList = getActiveRaces(q, activeTab);
+      var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 960 600');
+      svg.style.cssText = 'width:100%;max-height:540px;height:auto;display:block;margin:0 auto;';
 
-        var dc = findStateShape(svg, 'DC', 'District of Columbia');
-        if (dc && dc.tagName.toLowerCase() === 'circle') dc.setAttribute('r', '6');
+      var fillGroup = document.createElementNS(ns, 'g');
+      var arrowGroup = document.createElementNS(ns, 'g');
+      arrowGroup.setAttribute('pointer-events', 'none');
 
-        wrap.textContent = '';
-        wrap.appendChild(svg);
-        mapReady = true;
-        svgLoading = false;
-        updateMap();
-      })
-      .catch(function() { tryLoadSvg(urls, idx + 1, wrap); });
+      states.forEach(function(pair) {
+        var code = pair[0];
+        var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
+        var stRes = calcRaceResult(q, polling, code, activeTab);
+        var stateBaseM = getStateBaselineMargin(code, activeTab);
+        var counties = buildCountyDataForState(q, cData, code, stRes ? stRes.margin : 0, stateBaseM);
+
+        Object.keys(counties).forEach(function(fips) {
+          var c = counties[fips];
+          var col = !isActive
+            ? (isDarkMode ? 'rgb(55,65,81)' : 'rgb(229,231,235)')
+            : (shiftStyle === 'arrows' ? (isDarkMode ? 'rgb(55,65,81)' : 'rgb(233,235,238)') : colorForShift(c.shift));
+
+          var p = document.createElementNS(ns, 'path');
+          p.setAttribute('d', c.dStr);
+          p.style.cssText = 'fill:' + col + ';stroke:' + (isDarkMode ? 'rgb(31,41,55)' : 'rgb(255,255,255)') + ';stroke-width:0.25px;cursor:pointer;';
+
+          p.onclick = function() {
+            zoomedStateCode = code;
+            updateMap();
+          };
+          p.onpointerenter = function(e) {
+            tip.textContent = '';
+            var t1 = document.createElement('strong');
+            t1.textContent = c.name + ', ' + code;
+            tip.appendChild(t1);
+            tip.appendChild(document.createElement('br'));
+            var t2 = document.createElement('div');
+            t2.textContent = isActive ? ('Shift vs ' + getBaselineLabel(activeTab) + ': ' + formatMargin(c.shift)) : 'No race this cycle';
+            tip.appendChild(t2);
+            positionTip(e);
+          };
+          p.onpointermove = positionTip;
+          p.onpointerleave = function() { tip.style.display = 'none'; };
+          fillGroup.appendChild(p);
+
+          if (isActive && shiftStyle === 'arrows' && Math.abs(c.shift) >= 0.4) {
+            var cb = p.getBBox();
+            if (cb && cb.width > 0) {
+              arrowGroup.appendChild(createPaletteShiftArrow(ns, cb.x + cb.width * 0.5, cb.y + cb.height * 0.5, c.shift, 1, true));
+            }
+          }
+        });
+      });
+
+      svg.appendChild(fillGroup);
+      if (shiftStyle === 'arrows') svg.appendChild(arrowGroup);
+      mapWrap.appendChild(svg);
+    });
   }
 
-  // ============================================================================
-  // NYT STATE -> COUNTY ZOOM & DEMOGRAPHIC SIMULATOR
-  // ============================================================================
   var stateFips = {
     AL:'01',AK:'02',AZ:'04',AR:'05',CA:'06',CO:'08',CT:'09',DE:'10',DC:'11',
     FL:'12',GA:'13',HI:'15',ID:'16',IL:'17',IN:'18',IA:'19',KS:'20',KY:'21',
@@ -1095,7 +1318,6 @@ col = colorForMargin(st.margin);
         var path = document.createElementNS(ns, 'path');
         path.setAttribute('d', dStr);
         path.setAttribute('class', 'nyt-county-path');
-Use code with caution.
 path.style.setProperty('fill', col, 'important');
 path.style.setProperty('stroke', isDarkMode ? 'rgb(24,24,24)' : 'rgb(255,255,255)', 'important');
 path.style.setProperty('stroke-width', '0.45px', 'important');
@@ -1309,10 +1531,11 @@ var categories = [
 { heading: 'Policy News', icon: 'policy' },
 { heading: 'Foreign News', icon: 'globe' }
 ];
-var pCloseRe = new RegExp('\x3c/p\x3e', 'gi');
-var tagRe = new RegExp('\x3c[^\x3e]\x3e', 'g');
-var brSplitRe = new RegExp('\x3cbr\s/?\x3e\s*\x3cbr\s*/?\x3e|\n\s*\n');
-var strayLtRe = new RegExp('\x3c\s*$', 'g');
+var pCloseRe = new RegExp('\\x3c/p\\x3e', 'gi');
+var tagRe = new RegExp('\\x3c[^\\x3e]*\\x3e', 'g');
+var brSplitRe = new RegExp('\\x3cbr\\s*/?\\x3e\\s*\\x3cbr\\s*/?\\x3e|\\n\\s*\\n');
+var strayLtRe = new RegExp('\\x3c\\s*$', 'g');
+
 categories.forEach(function(cat) {
 var card = document.createElement('div');
 card.style.cssText =
