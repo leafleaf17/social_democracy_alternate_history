@@ -54,6 +54,18 @@ if (eoCount >= 3) {
 }
 Q.last_time_updated = Q.time;
 if (Q.week) Q.last_week_updated = Q.week;
+if (!window.pollingMapScriptLoaded) {
+    window.pollingMapScriptLoaded = true;
+    var pollingMapScript = document.createElement('script');
+    pollingMapScript.src = 'polling-map.js?v=1';
+    document.head.appendChild(pollingMapScript);
+}
+if (!window.electionNightLoaded) {
+    window.electionNightLoaded = true;
+    var electionNightScript = document.createElement('script');
+    electionNightScript.src = 'election-night.js?v=1';
+    document.head.appendChild(electionNightScript);
+}
 
 !}
 max-cards: 4
