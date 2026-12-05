@@ -745,4 +745,5 @@ loadMapSvgText(function(txt) {
     if (!enState) return;
     renderModal();
   };
+}
 })();
