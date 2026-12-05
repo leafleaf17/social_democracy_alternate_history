@@ -1165,9 +1165,10 @@ svg.appendChild(arrowGroup);
 }
 });
 }
-      function computeCountyMarginsForState(q, stateCode, stateTargetMargin, stateBaseMargin) {
-    return computeCountyResultsForState(q, cachedCountyData, stateCode, stateTargetMargin, stateBaseMargin);
+        function computeCountyMarginsForState(q, stateCode, stateTargetMargin, stateBaseMargin) {
+    return buildCountyDataForState(q, cachedCountyData, stateCode, stateTargetMargin, stateBaseMargin);
   }
+
 
   function renderSingleStateCountyZoom(mapWrap, q, code, tip, positionTip) {
     var st = getStateRaceData(q, code, activeTab);
@@ -1177,19 +1178,11 @@ svg.appendChild(arrowGroup);
 
     topBar.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(128,128,128,0.28);font-family:-apple-system,sans-serif;';
 
-    var leftGrp = document.createElement('div');
+        var leftGrp = document.createElement('div');
     leftGrp.style.cssText = 'display:flex;align-items:center;gap:10px;';
-    var backBtn = document.createElement('button');
-    backBtn.type = 'button';
-    backBtn.textContent = '← Back to U.S. Map';
-    backBtn.style.cssText = 'background:rgb(18,18,18);color:rgb(255,255,255);border:none;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;border-radius:2px;';
-    backBtn.onclick = function() {
-      zoomedStateCode = null;
-      renderPollingDrawer();
-    };
-    leftGrp.appendChild(backBtn);
 
     var titleStrong = document.createElement('strong');
+
     titleStrong.style.fontSize = '15px';
     titleStrong.textContent = st.name + ' County Projections';
     leftGrp.appendChild(titleStrong);
