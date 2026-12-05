@@ -15,15 +15,16 @@ if (Q.week) Q.last_week_updated = Q.week;
 if (!window.pollingMapScriptLoaded) {
     window.pollingMapScriptLoaded = true;
     var pollingMapScript = document.createElement('script');
-    pollingMapScript.src = 'polling-map.js?v=wiki-svg-6';
+    pollingMapScript.src = 'polling-map.js?v=1';
     document.head.appendChild(pollingMapScript);
 }
 if (!window.electionNightLoaded) {
     window.electionNightLoaded = true;
-    var enScript = document.createElement('script');
-    enScript.src = 'election-night.js?v=' + Date.now();
-    document.head.appendChild(enScript);
+    var electionNightScript = document.createElement('script');
+    electionNightScript.src = 'election-night.js?v=1';
+    document.head.appendChild(electionNightScript);
 }
+
 
 !}
 max-cards: 3
