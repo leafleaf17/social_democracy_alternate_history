@@ -1144,10 +1144,13 @@ svg.appendChild(arrowGroup);
 }
 });
 }
-  var computeCountyMarginsForState = computeCountyResultsForState;
+      function computeCountyMarginsForState(q, stateCode, stateTargetMargin, stateBaseMargin) {
+    return computeCountyResultsForState(q, cachedCountyData, stateCode, stateTargetMargin, stateBaseMargin);
+  }
+
   function renderSingleStateCountyZoom(mapWrap, q, code, tip, positionTip) {
     var st = getStateRaceData(q, code, activeTab);
-    var baseM = getBaselineMargin(code, activeTab);
+
 
     var topBar = document.createElement('div');
     topBar.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(128,128,128,0.28);font-family:-apple-system,sans-serif;';
@@ -1616,4 +1619,36 @@ syncUiHooks();
 var drawer = document.getElementById('polling-map-drawer');
 if (drawer && drawer.style.display !== 'none') renderPollingDrawer();
 };
+  function injectSidebarMapButton() {
+    if (document.getElementById('polling-map-sidebar-btn')) return;
+    var anchor = document.getElementById('us-econ-sidebar-btn');
+    if (anchor && anchor.parentNode) {
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'margin:4px 0 6px 0;';
+      var btn = document.createElement('button');
+      btn.id = 'polling-map-sidebar-btn';
+      btn.type = 'button';
+      btn.textContent = 'View Polling Map';
+      btn.style.cssText = 'background:rgb(19,80,135);color:rgb(255,255,255);border:none;padding:5px 10px;font:700 11.5px -apple-system,sans-serif;cursor:pointer;border-radius:2px;width:100%;';
+      btn.onclick = function() { window.openPollingMap(); };
+      wrap.appendChild(btn);
+      anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    }
+  }
+
+  var prevSyncUiHooks = syncUiHooks;
+  syncUiHooks = function() {
+    prevSyncUiHooks();
+    injectSidebarMapButton();
+  };
+
+  var mapBtnObserver = new MutationObserver(function() {
+    injectSidebarEconButton();
+    injectSidebarMapButton();
+  });
+
+  if (document.body) {
+    mapBtnObserver.observe(document.body, { childList: true, subtree: true });
+    setTimeout(syncUiHooks, 150);
+  }
 })();
