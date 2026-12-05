@@ -243,7 +243,6 @@
     var sRow = document.createElement('div');
     sRow.style.fontSize = '11.5px';
     sRow.style.fontWeight = 'bold';
-Use code with caution.
 sRow.style.marginTop = '2px';
 sRow.style.color = shift >= 0 ? demCol : repCol;
 sRow.textContent = 'vs. 2020: ' + (shift >= 0 ? 'D+' : 'R+') + Math.abs(shift).toFixed(1) + (isFlipped ? ' (FLIP)' : '');
@@ -1074,7 +1073,6 @@ backPath.style.setProperty('stroke-linejoin', 'round', 'important');
     }
 
     if (!isNewsOpen) {
-Use code with caution.
 sheet.style.display = 'none';
 return;
 }
@@ -1150,7 +1148,8 @@ break;
 }
 }
 if (foundSection && foundSection.innerHTML.trim().length > 0) {
-var cleaned = foundSection.innerHTML.replace(pCloseRe, '\n\n').replace(/<\s*$/g, '');
+var strayLtRe = new RegExp('\\x3c\\s*$', 'g');
+var cleaned = foundSection.innerHTML.replace(pCloseRe, '\n\n').replace(strayLtRe, '');
 var blocks = cleaned.split(brSplitRe).filter(function(s) {
 return s.replace(tagRe, '').trim().length > 0;
 });

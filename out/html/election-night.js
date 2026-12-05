@@ -229,7 +229,6 @@
         var sameSide = Math.sign(st.curMargin) === Math.sign(st.trueMargin);
 
         var isBlowoutAtClose = (minsOpen <= 2 && absTrue >= 22);
-Use code with caution.
 var isSafeEnough = (st.reporting >= 55 && sameSide && absCur > (remFrac * 24));
 var isFinalCount = (st.reporting >= 99);
 if (isBlowoutAtClose || isSafeEnough || isFinalCount) {
