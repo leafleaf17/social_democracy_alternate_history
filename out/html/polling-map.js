@@ -896,9 +896,11 @@ scoreboard.appendChild(barFoot);
       arrowGroup.setAttribute('pointer-events', 'none');
 
       var centerTweaks = {
-        FL:, LA: [-5, 4], MI:, CA: [-3, 4],
-        MD: [4, -2], VA:, NY: [5, -2], ID: [-2, 10]
-      };
+  FL: new Array(6, 5), LA: new Array(-5, 4), MI: new Array(6, 8), CA: new Array(-3, 4),
+  MD: new Array(4, -2), VA: new Array(3, 2), NY: new Array(5, -2), ID: new Array(-2, 10)
+};
+
+
 
       states.forEach(function(pair) {
         var code = pair[0];
@@ -963,7 +965,7 @@ scoreboard.appendChild(barFoot);
           try {
             var bb = el.getBBox();
             if (bb && bb.width > 0) {
-              var tw = centerTweaks[code] ||;
+              var tw = centerTweaks[code] || new Array(0, 0);
               var cx = bb.x + bb.width * 0.5 + tw[0];
               var cy = bb.y + bb.height * 0.5 + tw[1];
               arrowGroup.appendChild(createPaletteShiftArrow(ns, cx, cy, shiftDelta, 1, true));
