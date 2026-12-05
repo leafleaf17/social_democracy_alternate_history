@@ -332,14 +332,14 @@ var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
 var arrowGroup = document.createElementNS(ns, 'g');
 arrowGroup.setAttribute('pointer-events', 'none');
 var centerTweaks = {
-  FL:,
-  LA: [-5, 4],
-  MI:,
-  CA: [-3, 4],
-  MD: [4, -2],
-  VA:,
-  NY: [5, -2],
-  ID: [-2, 10]
+  FL: new Array(14, 6),
+  LA: new Array(-5, 4),
+  MI: new Array(8, 10),
+  CA: new Array(-3, 4),
+  MD: new Array(4, -2),
+  VA: new Array(5, 2),
+  NY: new Array(5, -2),
+  ID: new Array(-2, 10)
 };
 
 Object.keys(enState.states).forEach(function(code) {
