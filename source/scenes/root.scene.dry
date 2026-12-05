@@ -515,8 +515,8 @@ Q.senate_buffs = {
     WI: -1.5
 };
 Q.nat_support.geo.urban -= 19;
-Q.nat_support.geo.suburban -= 29;
-Q.nat_support.geo.rural -= 3;
+Q.nat_support.geo.suburban -= 39;
+Q.nat_support.geo.rural += 20;
 window.simulate_polling();
 Q.build_back_better = 0;
 Q.build_back_better_lite = 0;
