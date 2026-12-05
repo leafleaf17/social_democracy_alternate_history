@@ -31,7 +31,6 @@
     VT:'50',VA:'51',WA:'53',WV:'54',WI:'55',WY:'56'
   };
 
-  // Ported directly from polling-map.js
   var palettes = {
     nyt: {
       name: 'NYT',
@@ -85,11 +84,11 @@
 
     if (palKey === 'wiki' && enState && enState.wikiGranular) {
       var band8 = abs >= 40 ? 7 : abs >= 30 ? 6 : abs >= 20 ? 5 : abs >= 15 ? 4 : abs >= 10 ? 3 : abs >= 5 ? 2 : abs >= 2 ? 1 : 0;
-      return (margin >= 0 ? pal.dem8 : pal.rep8).at(band8);
+      return (margin >= 0 ? pal.dem8 : pal.rep8)[band8];
     }
 
     var band4 = abs >= 15 ? 3 : abs >= 5 ? 2 : abs >= 1 ? 1 : 0;
-    return (margin >= 0 ? pal.dem : pal.rep).at(band4);
+    return (margin >= 0 ? pal.dem : pal.rep)[band4];
   }
 
   function formatMargin(m) {
@@ -97,7 +96,6 @@
     return (m > 0 ? 'D+' : 'R+') + Math.abs(m).toFixed(1);
   }
 
-  // Real margin-based NYT Needle classification (Lean / Likely / Very likely — no "Solid")
   function getNeedleRatingFromMargin(margin, isCalled, demLabel, repLabel) {
     if (isCalled === 'DEM') {
       return { text: 'Projected ' + demLabel + ' win', color: 'rgb(19, 80, 135)', bg: 'rgb(239, 246, 255)', norm: -0.94 };
@@ -105,7 +103,6 @@
     if (isCalled === 'REP') {
       return { text: 'Projected ' + repLabel + ' win', color: 'rgb(153, 27, 27)', bg: 'rgb(254, 242, 242)', norm: 0.94 };
     }
-    // Smooth non-linear mapping of margin onto [-1, 1] dial
     var norm = -Math.tanh(margin / 9.5);
     if (margin >= 10) {
       return { text: 'Very likely ' + demLabel, color: 'rgb(19, 80, 135)', bg: 'rgb(239, 246, 255)', norm: norm };
@@ -172,12 +169,11 @@
            ' A ' + r + ' ' + r + ' 0 ' + largeArc + ' 1 ' + end.x.toFixed(1) + ' ' + end.y.toFixed(1);
   }
 
-  // Authentic NYT Needle driven directly by projected margin (Very likely / Likely / Lean / Tossup)
   function buildNytNeedleSvg(estMargin, isCalled, widthPx, isStatic) {
     var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 280 156');
-    svg.style.cssText = 'width:' + (widthPx || 245) + 'px;height:auto;display:block;margin:0 auto;';
+    svg.style.cssText = 'width:' + (widthPx || 240) + 'px;height:auto;display:block;margin:0 auto;';
 
     var makeEl = function(tag, attrs) {
       var el = document.createElementNS(ns, tag);
@@ -187,15 +183,14 @@
 
     var cx = 140, cy = 132, r = 104;
 
-    // 7 NYT margin-band segments: Very likely Dem | Likely Dem | Lean Dem | Tossup | Lean Rep | Likely Rep | Very likely Rep
     var segments = [
-      { a0: -85, a1: -62, col: 'rgb(19, 80, 135)' },     // Very likely Dem
-      { a0: -62, a1: -36, col: 'rgb(70, 120, 168)' },    // Likely Dem
-      { a0: -36, a1: -11, col: 'rgb(127, 166, 201)' },   // Lean Dem
-      { a0: -11, a1:  11, col: 'rgb(218, 215, 210)' },   // Tossup
-      { a0:  11, a1:  36, col: 'rgb(217, 132, 119)' },   // Lean Rep
-      { a0:  36, a1:  62, col: 'rgb(194, 77, 62)' },     // Likely Rep
-      { a0:  62, a1:  85, col: 'rgb(153, 27, 27)' }      // Very likely Rep
+      { a0: -85, a1: -62, col: 'rgb(19, 80, 135)' },
+      { a0: -62, a1: -36, col: 'rgb(70, 120, 168)' },
+      { a0: -36, a1: -11, col: 'rgb(127, 166, 201)' },
+      { a0: -11, a1:  11, col: 'rgb(218, 215, 210)' },
+      { a0:  11, a1:  36, col: 'rgb(217, 132, 119)' },
+      { a0:  36, a1:  62, col: 'rgb(194, 77, 62)' },
+      { a0:  62, a1:  85, col: 'rgb(153, 27, 27)' }
     ];
 
     segments.forEach(function(seg) {
@@ -207,7 +202,6 @@
       }));
     });
 
-    // NYT fine degree tick marks along the outer perimeter
     for (var d = -84; d <= 84; d += 6) {
       var isMajor = (d === -62 || d === -36 || d === -11 || d === 0 || d === 11 || d === 36 || d === 62);
       var p1 = polarToCart(cx, cy, r + (isMajor ? 9 : 8.5), d);
@@ -222,7 +216,6 @@
       }));
     }
 
-    // White band separators
     [-62, -36, -11, 11, 36, 62].forEach(function(deg) {
       var pInner = polarToCart(cx, cy, r - 8.5, deg);
       var pOuter = polarToCart(cx, cy, r + 8.5, deg);
@@ -236,23 +229,24 @@
       }));
     });
 
-    // Rim labels
-var lblVeryDem = makeEl('text', {
-x: '22', y: '149',
-'font-size': '8.5', 'font-weight': '700', 'font-family': '-apple-system,sans-serif',
-fill: 'rgb(19, 80, 135)', 'text-anchor': 'start'
-});
-lblVeryDem.textContent = 'VERY LIKELY DEM.';
-svg.appendChild(lblVeryDem);
-var lblToss = makeEl('text', {
-x: '140', y: '10',
-'font-size': '8.5', 'font-weight': '700', 'font-family': '-apple-system,sans-serif',
-fill: 'rgb(107, 114, 128)', 'text-anchor': 'middle'
-});
-lblToss.textContent = 'TOSSUP';
-svg.appendChild(lblToss);
-var lblVeryRep = makeEl('text', {
-x: '258', y: '149',
+    var lblVeryDem = makeEl('text', {
+      x: '22', y: '149',
+      'font-size': '8.5', 'font-weight': '700', 'font-family': '-apple-system,sans-serif',
+      fill: 'rgb(19, 80, 135)', 'text-anchor': 'start'
+    });
+    lblVeryDem.textContent = 'VERY LIKELY DEM.';
+    svg.appendChild(lblVeryDem);
+
+    var lblToss = makeEl('text', {
+      x: '140', y: '10',
+      'font-size': '8.5', 'font-weight': '700', 'font-family': '-apple-system,sans-serif',
+      fill: 'rgb(107, 114, 128)', 'text-anchor': 'middle'
+    });
+    lblToss.textContent = 'TOSSUP';
+    svg.appendChild(lblToss);
+
+    var lblVeryRep = makeEl('text', {
+      x: '258', y: '149',
 'font-size': '8.5', 'font-weight': '700', 'font-family': '-apple-system,sans-serif',
 fill: 'rgb(153, 27, 27)', 'text-anchor': 'end'
 });
@@ -307,16 +301,14 @@ line.setAttribute('stroke-width', '2.4');
 pat.appendChild(line);
 defs.appendChild(pat);
 };
-makeHatch('nyt-hatch-dem', pal.dem.at(0), pal.dem.at(2));
-makeHatch('nyt-hatch-rep', pal.rep.at(0), pal.rep.at(2));
+makeHatch('nyt-hatch-dem', pal.dem[0], pal.dem[2]);
+makeHatch('nyt-hatch-rep', pal.rep[0], pal.rep[2]);
 }
-// Unified, clean polygon arrow builder (never separates head from shaft)
 function createArrowPolygon(ns, cx, cy, len, width, angleDeg, fillCol, strokeCol) {
-var shaftHalf = width * 0.28;
-var headHalf = width * 0.78;
-var headLen = Math.min(len * 0.52, width * 1.45);
-var shaftLen = Math.max(2, len - headLen);
-// Arrow drawn pointing along +X from (0,0) to (len,0), then rotated & translated to (cx,cy)
+var shaftHalf = width * 0.25;
+var headHalf = width * 0.72;
+var headLen = Math.min(len * 0.56, width * 1.4);
+var shaftLen = Math.max(1.2, len - headLen);
 var pts = [
 [0, -shaftHalf],
 [shaftLen, -shaftHalf],
@@ -331,7 +323,7 @@ poly.setAttribute('points', pts);
 poly.setAttribute('transform', 'translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ') rotate(' + angleDeg + ')');
 poly.setAttribute('fill', fillCol);
 poly.setAttribute('stroke', strokeCol);
-poly.setAttribute('stroke-width', '0.95');
+poly.setAttribute('stroke-width', '0.85');
 poly.setAttribute('stroke-linejoin', 'round');
 return poly;
 }
@@ -339,20 +331,19 @@ function renderNytShiftArrows(svg) {
 var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
 var arrowGroup = document.createElementNS(ns, 'g');
 arrowGroup.setAttribute('pointer-events', 'none');
-// Manual visual-center tweaks for irregular/coastal states
 var centerTweaks = {
-FL: [14, 6],
+FL:,
 LA: [-5, 4],
-MI: [8, 10],
+MI:,
 CA: [-3, 4],
 MD: [4, -2],
-VA: [5, 2],
+VA:,
 NY: [5, -2],
 ID: [-2, 10]
 };
 Object.keys(enState.states).forEach(function(code) {
 var st = enState.states[code];
-if (st.reporting === 0 || Math.abs(st.shift) < 0.25) return;
+if (st.reporting === 0 || Math.abs(st.shift) < 0.15) return;
 var el = findStateShape(svg, code, st.name);
 if (!el || typeof el.getBBox !== 'function') return;
 var bb = el.getBBox();
@@ -364,12 +355,13 @@ cx += centerTweaks[code][0];
 cy += centerTweaks[code][1];
 }
 var isDemShift = st.shift >= 0;
-var mag = Math.min(20, Math.abs(st.shift));
-var len = 12 + mag * 1.25;
-// -132 deg = upper-left (Dem shift), -48 deg = upper-right (Rep shift)
+var mag = Math.min(18, Math.abs(st.shift));
+// True proportional scaling: 0.5pt shift = tiny 7.5px arrow, 12pt shift = 28px arrow
+var len = 6.5 + Math.pow(mag, 0.85) * 1.9;
+var wid = Math.min(7.5, Math.max(4.6, 4.4 + mag * 0.22));
 var angleDeg = isDemShift ? -132 : -48;
 var col = isDemShift ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
-arrowGroup.appendChild(createArrowPolygon(ns, cx, cy, len, 7.2, angleDeg, col, 'rgb(255, 255, 255)'));
+arrowGroup.appendChild(createArrowPolygon(ns, cx, cy, len, wid, angleDeg, col, 'rgb(255, 255, 255)'));
 });
 svg.appendChild(arrowGroup);
 }
@@ -438,7 +430,7 @@ year: yr,
 mins: 0,
 running: false,
 started: false,
-mapMode: 'results', // 'results', 'shifts', 'flips'
+mapMode: 'results',
 palette: 'nyt',
 wikiGranular: true,
 zoomedState: null,
@@ -525,7 +517,6 @@ enState.log.unshift({ time: timeStr || formatTime(enState.mins), text: 'BREAKING
 }
 }
 }
-// Computes both called totals AND real projected margins for the NYT Needle
 function getTotals() {
 var demCalled = enState.baseDemSeats;
 var repCalled = enState.baseRepSeats;
@@ -545,7 +536,6 @@ weightedMarginSum += estMargin * val;
 totalWeight += val;
 });
 var target = enState.mode === 'pres' ? 270 : 51;
-// Scale projected seat/EV lead over majority into an effective margin for the needle
 var leadOverTarget = demProj - target;
 var effectiveMargin = enState.mode === 'pres'
 ? (leadOverTarget * 0.28)
@@ -596,11 +586,10 @@ function stopClock() {
 if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
 if (enState) enState.running = false;
 }
-// Fixed-position viewport tooltip so hovering near edges never shifts layout or clips below map
 function positionFixedTooltip(tip, e) {
 tip.style.display = 'block';
-var tipW = 245;
-var tipH = tip.offsetHeight || 205;
+var tipW = 240;
+var tipH = tip.offsetHeight || 200;
 var x = e.clientX + 14;
 var y = e.clientY + 14;
 if (x + tipW > window.innerWidth - 12) {
@@ -633,12 +622,11 @@ var statusText = st.reporting === 0
 : (st.called ? ('CALLED · ' + st.reporting + '% in') : ('Est. ' + st.reporting + '% reporting'));
 subDiv.textContent = statusText;
 tip.appendChild(subDiv);
-// State-level NYT Needle using actual projected margin
 var stEstMargin = st.reporting > 0 ? st.curMargin : st.trueMargin;
 var rating = getNeedleRatingFromMargin(stEstMargin, st.called, 'Dem.', 'Rep.');
 var needleBox = document.createElement('div');
 needleBox.style.cssText = 'background:rgb(250,249,246);border:1px solid rgb(229,231,235);padding:5px 6px;margin-bottom:6px;text-align:center;';
-needleBox.appendChild(buildNytNeedleSvg(stEstMargin, st.called, 150, true));
+needleBox.appendChild(buildNytNeedleSvg(stEstMargin, st.called, 145, true));
 var pBadge = document.createElement('div');
 pBadge.style.cssText = 'display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:2px;margin-top:2px;color:' + rating.color + ';background:' + rating.bg + ';';
 if (st.called === 'DEM') {
@@ -675,7 +663,6 @@ rVal.textContent = rPct + '%';
 rLine.appendChild(rSpan);
 rLine.appendChild(rVal);
 tip.appendChild(rLine);
-// Show 2020 shift inside tooltip ONLY when Shifts mode is active
 if (enState.mapMode === 'shifts') {
 var sLine = document.createElement('div');
 sLine.style.cssText = 'margin-top:5px;padding-top:4px;border-top:1px solid rgb(221,221,221);font-size:11.5px;font-weight:700;display:flex;justify-content:space-between;';
@@ -766,29 +753,27 @@ modal = document.createElement('div');
 modal.id = 'nyt-election-night-modal';
 document.body.appendChild(modal);
 }
-modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:16px;';
-// Fixed viewport tooltip attached to modal backdrop so hovering never shifts layout or clips
+modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:12px;';
 var tip = modal.querySelector('.en-fixed-tooltip');
 if (!tip) {
 tip = document.createElement('div');
 tip.className = 'en-fixed-tooltip';
 modal.appendChild(tip);
 }
-tip.style.cssText = 'display:none;position:fixed;z-index:10050;background:rgb(255,255,255);color:rgb(18,18,18);border:1.5px solid rgb(18,18,18);padding:8px 10px;font:12px/1.4 -apple-system,sans-serif;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,0.28);width:245px;';
+tip.style.cssText = 'display:none;position:fixed;z-index:10050;background:rgb(255,255,255);color:rgb(18,18,18);border:1.5px solid rgb(18,18,18);padding:8px 10px;font:12px/1.4 -apple-system,sans-serif;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,0.28);width:240px;';
 var sheet = modal.querySelector('.en-sheet');
 if (!sheet) {
 sheet = document.createElement('div');
 sheet.className = 'en-sheet';
 modal.appendChild(sheet);
 }
-sheet.style.cssText = 'position:relative;width:min(1220px,96vw);max-height:92vh;overflow-y:auto;background:rgb(255,255,255);color:rgb(18,18,18);border:2px solid rgb(18,18,18);padding:18px 24px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 16px 48px rgba(0,0,0,0.6);';
+sheet.style.cssText = 'position:relative;width:min(1120px,95vw);max-height:92vh;overflow-y:auto;box-sizing:border-box;background:rgb(255,255,255);color:rgb(18,18,18);border:2px solid rgb(18,18,18);padding:16px 20px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 16px 48px rgba(0,0,0,0.6);';
 sheet.textContent = '';
 var totals = getTotals();
 var totalRaces = Object.keys(enState.states).length;
 var target = enState.mode === 'pres' ? 270 : enState.mode === 'midterm' ? 51 : totalRaces;
-// Top Live Bar + Controls + Ported Palette Picker
 var topBar = document.createElement('div');
-topBar.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:10px;margin-bottom:14px;font-family:-apple-system,sans-serif;';
+topBar.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:10px;margin-bottom:14px;font-family:-apple-system,sans-serif;';
 var leftStatus = document.createElement('div');
 leftStatus.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
 var livePill = document.createElement('span');
@@ -799,7 +784,6 @@ clockText.style.cssText = 'font-size:14px;';
 clockText.textContent = formatTime(enState.mins) + ' · November ' + enState.year;
 leftStatus.appendChild(livePill);
 leftStatus.appendChild(clockText);
-// Ported Color Palette Selector from polling-map.js
 if (enState.mapMode === 'results') {
 var palSelect = document.createElement('select');
 palSelect.style.cssText = 'background:rgb(255,255,255);color:rgb(18,18,18);border:1px solid rgb(180,180,180);padding:4px 8px;font-size:12px;border-radius:2px;cursor:pointer;';
@@ -901,9 +885,9 @@ btnGroup.appendChild(doneBtn);
 }
 topBar.appendChild(btnGroup);
 sheet.appendChild(topBar);
-// Main Editorial Headline
 var h1 = document.createElement('h1');
-h1.style.cssText = 'font-size:2.15em;font-weight:700;margin:0 0 14px 0;line-height:1.12;letter-spacing:-0.015em;';
+h1.style.cssText = 'font-size:2.1em;font-weight:700;margin:0 0 14px 0;line-height:1.12;letter-spacing:-0.0
+15em;';
 if (enState.mode === 'gov') {
 h1.textContent = enState.raceCalled ? (enState.year + ' Gubernatorial Results: Final Projections') : ('Live ' + enState.year + ' Gubernatorial Election Results');
 } else if (enState.raceCalled === 'DEM') {
@@ -914,11 +898,10 @@ h1.textContent = (enState.mode === 'pres' ? 'Presidential Election Results: ' + 
 h1.textContent = (enState.mode === 'pres' ? 'Live Presidential Election Results' : 'Live Senate Balance of Power');
 }
 sheet.appendChild(h1);
-// Scoreboard + Margin-Based NYT Forecast Needle Row
 var showOverallNeedle = (enState.mode === 'pres' || enState.mode === 'midterm');
 var topGrid = document.createElement('div');
 topGrid.style.cssText = showOverallNeedle
-? 'display:grid;grid-template-columns:1fr 295px;gap:22px;align-items:center;margin-bottom:16px;'
+? 'display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:center;margin-bottom:16px;'
 : 'display:block;margin-bottom:16px;';
 var scoreBox = document.createElement('div');
 scoreBox.style.cssText = 'font-family:-apple-system,sans-serif;';
@@ -926,7 +909,7 @@ var numsRow = document.createElement('div');
 numsRow.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;';
 var demColDiv = document.createElement('div');
 var demNum = document.createElement('div');
-demNum.style.cssText = 'font-size:2.7em;font-weight:800;color:rgb(19,80,135);line-height:1;letter-spacing:-0.02em;';
+demNum.style.cssText = 'font-size:2.65em;font-weight:800;color:rgb(19,80,135);line-height:1;letter-spacing:-0.02em;';
 demNum.textContent = String(totals.demCalled);
 var demLbl = document.createElement('div');
 demLbl.style.cssText = 'font-weight:700;font-size:14px;color:rgb(19,80,135);margin-top:3px;';
@@ -936,7 +919,7 @@ demColDiv.appendChild(demLbl);
 var repColDiv = document.createElement('div');
 repColDiv.style.cssText = 'text-align:right;';
 var repNum = document.createElement('div');
-repNum.style.cssText = 'font-size:2.7em;font-weight:800;color:rgb(153,27,27);line-height:1;letter-spacing:-0.02em;';
+repNum.style.cssText = 'font-size:2.65em;font-weight:800;color:rgb(153,27,27);line-height:1;letter-spacing:-0.02em;';
 repNum.textContent = String(totals.repCalled);
 var repLbl = document.createElement('div');
 repLbl.style.cssText = 'font-weight:700;font-size:14px;color:rgb(153,27,27);margin-top:3px;';
@@ -946,7 +929,6 @@ repColDiv.appendChild(repLbl);
 numsRow.appendChild(demColDiv);
 numsRow.appendChild(repColDiv);
 scoreBox.appendChild(numsRow);
-// NYT-style Progress Bar with Called + Leading Projected extensions
 var barDenominator = enState.mode === 'pres' ? 538 : enState.mode === 'midterm' ? 100 : Math.max(1, totalRaces);
 var barTrack = document.createElement('div');
 barTrack.style.cssText = 'position:relative;width:100%;height:16px;background:rgb(229,231,235);display:flex;overflow:hidden;border-radius:2px;';
@@ -998,12 +980,12 @@ topGrid.appendChild(scoreBox);
 if (showOverallNeedle) {
 var overallRating = getNeedleRatingFromMargin(totals.effectiveMargin, enState.raceCalled, 'Dem.', 'Rep.');
 var needleBox = document.createElement('div');
-needleBox.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:8px 12px 10px 12px;text-align:center;font-family:-apple-system,sans-serif;';
+needleBox.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:8px 10px 10px 10px;text-align:center;font-family:-apple-system,sans-serif;';
 var nTitle = document.createElement('div');
 nTitle.style.cssText = 'font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:rgb(55,65,81);margin-bottom:2px;';
 nTitle.textContent = enState.mode === 'pres' ? 'NYT Presidential Forecast' : 'NYT Senate Control Forecast';
 needleBox.appendChild(nTitle);
-needleBox.appendChild(buildNytNeedleSvg(totals.effectiveMargin, enState.raceCalled, 245, false));
+needleBox.appendChild(buildNytNeedleSvg(totals.effectiveMargin, enState.raceCalled, 240, false));
 var ratingPill = document.createElement('div');
 ratingPill.style.cssText = 'display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:2px;margin-top:2px;color:' + overallRating.color + ';background:' + overallRating.bg + ';border:1px solid rgba(0,0,0,0.08);';
 ratingPill.textContent = overallRating.text;
@@ -1015,12 +997,12 @@ needleBox.appendChild(nSub);
 topGrid.appendChild(needleBox);
 }
 sheet.appendChild(topGrid);
-// 3-Column NYT Body: Left (Shifts & Flips) | Center (Map / County Zoom) | Right (Live Calls)
+// Responsive 3-column layout that fits cleanly without horizontal clipping
 var bodyGrid = document.createElement('div');
-bodyGrid.style.cssText = 'display:grid;grid-template-columns:235px 1.65fr 270px;gap:14px;align-items:start;';
-// LEFT COLUMN: NYT Map View Modes + Shifts & Flips Tracker
+bodyGrid.style.cssText = 'display:grid;grid-template-columns:205px minmax(0, 1fr) 235px;gap:12px;align-items:start;';
+// LEFT COLUMN
 var leftPanel = document.createElement('div');
-leftPanel.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:10px;font-family:-apple-system,sans-serif;max-height:430px;overflow-y:auto;';
+leftPanel.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:9px;font-family:-apple-system,sans-serif;max-height:430px;overflow-y:auto;min-width:0;';
 var modeBar = document.createElement('div');
 modeBar.style.cssText = 'display:flex;gap:4px;margin-bottom:10px;';
 [
@@ -1032,30 +1014,30 @@ var b = document.createElement('button');
 b.type = 'button';
 b.textContent = m.label;
 var active = enState.mapMode === m.id;
-b.style.cssText = 'flex:1;padding:5px 0;font-size:11.5px;font-weight:700;cursor:pointer;border-radius:2px;border:1px solid rgb(18,18,18);background:' + (active ? 'rgb(18,18,18)' : 'rgb(255,255,255)') + ';color:' + (active ? 'rgb(255,255,255)' : 'rgb(18,18,18)') + ';';
+b.style.cssText = 'flex:1;padding:5px 0;font-size:11px;font-weight:700;cursor:pointer;border-radius:2px;border:1px solid rgb(18,18,18);background:' + (active ? 'rgb(18,18,18)' : 'rgb(255,255,255)') + ';color:' + (active ? 'rgb(255,255,255)' : 'rgb(18,18,18)') + ';';
 b.onclick = function() { enState.mapMode = m.id; renderModal(); };
 modeBar.appendChild(b);
 });
 leftPanel.appendChild(modeBar);
 var flippedList = Object.keys(enState.states).map(function(c) { return enState.states[c]; }).filter(function(s) { return s.called && s.flipped; });
 var flipHdr = document.createElement('div');
-flipHdr.style.cssText = 'font-size:10.5px;font-weight:800;letter-spacing:0.06em;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:4px;margin-bottom:6px;';
+flipHdr.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:0.06em;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:4px;margin-bottom:6px;';
 flipHdr.textContent = 'FLIPS VS. 2020 (' + flippedList.length + ')';
 leftPanel.appendChild(flipHdr);
 if (flippedList.length === 0) {
 var noFlip = document.createElement('div');
-noFlip.style.cssText = 'font-size:11.5px;color:rgb(107,114,128);font-style:italic;margin-bottom:10px;';
+noFlip.style.cssText = 'font-size:11px;color:rgb(107,114,128);font-style:italic;margin-bottom:10px;';
 noFlip.textContent = 'No states flipped yet.';
 leftPanel.appendChild(noFlip);
 } else {
 flippedList.forEach(function(f) {
 var fRow = document.createElement('div');
-fRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 6px;margin-bottom:4px;background:rgb(255,255,255);border:1px solid rgb(229,231,235);border-left:3.5px solid ' + (f.called === 'DEM' ? 'rgb(19,80,135)' : 'rgb(153,27,27)') + ';cursor:pointer;';
+fRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:4px 6px;margin-bottom:4px;background:rgb(255,255,255);border:1px solid rgb(229,231,235);border-left:3.5px solid ' + (f.called === 'DEM' ? 'rgb(19,80,135)' : 'rgb(153,27,27)') + ';cursor:pointer;';
 var fn = document.createElement('span');
 fn.style.fontWeight = '600';
 fn.textContent = f.name;
 var ft = document.createElement('strong');
-ft.style.fontSize = '10.5px';
+ft.style.fontSize = '10px';
 ft.style.color = f.called === 'DEM' ? 'rgb(19,80,135)' : 'rgb(153,27,27)';
 ft.textContent = f.called === 'DEM' ? 'DEM FLIP' : 'REP FLIP';
 fRow.appendChild(fn);
@@ -1065,20 +1047,20 @@ leftPanel.appendChild(fRow);
 });
 }
 var shiftHdr = document.createElement('div');
-shiftHdr.style.cssText = 'font-size:10.5px;font-weight:800;letter-spacing:0.06em;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:4px;margin:10px 0 6px 0;';
+shiftHdr.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:0.06em;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:4px;margin:10px 0 6px 0;';
 shiftHdr.textContent = '2020 MARGIN SHIFTS';
 leftPanel.appendChild(shiftHdr);
 var reportingStates = Object.keys(enState.states).map(function(c) { return enState.states[c]; }).filter(function(s) { return s.reporting > 0; });
 reportingStates.sort(function(a, b) { return Math.abs(b.shift) - Math.abs(a.shift); });
 if (reportingStates.length === 0) {
 var noRep = document.createElement('div');
-noRep.style.cssText = 'font-size:11.5px;color:rgb(107,114,128);font-style:italic;';
+noRep.style.cssText = 'font-size:11px;color:rgb(107,114,128);font-style:italic;';
 noRep.textContent = 'Awaiting first precincts...';
 leftPanel.appendChild(noRep);
 } else {
 reportingStates.slice(0, 10).forEach(function(s) {
 var sRow = document.createElement('div');
-sRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:4px 2px;border-bottom:1px solid rgb(229,231,235);cursor:pointer;';
+sRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:4px 2px;border-bottom:1px solid rgb(229,231,235);cursor:pointer;';
 var nSpan = document.createElement('span');
 nSpan.textContent = s.name;
 var vSpan = document.createElement('strong');
@@ -1091,22 +1073,22 @@ leftPanel.appendChild(sRow);
 });
 }
 bodyGrid.appendChild(leftPanel);
-// CENTER COLUMN: National Map OR County Drilldown
+// CENTER COLUMN
 var centerPanel = document.createElement('div');
-centerPanel.style.cssText = 'border:1px solid rgb(229,231,235);padding:10px;min-height:330px;background:rgb(255,255,255);overflow:hidden;';
+centerPanel.style.cssText = 'border:1px solid rgb(209,213,219);padding:10px;min-height:330px;background:rgb(255,255,255);overflow:hidden;min-width:0;';
 bodyGrid.appendChild(centerPanel);
-// RIGHT COLUMN: Live Dispatches & Calls
+// RIGHT COLUMN
 var feedWrap = document.createElement('div');
-feedWrap.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:10px 12px;max-height:430px;overflow-y:auto;font-family:-apple-system,sans-serif;';
+feedWrap.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:9px 10px;max-height:430px;overflow-y:auto;font-family:-apple-system,sans-serif;min-width:0;';
 var feedHead = document.createElement('div');
-feedHead.style.cssText = 'font-weight:800;font-size:11px;letter-spacing:0.06em;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:6px;margin-bottom:8px;';
+feedHead.style.cssText = 'font-weight:800;font-size:10.5px;letter-spacing:0.06em;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:6px;margin-bottom:8px;';
 feedHead.textContent = 'LIVE DISPATCHES & CALLS';
 feedWrap.appendChild(feedHead);
 enState.log.forEach(function(item) {
 var row = document.createElement('div');
 var borderLeft = item.type === 'DEM' ? '3.5px solid rgb(19,80,135)' : item.type === 'REP' ? '3.5px solid rgb(153,27,27)' : '3.5px solid rgb(204,204,204)';
 var bgTint = item.type === 'DEM' ? 'rgb(239,246,255)' : item.type === 'REP' ? 'rgb(254,242,242)' : 'rgb(255,255,255)';
-row.style.cssText = 'padding:6px 8px;margin-bottom:6px;background:' + bgTint + ';border:1px solid rgb(229,231,235);border-left:' + borderLeft + ';font-size:12px;line-height:1.38;';
+row.style.cssText = 'padding:6px 8px;margin-bottom:6px;background:' + bgTint + ';border:1px solid rgb(229,231,235);border-left:' + borderLeft + ';font-size:11.5px;line-height:1.38;word-break:break-word;';
 var tBadge = document.createElement('div');
 tBadge.style.cssText = 'font-size:10px;font-weight:700;color:rgb(85,85,85);margin-bottom:2px;';
 tBadge.textContent = item.time;
@@ -1119,7 +1101,7 @@ feedWrap.appendChild(row);
 });
 bodyGrid.appendChild(feedWrap);
 sheet.appendChild(bodyGrid);
-// County Zoom View if a state was clicked
+// County Zoom View
 if (enState.zoomedState && enState.states[enState.zoomedState]) {
 var zSt = enState.states[enState.zoomedState];
 var zBar = document.createElement('div');
@@ -1145,21 +1127,27 @@ var g = document.createElementNS(ns, 'g');
 var arrowG = document.createElementNS(ns, 'g');
 arrowG.setAttribute('pointer-events', 'none');
 var shiftOffset = (zSt.reporting > 0 ? zSt.curMargin : zSt.trueMargin) - zSt.prevMargin;
+var countyShiftMap = {};
 Object.keys(cData).forEach(function(fips) {
 if (fips.slice(0, 2) !== pref) return;
 var entry = cData[fips];
-var cName = entry.at(0);
-var base20Dem = Number(entry.at(1));
-var dStr = entry.at(3);
+var cName = entry[0];
+var base20Dem = Number(entry[1]);
+var dStr = entry[3];
 if (!dStr) return;
+// Subtle deterministic county-level jitter around state shift so arrows vary naturally
+var fipsSeed = ((Number(fips) * 9301 + 49297) % 233280) / 233280;
+var localJitter = (fipsSeed - 0.5) * 2.2;
 var c20Margin = (base20Dem - (100 - base20Dem));
-var cNowMargin = +(c20Margin + shiftOffset).toFixed(1);
+var cNowMargin = +(c20Margin + shiftOffset + localJitter).toFixed(1);
 var cShift = +(cNowMargin - c20Margin).toFixed(1);
+countyShiftMap[fips] = cShift;
 var isCountyFlip = (cNowMargin >= 0 && c20Margin < 0) || (cNowMargin < 0 && c20Margin >= 0);
 var col = 'rgb(229, 231, 235)';
 if (zSt.reporting > 0) {
 if (enState.mapMode === 'shifts') {
-col = 'rgb(241, 245, 249)';
+// Crisp NYT warm neutral gray so county boundaries stand out cleanly
+col = 'rgb(233, 235, 238)';
 } else if (enState.mapMode === 'flips') {
 if (isCountyFlip) col = cNowMargin >= 0 ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
 else col = cNowMargin >= 0 ? 'rgb(219, 234, 254)' : 'rgb(254, 226, 226)';
@@ -1169,7 +1157,8 @@ col = colorForMargin(cNowMargin);
 }
 var p = document.createElementNS(ns, 'path');
 p.setAttribute('d', dStr);
-p.style.cssText = 'fill:' + col + ';stroke:rgb(255,255,255);stroke-width:0.45px;cursor:pointer;';
+p.setAttribute('data-fips', fips);
+p.style.cssText = 'fill:' + col + ';stroke:rgb(255,255,255);stroke-width:0.75px;cursor:pointer;';
 p.onpointerenter = function(e) {
 tip.textContent = '';
 var t1 = document.createElement('div');
@@ -1200,15 +1189,21 @@ var bb = g.getBBox();
 if (bb && bb.width > 0) {
 var pad = Math.max(bb.width, bb.height) * 0.06;
 cSvg.setAttribute('viewBox', (bb.x - pad) + ' ' + (bb.y - pad) + ' ' + (bb.width + pad * 2) + ' ' + (bb.height + pad * 2));
-if (zSt.reporting > 0 && enState.mapMode === 'shifts' && Math.abs(shiftOffset) >= 0.25) {
-var arrowLen = Math.max(bb.width, bb.height) * 0.048;
-var arrowW = arrowLen * 0.42;
-var isDem = shiftOffset >= 0;
-var ang = isDem ? -132 : -48;
-var aCol = isDem ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
+if (zSt.reporting > 0 && enState.mapMode === 'shifts') {
+var baseScale = Math.max(bb.width, bb.height);
 g.querySelectorAll('path').forEach(function(cp) {
+var fips = cp.getAttribute('data-fips');
+var cShift = countyShiftMap[fips] || 0;
+if (Math.abs(cShift) < 0.2) return;
 var cb = cp.getBBox();
 if (!cb || cb.width === 0) return;
+var mag = Math.min(16, Math.abs(cShift));
+// Proportional scaling so small shifts draw short arrows and big shifts draw long arrows
+var arrowLen = baseScale * (0.015 + Math.pow(mag, 0.85) * 0.0052);
+var arrowW = Math.min(baseScale * 0.019, Math.max(baseScale * 0.011, arrowLen * 0.42));
+var isDem = cShift >= 0;
+var ang = isDem ? -132 : -48;
+var aCol = isDem ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
 var cx = cb.x + cb.width * 0.5;
 var cy = cb.y + cb.height * 0.5;
 arrowG.appendChild(createArrowPolygon(ns, cx, cy, arrowLen, arrowW, ang, aCol, 'rgb(255, 255, 255)'));
@@ -1235,7 +1230,7 @@ injectSvgPatterns(svg);
 svg.querySelectorAll('path,circle,polygon').forEach(function(p) {
 p.style.setProperty('fill', 'rgb(243, 244, 246)', 'important');
 p.style.setProperty('stroke', 'rgb(255, 255, 255)', 'important');
-p.style.setProperty('stroke-width', '0.9px', 'important');
+p.style.setProperty('stroke-width', '0.95px', 'important');
 });
 Object.keys(enState.states).forEach(function(code) {
 var st = enState.states[code];
@@ -1243,7 +1238,7 @@ var el = findStateShape(svg, code, st.name);
 if (!el) return;
 var col = 'rgb(229, 231, 235)';
 if (enState.mapMode === 'shifts') {
-col = st.reporting === 0 ? 'rgb(229, 231, 235)' : 'rgb(241, 245, 249)';
+col = st.reporting === 0 ? 'rgb(229, 231, 235)' : 'rgb(233, 235, 238)';
 } else if (enState.mapMode === 'flips') {
 if (!st.called) {
 col = st.reporting > 0
