@@ -1144,7 +1144,7 @@ svg.appendChild(arrowGroup);
 }
 });
 }
-
+  var computeCountyMarginsForState = computeCountyResultsForState;
   function renderSingleStateCountyZoom(mapWrap, q, code, tip, positionTip) {
     var st = getStateRaceData(q, code, activeTab);
     var baseM = getBaselineMargin(code, activeTab);
