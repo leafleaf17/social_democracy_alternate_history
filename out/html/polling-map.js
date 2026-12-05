@@ -1595,33 +1595,39 @@ card.appendChild(cBody);
 sheet.appendChild(card);
 });
 }
-function initObserver() {
-addStyles();
-var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
-if (drawer) {
-var isUpdating = false;
-var safeUpdate = function() {
-if (isUpdating) return;
-isUpdating = true;
-try { updateMap(); } finally { isUpdating = false; }
-};
-var obs = new MutationObserver(function() {
-if (drawer.classList.contains('open')) safeUpdate();
-});
-obs.observe(drawer, { attributes: true, attributeFilter: ['class', 'style'] });
-if (drawer.classList.contains('open')) safeUpdate();
-}
-document.addEventListener('click', function() {
-setTimeout(function() {
-updateMap();
-syncDockedNewsPanel();
-}, 50);
-});
-window.addEventListener('resize', function() {
-lastNewsHash = '';
-syncDockedNewsPanel();
-});
-}
+ function initObserver() {
+    addStyles();
+    var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+    if (drawer) {
+      var obs = new MutationObserver(function() {
+        if (drawer.classList.contains('open')) {
+          obs.disconnect();
+          try {
+            updateMap();
+          } finally {
+            obs.observe(drawer, { attributes: true, attributeFilter: ['class'] });
+          }
+        }
+      });
+      obs.observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      if (drawer.classList.contains('open')) {
+        obs.disconnect();
+        updateMap();
+        obs.observe(drawer, { attributes: true, attributeFilter: ['class'] });
+      }
+    }
+
+    document.addEventListener('click', function() {
+      setTimeout(function() {
+        syncDockedNewsPanel();
+      }, 60);
+    });
+
+    window.addEventListener('resize', function() {
+      lastNewsHash = '';
+      syncDockedNewsPanel();
+    });
+  }
 window.openPollingMap = updateMap;
 window.updatePollingMap = updateMap;
 if (document.readyState === 'loading') {
