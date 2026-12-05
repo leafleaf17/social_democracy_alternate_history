@@ -31,6 +31,9 @@
     VT:'50',VA:'51',WA:'53',WV:'54',WI:'55',WY:'56'
   };
 
+  var fipsToState = {};
+  Object.keys(stateFips).forEach(function(k) { fipsToState[stateFips[k]] = k; });
+
   var palettes = {
     nyt: {
       name: 'NYT',
@@ -243,10 +246,9 @@
       fill: 'rgb(107, 114, 128)', 'text-anchor': 'middle'
     });
     lblToss.textContent = 'TOSSUP';
-    svg.appendChild(lblToss);
-
-    var lblVeryRep = makeEl('text', {
-      x: '258', y: '149',
+svg.appendChild(lblToss);
+var lblVeryRep = makeEl('text', {
+x: '258', y: '149',
 'font-size': '8.5', 'font-weight': '700', 'font-family': '-apple-system,sans-serif',
 fill: 'rgb(153, 27, 27)', 'text-anchor': 'end'
 });
@@ -304,44 +306,44 @@ defs.appendChild(pat);
 makeHatch('nyt-hatch-dem', pal.dem[0], pal.dem[2]);
 makeHatch('nyt-hatch-rep', pal.rep[0], pal.rep[2]);
 }
-function createArrowPolygon(ns, cx, cy, len, width, angleDeg, fillCol, strokeCol) {
-var shaftHalf = width * 0.25;
-var headHalf = width * 0.72;
-var headLen = Math.min(len * 0.56, width * 1.4);
-var shaftLen = Math.max(1.2, len - headLen);
+// Slender, authentic NYT-style directional arrow polygon
+function createSleekNytArrow(ns, cx, cy, len, shaftThick, angleDeg, fillCol, strokeWidthPx) {
+var halfShaft = shaftThick * 0.5;
+var headHalf = shaftThick * 1.95;
+var headLen = Math.min(len * 0.45, shaftThick * 3.6);
+var shaftLen = Math.max(0.8, len - headLen);
 var pts = [
-[0, -shaftHalf],
-[shaftLen, -shaftHalf],
+[0, -halfShaft],
+[shaftLen, -halfShaft],
 [shaftLen, -headHalf],
 [len, 0],
 [shaftLen, headHalf],
-[shaftLen, shaftHalf],
-[0, shaftHalf]
-].map(function(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+[shaftLen, halfShaft],
+[0, halfShaft]
+].map(function(p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' ');
 var poly = document.createElementNS(ns, 'polygon');
 poly.setAttribute('points', pts);
-poly.setAttribute('transform', 'translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ') rotate(' + angleDeg + ')');
+poly.setAttribute('transform', 'translate(' + cx.toFixed(2) + ',' + cy.toFixed(2) + ') rotate(' + angleDeg + ')');
 poly.setAttribute('fill', fillCol);
-poly.setAttribute('stroke', strokeCol);
-poly.setAttribute('stroke-width', '0.85');
+poly.setAttribute('stroke', 'rgb(255, 255, 255)');
+poly.setAttribute('stroke-width', String(strokeWidthPx));
 poly.setAttribute('stroke-linejoin', 'round');
 return poly;
 }
-function renderNytShiftArrows(svg) {
+function renderNytStateShiftArrows(svg) {
 var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
 var arrowGroup = document.createElementNS(ns, 'g');
 arrowGroup.setAttribute('pointer-events', 'none');
 var centerTweaks = {
-  FL: new Array(14, 6),
-  LA: new Array(-5, 4),
-  MI: new Array(8, 10),
-  CA: new Array(-3, 4),
-  MD: new Array(4, -2),
-  VA: new Array(5, 2),
-  NY: new Array(5, -2),
-  ID: new Array(-2, 10)
+FL: new Array(14, 6),
+LA: new Array(-5, 4),
+MI: new Array(8, 10),
+CA: new Array(-3, 4),
+MD: new Array(4, -2),
+VA: new Array(5, 2),
+NY: new Array(5, -2),
+ID: new Array(-2, 10)
 };
-
 Object.keys(enState.states).forEach(function(code) {
 var st = enState.states[code];
 if (st.reporting === 0 || Math.abs(st.shift) < 0.15) return;
@@ -357,12 +359,12 @@ cy += centerTweaks[code][1];
 }
 var isDemShift = st.shift >= 0;
 var mag = Math.min(18, Math.abs(st.shift));
-// True proportional scaling: 0.5pt shift = tiny 7.5px arrow, 12pt shift = 28px arrow
-var len = 6.5 + Math.pow(mag, 0.85) * 1.9;
-var wid = Math.min(7.5, Math.max(4.6, 4.4 + mag * 0.22));
-var angleDeg = isDemShift ? -132 : -48;
+var len = 7.5 + Math.pow(mag, 0.88) * 2.1;
+// Sleek, thin NYT arrow proportions
+var shaftThick = 1.65;
+var angleDeg = isDemShift ? -145 : -35;
 var col = isDemShift ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
-arrowGroup.appendChild(createArrowPolygon(ns, cx, cy, len, wid, angleDeg, col, 'rgb(255, 255, 255)'));
+arrowGroup.appendChild(createSleekNytArrow(ns, cx, cy, len, shaftThick, angleDeg, col, 0.45));
 });
 svg.appendChild(arrowGroup);
 }
@@ -431,7 +433,8 @@ year: yr,
 mins: 0,
 running: false,
 started: false,
-mapMode: 'results',
+mapMode: 'results',   // 'results', 'shifts', 'flips'
+geoLevel: 'state',    // 'state' or 'county'
 palette: 'nyt',
 wikiGranular: true,
 zoomedState: null,
@@ -684,13 +687,13 @@ tip.appendChild(fLine);
 }
 var hint = document.createElement('div');
 hint.style.cssText = 'font-size:10px;color:rgb(119,119,119);margin-top:5px;border-top:1px solid rgb(243,244,246);padding-top:3px;';
-hint.textContent = 'Click state for county map';
+hint.textContent = 'Click state to zoom into counties';
 tip.appendChild(hint);
 positionFixedTooltip(tip, e);
 }
 function renderMapLegend(container) {
 var leg = document.createElement('div');
-leg.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:6px 8px 2px 8px;margin-top:6px;border-top:1px solid rgb(229,231,235);font-family:-apple-system,sans-serif;font-size:11px;color:rgb(55,65,81);';
+leg.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;padding:7px 8px 2px 8px;margin-top:6px;border-top:1px solid rgb(229,231,235);font-family:-apple-system,sans-serif;font-size:11px;color:rgb(55,65,81);';
 var addSwatch = function(bgCss, label) {
 var item = document.createElement('span');
 item.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
@@ -703,11 +706,21 @@ item.appendChild(txt);
 leg.appendChild(item);
 };
 if (enState.mapMode === 'shifts') {
-addSwatch('rgb(19, 80, 135)', '↖ Shifted Dem.');
-addSwatch('rgb(153, 27, 27)', '↗ Shifted Rep.');
+var demKey = document.createElement('span');
+demKey.style.cssText = 'font-weight:700;color:rgb(19,80,135);';
+demKey.textContent = '↖ More Dem.';
+var repKey = document.createElement('span');
+repKey.style.cssText = 'font-weight:700;color:rgb(153,27,27);';
+repKey.textContent = '↗ More Rep.';
+var boldSub = document.createElement('strong');
+boldSub.style.color = 'rgb(18,18,18)';
+boldSub.textContent = 'Shift from 2020';
 var note = document.createElement('span');
 note.style.color = 'rgb(107, 114, 128)';
-note.textContent = '· Arrow size reflects margin shift vs. 2020';
+note.textContent = '· Arrow length shows shift size';
+leg.appendChild(demKey);
+leg.appendChild(repKey);
+leg.appendChild(boldSub);
 leg.appendChild(note);
 } else if (enState.mapMode === 'flips') {
 addSwatch('rgb(19, 80, 135)', 'Dem. Flip');
@@ -746,6 +759,147 @@ bandText.textContent = (enState.palette === 'wiki' && enState.wikiGranular)
 leg.appendChild(bandText);
 }
 container.appendChild(leg);
+}
+// Renders either a single zoomed state's counties OR the entire U.S. at the county level
+function renderCountyMapView(centerPanel, tip, targetStateCode) {
+if (targetStateCode && enState.states[targetStateCode]) {
+var zSt = enState.states[targetStateCode];
+var zBar = document.createElement('div');
+zBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid rgb(221,221,221);font-family:-apple-system,sans-serif;';
+var backBtn = document.createElement('button');
+backBtn.type = 'button';
+backBtn.textContent = '← Back to U.S. Map';
+backBtn.style.cssText = 'background:rgb(18,18,18);color:rgb(255,255,255);border:none;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;border-radius:2px;';
+backBtn.onclick = function() { enState.zoomedState = null; renderModal(); };
+var zTitle = document.createElement('strong');
+zTitle.style.fontSize = '13px';
+zTitle.textContent = zSt.name + ' County Returns · ' + zSt.reporting + '% Reporting';
+zBar.appendChild(backBtn);
+zBar.appendChild(zTitle);
+centerPanel.appendChild(zBar);
+}
+loadCountyJson(function(cData) {
+if (!cData) return;
+var targetPref = targetStateCode ? stateFips[targetStateCode] : null;
+var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
+var cSvg = document.createElementNS(ns, 'svg');
+cSvg.style.cssText = 'width:100%;max-height:335px;display:block;margin:0 auto;';
+var g = document.createElementNS(ns, 'g');
+var arrowG = document.createElementNS(ns, 'g');
+arrowG.setAttribute('pointer-events', 'none');
+var countyMeta = {};
+Object.keys(cData).forEach(function(fips) {
+var pref = fips.slice(0, 2);
+if (targetPref && pref !== targetPref) return;
+var stCode = fipsToState[pref];
+var stObj = stCode ? enState.states[stCode] : null;
+var entry = cData[fips];
+var cName = entry[0];
+var base20Dem = Number(entry[1]);
+var dStr = entry[3];
+if (!dStr) return;
+var c20Margin = (base20Dem - (100 - base20Dem));
+var isActiveRace = Boolean(stObj);
+var isReporting = isActiveRace && stObj.reporting > 0;
+var shiftOffset = isActiveRace
+? ((stObj.reporting > 0 ? stObj.curMargin : stObj.trueMargin) - stObj.prevMargin)
+: 0;
+var fipsSeed = ((Number(fips) * 9301 + 49297) % 233280) / 233280;
+var localJitter = (fipsSeed - 0.5) * 2.2;
+var cNowMargin = +(c20Margin + shiftOffset + localJitter).toFixed(1);
+var cShift = +(cNowMargin - c20Margin).toFixed(1);
+countyMeta[fips] = { shift: cShift, reporting: isReporting };
+var isCountyFlip = (cNowMargin >= 0 && c20Margin < 0) || (cNowMargin < 0 && c20Margin >= 0);
+var col = isActiveRace ? 'rgb(229, 231, 235)' : 'rgb(245, 246, 248)';
+if (isReporting) {
+if (enState.mapMode === 'shifts') {
+col = 'rgb(233, 235, 238)';
+} else if (enState.mapMode === 'flips') {
+if (isCountyFlip) col = cNowMargin >= 0 ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
+else col = cNowMargin >= 0 ? 'rgb(219, 234, 254)' : 'rgb(254, 226, 226)';
+} else {
+col = colorForMargin(cNowMargin);
+}
+}
+var p = document.createElementNS(ns, 'path');
+p.setAttribute('d', dStr);
+p.setAttribute('data-fips', fips);
+var strokeW = targetPref ? '0.65px' : '0.22px';
+p.style.cssText = 'fill:' + col + ';stroke:rgb(255,255,255);stroke-width:' + strokeW + ';cursor:' + (isActiveRace ? 'pointer' : 'default') + ';';
+if (isActiveRace) {
+p.onclick = function() {
+if (!targetPref && stCode) {
+tip.style.display = 'none';
+enState.zoomedState = stCode;
+renderModal();
+}
+};
+p.onpointerenter = function(e) {
+tip.textContent = '';
+var t1 = document.createElement('div');
+t1.style.fontWeight = '700';
+t1.textContent = cName + (stObj ? ', ' + stObj.code : '');
+tip.appendChild(t1);
+var t2 = document.createElement('div');
+t2.style.fontSize = '11.5px';
+t2.textContent = isReporting
+? ('Est. Margin: ' + formatMargin(cNowMargin))
+: ('Polls close at ' + formatTime(stObj.closeMin));
+tip.appendChild(t2);
+if (isReporting && enState.mapMode === 'shifts') {
+var t3 = document.createElement('div');
+t3.style.cssText = 'margin-top:3px;padding-top:3px;border-top:1px solid rgb(221,221,221);font-weight:700;color:' + (cShift >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)') + ';';
+t3.textContent = 'Shift vs 2020: ' + (cShift >= 0 ? '↖ D+' : '↗ R+') + Math.abs(cShift).toFixed(1);
+tip.appendChild(t3);
+}
+if (!targetPref) {
+var t4 = document.createElement('div');
+t4.style.cssText = 'font-size:10px;color:rgb(119,119,119);margin-top:4px;';
+t4.textContent = 'Click to zoom into ' + stObj.name;
+tip.appendChild(t4);
+}
+positionFixedTooltip(tip, e);
+};
+p.onpointermove = p.onpointerenter;
+p.onpointerleave = function() { tip.style.display = 'none'; };
+}
+g.appendChild(p);
+});
+cSvg.appendChild(g);
+centerPanel.appendChild(cSvg);
+var bb = g.getBBox();
+if (bb && bb.width > 0) {
+var pad = targetPref ? Math.max(bb.width, bb.height) * 0.06 : 6;
+cSvg.setAttribute('viewBox', (bb.x - pad) + ' ' + (bb.y - pad) + ' ' + (bb.width + pad * 2) + ' ' + (bb.height + pad * 2));
+if (enState.mapMode === 'shifts') {
+var baseScale = Math.max(bb.width, bb.height);
+g.querySelectorAll('path').forEach(function(cp) {
+var fips = cp.getAttribute('data-fips');
+var info = countyMeta[fips];
+if (!info || !info.reporting || Math.abs(info.shift) < 0.2) return;
+var cb = cp.getBBox();
+if (!cb || cb.width === 0) return;
+var mag = Math.min(18, Math.abs(info.shift));
+// Slender NYT-style arrows scaled for either single-state zoom or full national county view
+var len = targetPref
+? baseScale * (0.026 + Math.pow(mag, 0.88) * 0.0072)
+: (4.5 + Math.pow(mag, 0.88) * 1.45);
+var shaftThick = targetPref
+? Math.max(baseScale * 0.0042, len * 0.095)
+: 0.95;
+var strokeW = targetPref ? (baseScale * 0.0016) : 0.25;
+var isDem = info.shift >= 0;
+var ang = isDem ? -145 : -35;
+var aCol = isDem ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
+var cx = cb.x + cb.width * 0.5;
+var cy = cb.y + cb.height * 0.5;
+arrowG.appendChild(createSleekNytArrow(ns, cx, cy, len, shaftThick, ang, aCol, strokeW.toFixed(3)));
+});
+cSvg.appendChild(arrowG);
+}
+}
+renderMapLegend(centerPanel);
+});
 }
 function renderModal() {
 var modal = document.getElementById('nyt-election-night-modal');
@@ -997,14 +1151,14 @@ needleBox.appendChild(nSub);
 topGrid.appendChild(needleBox);
 }
 sheet.appendChild(topGrid);
-// Responsive 3-column layout that fits cleanly without horizontal clipping
 var bodyGrid = document.createElement('div');
 bodyGrid.style.cssText = 'display:grid;grid-template-columns:205px minmax(0, 1fr) 235px;gap:12px;align-items:start;';
 // LEFT COLUMN
 var leftPanel = document.createElement('div');
-leftPanel.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:9px;font-family:-apple-system,sans-serif;max-height:430px;overflow-y:auto;min-width:0;';
+leftPanel.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:9px;font-family:-apple-system,sans-serif;max-height:445px;overflow-y:auto;min-width:0;';
+// Map Mode: Results | Shifts | Flips
 var modeBar = document.createElement('div');
-modeBar.style.cssText = 'display:flex;gap:4px;margin-bottom:10px;';
+modeBar.style.cssText = 'display:flex;gap:4px;margin-bottom:6px;';
 [
 { id: 'results', label: 'Results' },
 { id: 'shifts', label: 'Shifts' },
@@ -1019,6 +1173,26 @@ b.onclick = function() { enState.mapMode = m.id; renderModal(); };
 modeBar.appendChild(b);
 });
 leftPanel.appendChild(modeBar);
+// Geographic Level Toggle: By State | By County (National County Shifts/Results!)
+var geoBar = document.createElement('div');
+geoBar.style.cssText = 'display:flex;gap:4px;margin-bottom:10px;';
+[
+{ id: 'state', label: 'By State' },
+{ id: 'county', label: 'By County' }
+].forEach(function(gOpt) {
+var gb = document.createElement('button');
+gb.type = 'button';
+gb.textContent = gOpt.label;
+var isAct = !enState.zoomedState && enState.geoLevel === gOpt.id;
+gb.style.cssText = 'flex:1;padding:4px 0;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:2px;border:1px solid rgb(156,163,175);background:' + (isAct ? 'rgb(55,65,81)' : 'rgb(255,255,255)') + ';color:' + (isAct ? 'rgb(255,255,255)' : 'rgb(55,65,81)') + ';';
+gb.onclick = function() {
+enState.zoomedState = null;
+enState.geoLevel = gOpt.id;
+renderModal();
+};
+geoBar.appendChild(gb);
+});
+leftPanel.appendChild(geoBar);
 var flippedList = Object.keys(enState.states).map(function(c) { return enState.states[c]; }).filter(function(s) { return s.called && s.flipped; });
 var flipHdr = document.createElement('div');
 flipHdr.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:0.06em;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:4px;margin-bottom:6px;';
@@ -1079,7 +1253,7 @@ centerPanel.style.cssText = 'border:1px solid rgb(209,213,219);padding:10px;min-
 bodyGrid.appendChild(centerPanel);
 // RIGHT COLUMN
 var feedWrap = document.createElement('div');
-feedWrap.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:9px 10px;max-height:430px;overflow-y:auto;font-family:-apple-system,sans-serif;min-width:0;';
+feedWrap.style.cssText = 'border:1px solid rgb(209,213,219);background:rgb(250,249,246);padding:9px 10px;max-height:445px;overflow-y:auto;font-family:-apple-system,sans-serif;min-width:0;';
 var feedHead = document.createElement('div');
 feedHead.style.cssText = 'font-weight:800;font-size:10.5px;letter-spacing:0.06em;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:6px;margin-bottom:8px;';
 feedHead.textContent = 'LIVE DISPATCHES & CALLS';
@@ -1101,125 +1275,16 @@ feedWrap.appendChild(row);
 });
 bodyGrid.appendChild(feedWrap);
 sheet.appendChild(bodyGrid);
-// County Zoom View
+// Render Single-State County Zoom OR Full National County Map
 if (enState.zoomedState && enState.states[enState.zoomedState]) {
-var zSt = enState.states[enState.zoomedState];
-var zBar = document.createElement('div');
-zBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid rgb(221,221,221);font-family:-apple-system,sans-serif;';
-var backBtn = document.createElement('button');
-backBtn.type = 'button';
-backBtn.textContent = '← Back to U.S. Map';
-backBtn.style.cssText = 'background:rgb(18,18,18);color:rgb(255,255,255);border:none;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;border-radius:2px;';
-backBtn.onclick = function() { enState.zoomedState = null; renderModal(); };
-var zTitle = document.createElement('strong');
-zTitle.style.fontSize = '13px';
-zTitle.textContent = zSt.name + ' County Returns · ' + zSt.reporting + '% Reporting';
-zBar.appendChild(backBtn);
-zBar.appendChild(zTitle);
-centerPanel.appendChild(zBar);
-loadCountyJson(function(cData) {
-if (!cData) return;
-var pref = stateFips[zSt.code];
-var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
-var cSvg = document.createElementNS(ns, 'svg');
-cSvg.style.cssText = 'width:100%;max-height:310px;display:block;margin:0 auto;';
-var g = document.createElementNS(ns, 'g');
-var arrowG = document.createElementNS(ns, 'g');
-arrowG.setAttribute('pointer-events', 'none');
-var shiftOffset = (zSt.reporting > 0 ? zSt.curMargin : zSt.trueMargin) - zSt.prevMargin;
-var countyShiftMap = {};
-Object.keys(cData).forEach(function(fips) {
-if (fips.slice(0, 2) !== pref) return;
-var entry = cData[fips];
-var cName = entry[0];
-var base20Dem = Number(entry[1]);
-var dStr = entry[3];
-if (!dStr) return;
-// Subtle deterministic county-level jitter around state shift so arrows vary naturally
-var fipsSeed = ((Number(fips) * 9301 + 49297) % 233280) / 233280;
-var localJitter = (fipsSeed - 0.5) * 2.2;
-var c20Margin = (base20Dem - (100 - base20Dem));
-var cNowMargin = +(c20Margin + shiftOffset + localJitter).toFixed(1);
-var cShift = +(cNowMargin - c20Margin).toFixed(1);
-countyShiftMap[fips] = cShift;
-var isCountyFlip = (cNowMargin >= 0 && c20Margin < 0) || (cNowMargin < 0 && c20Margin >= 0);
-var col = 'rgb(229, 231, 235)';
-if (zSt.reporting > 0) {
-if (enState.mapMode === 'shifts') {
-// Crisp NYT warm neutral gray so county boundaries stand out cleanly
-col = 'rgb(233, 235, 238)';
-} else if (enState.mapMode === 'flips') {
-if (isCountyFlip) col = cNowMargin >= 0 ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
-else col = cNowMargin >= 0 ? 'rgb(219, 234, 254)' : 'rgb(254, 226, 226)';
-} else {
-col = colorForMargin(cNowMargin);
-}
-}
-var p = document.createElementNS(ns, 'path');
-p.setAttribute('d', dStr);
-p.setAttribute('data-fips', fips);
-p.style.cssText = 'fill:' + col + ';stroke:rgb(255,255,255);stroke-width:0.75px;cursor:pointer;';
-p.onpointerenter = function(e) {
-tip.textContent = '';
-var t1 = document.createElement('div');
-t1.style.fontWeight = '700';
-t1.textContent = cName;
-tip.appendChild(t1);
-var t2 = document.createElement('div');
-t2.style.fontSize = '11.5px';
-t2.textContent = zSt.reporting > 0
-? ('Est. Margin: ' + formatMargin(cNowMargin))
-: 'Polls still open';
-tip.appendChild(t2);
-if (zSt.reporting > 0 && enState.mapMode === 'shifts') {
-var t3 = document.createElement('div');
-t3.style.cssText = 'margin-top:3px;padding-top:3px;border-top:1px solid rgb(221,221,221);font-weight:700;color:' + (cShift >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)') + ';';
-t3.textContent = 'Shift vs 2020: ' + (cShift >= 0 ? '↖ D+' : '↗ R+') + Math.abs(cShift).toFixed(1);
-tip.appendChild(t3);
-}
-positionFixedTooltip(tip, e);
-};
-p.onpointermove = p.onpointerenter;
-p.onpointerleave = function() { tip.style.display = 'none'; };
-g.appendChild(p);
-});
-cSvg.appendChild(g);
-centerPanel.appendChild(cSvg);
-var bb = g.getBBox();
-if (bb && bb.width > 0) {
-var pad = Math.max(bb.width, bb.height) * 0.06;
-cSvg.setAttribute('viewBox', (bb.x - pad) + ' ' + (bb.y - pad) + ' ' + (bb.width + pad * 2) + ' ' + (bb.height + pad * 2));
- if (zSt.reporting > 0 && enState.mapMode === 'shifts') {
-            var baseScale = Math.max(bb.width, bb.height);
-            g.querySelectorAll('path').forEach(function(cp) {
-              var fips = cp.getAttribute('data-fips');
-              var cShift = countyShiftMap[fips] || 0;
-              if (Math.abs(cShift) < 0.2) return;
-
-              var cb = cp.getBBox();
-              if (!cb || cb.width === 0) return;
-
-              var mag = Math.min(16, Math.abs(cShift));
-              var arrowLen = baseScale * (0.035 + Math.pow(mag, 0.85) * 0.0085);
-              var arrowW = Math.min(baseScale * 0.032, Math.max(baseScale * 0.018, arrowLen * 0.45));
-              var isDem = cShift >= 0;
-              var ang = isDem ? -132 : -48;
-              var aCol = isDem ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
-
-              var cx = cb.x + cb.width * 0.5;
-              var cy = cb.y + cb.height * 0.5;
-              var poly = createArrowPolygon(ns, cx, cy, arrowLen, arrowW, ang, aCol, 'rgb(255, 255, 255)');
-              poly.setAttribute('stroke-width', (baseScale * 0.0035).toFixed(3));
-              arrowG.appendChild(poly);
-            });
-            cSvg.appendChild(arrowG);
-          }
-}
-renderMapLegend(centerPanel);
-});
+renderCountyMapView(centerPanel, tip, enState.zoomedState);
 return;
 }
-// National U.S. SVG Map
+if (enState.geoLevel === 'county') {
+renderCountyMapView(centerPanel, tip, null);
+return;
+}
+// National U.S. State-Level Map
 loadMapSvgText(function(txt) {
 var doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
 var parsed = doc.querySelector('svg');
@@ -1276,7 +1341,7 @@ el.onpointerleave = function() { tip.style.display = 'none'; };
 });
 centerPanel.appendChild(svg);
 if (enState.mapMode === 'shifts') {
-renderNytShiftArrows(svg);
+renderNytStateShiftArrows(svg);
 }
 renderMapLegend(centerPanel);
 });
