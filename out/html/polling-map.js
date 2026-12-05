@@ -1435,10 +1435,11 @@ if (!q) return;
 var engine = window.dendryUI && window.dendryUI.dendryEngine;
 var curScene = (engine && engine.state && engine.state.sceneId) || 'main';
 var dock = document.getElementById('nyt-news-dock');
-if (curScene !== 'main') {
-if (dock) dock.style.display = 'none';
-return;
-}
+    if (curScene.indexOf('main') !== 0) {
+      if (dock) dock.style.display = 'none';
+      return;
+    }
+
 if (!dock) {
 dock = document.createElement('div');
 dock.id = 'nyt-news-dock';
