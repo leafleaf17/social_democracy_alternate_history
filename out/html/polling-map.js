@@ -1640,7 +1640,8 @@ function watchBuiltInDrawer() {
 var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
 if (!drawer || drawer.dataset.nytBound) return;
 drawer.dataset.nytBound = 'true';
-drawer.style.position = 'fixed';
+drawer.style.cssText = 'position:fixed;top:40px;left:50%;transform:translateX(-50%);width:min(1260px,96vw);max-height:90vh;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;z-index:9990;padding:16px 22px;box-shadow:0 16px 48px rgba(0,0,0,0.45);border:1.5px solid rgb(18,18,18);background:' + (isDarkMode ? 'rgb(18,18,18)' : 'rgb(255,255,255)') + ';';
+
 ensureDrawerContent(drawer);
 var drawerObs = new MutationObserver(function() {
 var isHidden = drawer.style.display === 'none' || drawer.hasAttribute('hidden');
