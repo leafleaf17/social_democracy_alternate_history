@@ -682,7 +682,6 @@ tip.appendChild(sRow);
       if (!res) return;
       activeResults.push({ code: code, name: res.name, margin: res.margin, ev: res.ev });
       if (Math.abs(res.margin) < 2.0) tossupCount++;
-Use code with caution.
 var prevM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
 if ((res.margin >= 0 && prevM < 0) || (res.margin < 0 && prevM >= 0)) flipCount++;
 if (activeTab === 'pres') {
@@ -1162,7 +1161,6 @@ initObserver();
       cHead.appendChild(buildNytSectionIcon(cat.icon));
 
       var cTitle = document.createElement('h3');
-Use code with caution.
 cTitle.style.cssText = 'margin:0;font-size:1.05em;font-weight:700;';
 cTitle.textContent = cat.heading;
 cHead.appendChild(cTitle);
