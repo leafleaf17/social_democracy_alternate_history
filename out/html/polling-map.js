@@ -1244,9 +1244,9 @@ dock.appendChild(panel);
 // =========================================================================
 // 3. U.S. ECONOMIC HISTORY MODAL (#us-econ-modal) + SIDEBAR BUTTON
 // =========================================================================
-function recordEconSnapshot(q) {
-if (!q) return;
-q.econ_history = q.econ_history || [];
+  function recordEconSnapshot(q) {
+    if (!q) return;
+    if (!Array.isArray(q.econ_history)) q.econ_history = [];
 var stamp = (Number(q.year) || 2021) + '-' + (Number(q.month) || 1);
 var last = q.econ_history.length > 0 ? q.econ_history[q.econ_history.length - 1] : null;
 var entry = {
@@ -1375,53 +1375,118 @@ break;
 }
 }
 }
-function watchBuiltInDrawer() {
-var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
-if (!drawer || drawer.dataset.nytBound) return;
-drawer.dataset.nytBound = 'true';
-drawer.style.cssText = 'position:fixed;top:40px;left:50%;transform:translateX(-50%);width:min(1260px,96vw);max-height:90vh;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;z-index:9990;padding:16px 22px;box-shadow:0 16px 48px rgba(0,0,0,0.45);border:1.5px solid rgb(18,18,18);background:' + (isDarkMode ? 'rgb(18,18,18)' : 'rgb(255,255,255)') + ';';
-ensureDrawerContent(drawer);
-var drawerObs = new MutationObserver(function() {
-var isHidden = drawer.style.display === 'none' || drawer.hasAttribute('hidden');
-if (!isHidden) {
-ensureDrawerContent(drawer);
-updateMap();
-}
-});
-drawerObs.observe(drawer, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
-}
-function syncUiHooks() {
-var q = getQ();
-if (q) recordEconSnapshot(q);
-injectSidebarEconButton();
-updateNewsDock();
-watchBuiltInDrawer();
-}
-var observer = new MutationObserver(function() {
-injectSidebarEconButton();
-watchBuiltInDrawer();
-});
-if (document.body) {
-observer.observe(document.body, { childList: true, subtree: true });
-setTimeout(syncUiHooks, 150);
-} else {
-window.addEventListener('DOMContentLoaded', function() {
-observer.observe(document.body, { childList: true, subtree: true });
-setTimeout(syncUiHooks, 150);
-});
-}
-window.openPollingMap = function() {
-var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
-if (drawer) {
-drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
-if (drawer.style.display !== 'none') renderPollingDrawer();
-} else {
-renderPollingDrawer();
-}
-};
-window.refreshPollingMap = function() {
-syncUiHooks();
-var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
-if (drawer && drawer.style.display !== 'none') renderPollingDrawer();
-};
+  function showDrawerEl(drawer) {
+    drawer.removeAttribute('hidden');
+    drawer.hidden = false;
+    drawer.classList.add('open', 'active', 'visible');
+    drawer.style.setProperty('display', 'block', 'important');
+    drawer.style.setProperty('visibility', 'visible', 'important');
+    drawer.style.setProperty('opacity', '1', 'important');
+    drawer.style.position = 'fixed';
+    drawer.style.top = '40px';
+    drawer.style.left = '50%';
+    drawer.style.transform = 'translateX(-50%)';
+    drawer.style.width = 'min(1260px, 96vw)';
+    drawer.style.maxHeight = '90vh';
+    drawer.style.overflowY = 'auto';
+    drawer.style.overflowX = 'hidden';
+    drawer.style.boxSizing = 'border-box';
+    drawer.style.zIndex = '9990';
+    drawer.style.padding = '16px 22px';
+    drawer.style.boxShadow = '0 16px 48px rgba(0,0,0,0.45)';
+    drawer.style.border = '1.5px solid rgb(18,18,18)';
+    drawer.style.background = isDarkMode ? 'rgb(18,18,18)' : 'rgb(255,255,255)';
+  }
+
+  function hideDrawerEl(drawer) {
+    drawer.classList.remove('open', 'active', 'visible');
+    drawer.style.setProperty('display', 'none', 'important');
+  }
+
+  function watchBuiltInDrawer() {
+    var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+    if (drawer && !drawer.dataset.nytBound) {
+      drawer.dataset.nytBound = 'true';
+      ensureDrawerContent(drawer);
+
+      var drawerObs = new MutationObserver(function() {
+        var isHidden = drawer.style.display === 'none' || drawer.hasAttribute('hidden');
+        if (!isHidden) {
+          showDrawerEl(drawer);
+          ensureDrawerContent(drawer);
+          updateMap();
+        }
+      });
+      drawerObs.observe(drawer, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    }
+
+    // Also hook the top "Open/Close polling maps" button directly
+    var allBtns = document.querySelectorAll('button, a');
+    for (var i = 0; i < allBtns.length; i++) {
+      var b = allBtns[i];
+      if (!b.dataset.nytMapBtn && b.textContent && /polling map/i.test(b.textContent)) {
+        b.dataset.nytMapBtn = 'true';
+        b.addEventListener('click', function() {
+          setTimeout(function() {
+            var d = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+            if (d && getComputedStyle(d).display !== 'none') {
+              showDrawerEl(d);
+              ensureDrawerContent(d);
+              updateMap();
+            }
+          }, 20);
+        });
+      }
+    }
+  }
+
+  function syncUiHooks() {
+    var q = getQ();
+    if (q) recordEconSnapshot(q);
+    injectSidebarEconButton();
+    updateNewsDock();
+    watchBuiltInDrawer();
+  }
+
+  var observer = new MutationObserver(function() {
+    injectSidebarEconButton();
+    watchBuiltInDrawer();
+  });
+
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(syncUiHooks, 150);
+  } else {
+    window.addEventListener('DOMContentLoaded', function() {
+      observer.observe(document.body, { childList: true, subtree: true });
+      setTimeout(syncUiHooks, 150);
+    });
+  }
+
+  window.openPollingMap = function() {
+    var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+    if (!drawer) {
+      drawer = document.createElement('div');
+      drawer.id = 'polling-map-drawer';
+      document.body.appendChild(drawer);
+    }
+    var isCurrentlyHidden = getComputedStyle(drawer).display === 'none' || drawer.hasAttribute('hidden');
+    if (isCurrentlyHidden) {
+      showDrawerEl(drawer);
+      ensureDrawerContent(drawer);
+      updateMap();
+    } else {
+      hideDrawerEl(drawer);
+    }
+  };
+
+  window.refreshPollingMap = function() {
+    syncUiHooks();
+    var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
+    if (drawer && getComputedStyle(drawer).display !== 'none') {
+      showDrawerEl(drawer);
+      ensureDrawerContent(drawer);
+      updateMap();
+    }
+  };
 })();
