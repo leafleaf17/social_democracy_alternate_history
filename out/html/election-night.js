@@ -1189,27 +1189,31 @@ var bb = g.getBBox();
 if (bb && bb.width > 0) {
 var pad = Math.max(bb.width, bb.height) * 0.06;
 cSvg.setAttribute('viewBox', (bb.x - pad) + ' ' + (bb.y - pad) + ' ' + (bb.width + pad * 2) + ' ' + (bb.height + pad * 2));
-if (zSt.reporting > 0 && enState.mapMode === 'shifts') {
-var baseScale = Math.max(bb.width, bb.height);
-g.querySelectorAll('path').forEach(function(cp) {
-var fips = cp.getAttribute('data-fips');
-var cShift = countyShiftMap[fips] || 0;
-if (Math.abs(cShift) < 0.2) return;
-var cb = cp.getBBox();
-if (!cb || cb.width === 0) return;
-var mag = Math.min(16, Math.abs(cShift));
-// Proportional scaling so small shifts draw short arrows and big shifts draw long arrows
-var arrowLen = baseScale * (0.015 + Math.pow(mag, 0.85) * 0.0052);
-var arrowW = Math.min(baseScale * 0.019, Math.max(baseScale * 0.011, arrowLen * 0.42));
-var isDem = cShift >= 0;
-var ang = isDem ? -132 : -48;
-var aCol = isDem ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
-var cx = cb.x + cb.width * 0.5;
-var cy = cb.y + cb.height * 0.5;
-arrowG.appendChild(createArrowPolygon(ns, cx, cy, arrowLen, arrowW, ang, aCol, 'rgb(255, 255, 255)'));
-});
-cSvg.appendChild(arrowG);
-}
+ if (zSt.reporting > 0 && enState.mapMode === 'shifts') {
+            var baseScale = Math.max(bb.width, bb.height);
+            g.querySelectorAll('path').forEach(function(cp) {
+              var fips = cp.getAttribute('data-fips');
+              var cShift = countyShiftMap[fips] || 0;
+              if (Math.abs(cShift) < 0.2) return;
+
+              var cb = cp.getBBox();
+              if (!cb || cb.width === 0) return;
+
+              var mag = Math.min(16, Math.abs(cShift));
+              var arrowLen = baseScale * (0.035 + Math.pow(mag, 0.85) * 0.0085);
+              var arrowW = Math.min(baseScale * 0.032, Math.max(baseScale * 0.018, arrowLen * 0.45));
+              var isDem = cShift >= 0;
+              var ang = isDem ? -132 : -48;
+              var aCol = isDem ? 'rgb(19, 80, 135)' : 'rgb(153, 27, 27)';
+
+              var cx = cb.x + cb.width * 0.5;
+              var cy = cb.y + cb.height * 0.5;
+              var poly = createArrowPolygon(ns, cx, cy, arrowLen, arrowW, ang, aCol, 'rgb(255, 255, 255)');
+              poly.setAttribute('stroke-width', (baseScale * 0.0035).toFixed(3));
+              arrowG.appendChild(poly);
+            });
+            cSvg.appendChild(arrowG);
+          }
 }
 renderMapLegend(centerPanel);
 });
