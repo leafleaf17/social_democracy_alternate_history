@@ -1169,42 +1169,42 @@ modeBar.style.cssText = 'display:flex;gap:4px;margin-bottom:6px;';
 { id: 'shifts', label: 'Shifts' },
 { id: 'flips', label: 'Flips' }
 ].forEach(function(m) {
-var b = document.createElement('button');
-b.type = 'button';
-b.textContent = m.label;
-var active = enState.mapMode === m.id;
-b.style.cssText = 'flex:1;padding:5px 0;font-size:11px;font-weight:700;cursor:pointer;border-radius:2px;border:1px solid rgb(18,18,18);background:' + (active ? 'rgb(18,18,18)' : 'rgb(255,255,255)') + ';color:' + (active ? 'rgb(255,255,255)' : 'rgb(18,18,18)') + ';';
-b.onclick = function() { enState.mapMode = m.id; renderModal(); };
-modeBar.appendChild(b);
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = m.label;
+  var active = enState.mapMode === m.id;
+  b.style.cssText = 'flex:1;padding:5px 0;font-size:11px;font-weight:700;cursor:pointer;border-radius:2px;border:1px solid rgb(18,18,18);background:' + (active ? 'rgb(18,18,18)' : 'rgb(255,255,255)') + ';color:' + (active ? 'rgb(255,255,255)' : 'rgb(18,18,18)') + ';';
+  b.onclick = function() {
+    enState.mapMode = m.id;
+    if (m.id !== 'shifts') enState.geoLevel = 'state';
+    renderModal();
+  };
+  modeBar.appendChild(b);
 });
 leftPanel.appendChild(modeBar);
-    // Geographic Level Toggle: By State | By County (shown ONLY in Shifts mode, like NYT)
-     b.onclick = function() {
-        enState.mapMode = m.id;
-        if (m.id !== 'shifts') enState.geoLevel = 'state';
-        renderModal();
-      };
-    if (enState.mapMode === 'shifts') {
-      var geoBar = document.createElement('div');
-      geoBar.style.cssText = 'display:flex;gap:4px;margin-bottom:10px;';
-      [
-        { id: 'state', label: 'By State' },
-        { id: 'county', label: 'By County' }
-      ].forEach(function(gOpt) {
-        var gb = document.createElement('button');
-        gb.type = 'button';
-        gb.textContent = gOpt.label;
-        var isAct = !enState.zoomedState && enState.geoLevel === gOpt.id;
-        gb.style.cssText = 'flex:1;padding:4px 0;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:2px;border:1px solid rgb(156,163,175);background:' + (isAct ? 'rgb(55,65,81)' : 'rgb(255,255,255)') + ';color:' + (isAct ? 'rgb(255,255,255)' : 'rgb(55,65,81)') + ';';
-        gb.onclick = function() {
-          enState.zoomedState = null;
-          enState.geoLevel = gOpt.id;
-          renderModal();
-        };
-        geoBar.appendChild(gb);
-      });
-      leftPanel.appendChild(geoBar);
-    }
+
+if (enState.mapMode === 'shifts') {
+  var geoBar = document.createElement('div');
+  geoBar.style.cssText = 'display:flex;gap:4px;margin-bottom:10px;';
+  [
+    { id: 'state', label: 'By State' },
+    { id: 'county', label: 'By County' }
+  ].forEach(function(gOpt) {
+    var gb = document.createElement('button');
+    gb.type = 'button';
+    gb.textContent = gOpt.label;
+    var isAct = !enState.zoomedState && enState.geoLevel === gOpt.id;
+    gb.style.cssText = 'flex:1;padding:4px 0;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:2px;border:1px solid rgb(156,163,175);background:' + (isAct ? 'rgb(55,65,81)' : 'rgb(255,255,255)') + ';color:' + (isAct ? 'rgb(255,255,255)' : 'rgb(55,65,81)') + ';';
+    gb.onclick = function() {
+      enState.zoomedState = null;
+      enState.geoLevel = gOpt.id;
+      renderModal();
+    };
+    geoBar.appendChild(gb);
+  });
+  leftPanel.appendChild(geoBar);
+}
+
 var flippedList = Object.keys(enState.states).map(function(c) { return enState.states[c]; }).filter(function(s) { return s.called && s.flipped; });
 var flipHdr = document.createElement('div');
 flipHdr.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:0.06em;border-bottom:1.5px solid rgb(18,18,18);padding-bottom:4px;margin-bottom:6px;';
