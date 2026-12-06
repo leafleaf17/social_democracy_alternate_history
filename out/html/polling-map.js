@@ -731,8 +731,9 @@ svg.style.cssText = 'display:block;width:100%;max-width:960px;height:auto;margin
 svg.querySelectorAll('title').forEach(function(t) { t.remove(); });
 var inactiveFill = isDarkMode ? 'rgb(42,42,42)' : 'rgb(229,229,229)';
 
-var dc = findStateShape(svg, 'DC', 'District of Columbia');
-if (dc && dc.tagName.toLowerCase() === 'circle') dc.setAttribute('r', '6');
+var dcShapes = findStateShapes(svg, 'DC', 'District of Columbia');
+if (dcShapes[0] && dcShapes[0].tagName.toLowerCase() === 'circle') dcShapes[0].setAttribute('r', '6');
+
 states.forEach(function(pair) {
 var code = pair[0];
 var name = pair[1];
