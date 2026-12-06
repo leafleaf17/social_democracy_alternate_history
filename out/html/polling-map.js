@@ -754,12 +754,19 @@ renderNytScoreboard(q, activeTab, demTotal, repTotal, tippingText, tossupCount, 
 renderPaletteLegend(drawer.querySelector('.polling-map-meta'));
 var wrap = drawer.querySelector('.polling-map-svg-wrap');
 if (!wrap) return;
-var tip = getFixedTooltip();
-tip.style.display = 'none';
+    var tip = getFixedTooltip();
+    tip.style.display = 'none';
+
+    if (zoomedState && polling[zoomedState]) {
+      renderCountyZoom(wrap, q, polling, zoomedState, tip);
+      return;
+    }
+
     if (!zoomedState && geoLevel === 'county' && mapViewMode !== 'flips') {
       renderNationalCounties(wrap, q, polling, activeList, tip);
       return;
     }
+
 
 loadMapSvgText(function(txt) {
 var doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
