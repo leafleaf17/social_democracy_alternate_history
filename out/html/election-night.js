@@ -505,7 +505,9 @@ svg.appendChild(arrowGroup);
       var weight = Number(entry.at(2)) || 1;
 
       var rawDem = calcCountyRawDem(cleanFips, base20Dem, totUrban, totSuburb, totRural);
-
+ var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
+        var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
+        var suburbW = Math.max(0, 1 - urbanW - ruralW);
       var countyDemo2020 = (ruralW * bernie2020Config.rural) + (suburbW * bernie2020Config.suburban) + (urbanW * bernie2020Config.urban);
       var raw2020Dem = base20Dem + (countyDemo2020 / 2);
 

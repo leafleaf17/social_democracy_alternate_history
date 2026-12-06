@@ -941,7 +941,9 @@ var stDemo = (q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_
         var weight = Number(entry.at(2)) || 1;
 
         var rawDem = calcCountyRawDem(cleanFips, baseDem, totUrban, totSuburb, totRural);
-
+ var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
+        var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
+        var suburbW = Math.max(0, 1 - urbanW - ruralW);
         var countyDemo2020 = (ruralW * bernie2020Config.rural) + (suburbW * bernie2020Config.suburban) + (urbanW * bernie2020Config.urban);
         var raw2020Dem = baseDem + (countyDemo2020 / 2);
 
@@ -1118,7 +1120,9 @@ fetch('counties.json')
           var baseDem = Number(item.entry.at(1));
           var w = Number(item.entry.at(2)) || 1;
           var rawDem = calcCountyRawDem(item.fips, baseDem, totUrban, totSuburb, totRural);
-
+ var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
+        var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
+        var suburbW = Math.max(0, 1 - urbanW - ruralW);
           var countyDemo2020 = (ruralW * bernie2020Config.rural) + (suburbW * bernie2020Config.suburban) + (urbanW * bernie2020Config.urban);
           var raw2020Dem = baseDem + (countyDemo2020 / 2);
 
