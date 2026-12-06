@@ -61,6 +61,22 @@
     OK:-33.1,OR:16.1,PA:1.2,RI:20.8,SC:-11.7,SD:-26.2,TN:-23.2,TX:-5.6,UT:-20.5,
     VT:35.4,VA:10.1,WA:19.2,WV:-38.9,WI:0.6,WY:-43.4
   };
+function get2020StateMargin(code) {
+  var q = getQ();
+  if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
+    return Number(q.baseline_2020[code]);
+  }
+  var prevM = get2020StateMargin(code); 
+  // Simulate Bernie 2020 vs Biden 2020 using state lean as urban/suburban/rural proxy
+  var bidenDem = 50 + (bidenM / 2);
+  var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
+  var ruralW  = Math.max(0, Math.min(1, (44 - bidenDem) / 20));
+  var suburbW = Math.max(0, 1 - urbanW - ruralW);
+
+  // Bernie 2020 coalition delta vs Biden 2020 (stronger Rust Belt/rural/WWC, softer suburbs)
+  var bernieDemoDelta = (ruralW * 3.8) + (suburbW * -2.2) + (urbanW * 0.6);
+  return +(bidenM + bernieDemoDelta).toFixed(2);
+}
 
   var stateFips = {
     AL:'01',AK:'02',AZ:'04',AR:'05',CA:'06',CO:'08',CT:'09',DE:'10',DC:'11',
@@ -243,7 +259,7 @@ rLbl.textContent = res.repCand + ': ';
 rRow.appendChild(rLbl);
 rRow.appendChild(document.createTextNode(res.rep.toFixed(2) + '%'));
 tip.appendChild(rRow);
-    var prevM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
+    var prevM = get2020StateMargin(code); 
     var shift = +(res.margin - prevM).toFixed(2);
     var isFlip = (res.margin >= 0 && prevM < 0) || (res.margin < 0 && prevM >= 0);
 
@@ -713,7 +729,7 @@ tip.appendChild(rRow);
       if (!res) return;
       activeResults.push({ code: code, name: res.name, margin: res.margin, ev: res.ev });
       if (Math.abs(res.margin) < 2.0) tossupCount++;
-var prevM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
+var prevM = get2020StateMargin(code); 
 if ((res.margin >= 0 && prevM < 0) || (res.margin < 0 && prevM >= 0)) flipCount++;
 if (activeTab === 'pres') {
 if (res.margin >= 0) demTotal += res.ev;
@@ -768,7 +784,7 @@ var name = pair[1];
 var res = calcRaceResult(q, polling, code, activeTab);
 if (!res) return;
 var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
-var prevM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
+ var prevM = get2020StateMargin(code); 
 var shift = +(res.margin - prevM).toFixed(2);
 var isFlip = (res.margin >= 0 && prevM < 0) || (res.margin < 0 && prevM >= 0);
 var col = inactiveFill;
@@ -1035,7 +1051,12 @@ fetch('counties.json')
           var dem = +(Math.max(1, Math.min(99, c.rawDem + adjust))).toFixed(2);
           var rep = +(100 - dem).toFixed(2);
           var margin = +(dem - rep).toFixed(2);
-          var prevMargin = +(c.baseDem - (100 - c.baseDem)).toFixed(2);
+          var cUrbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
+var cRuralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
+var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
+var bernie2020Dem = baseDem + ((cRuralW * 3.8 + cSuburbW * -2.2 + cUrbanW * 0.6) / 2);
+var prevMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
+
           var shift = +(margin - prevMargin).toFixed(2);
 
           var col = !isActive ? inactiveFill : (mapViewMode === 'shifts' ? colorForShift(shift) : colorForMargin(margin));
