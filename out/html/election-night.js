@@ -30,7 +30,7 @@
     suburban:  -1.4,   // Affluent suburban softening vs. Biden 2020
     urban:      0.3,   // Urban/youth turnout boost vs. Biden 2020
     newEngland: 1.4,   // VT, NH, ME, MA, RI, CT home-region bonus
-    rustBelt:   0.5,   // PA, MI, WI, OH, IA, MN union/industrial bonus
+    rustBelt:   1.8,   // PA, MI, WI, OH, IA, MN union/industrial bonus
     sunBelt:   -0.6,   // AZ, GA, NC, FL, TX Sun Belt adjustment
     stateOverrides: {
       // Optional hand-set 2020 margins (e.g., IA: -5.0, OH: -6.2)
