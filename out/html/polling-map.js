@@ -875,25 +875,25 @@ wrap.textContent = '';
 wrap.appendChild(svg);
 });
 }
-  function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural) {
-    // 1. Continuous demographic blend (no flat plateau at 44% or 54%)
-    var t = Math.max(0, Math.min(1, (baseDem - 18) / 64)); // 0.0 in deep rural -> 1.0 in deep urban
-    var ruralW  = Math.pow(1 - t, 1.35);
-    var urbanW  = Math.pow(t, 1.35);
-    var suburbW = Math.max(0, 1 - ruralW - urbanW);
+    function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural) {
+    // Sharper separation between rural (<43%), suburban (43%-58%), and urban (>58%)
+    var suburbW = Math.exp(-Math.pow((baseDem - 50.5) / 8.5, 2)); // Peaks at 1.0 in ~50% suburbs
+    var urbanW  = baseDem > 50.5 ? (1 - suburbW) : 0;
+    var ruralW  = baseDem <= 50.5 ? (1 - suburbW) : 0;
 
-    // 2. Log-odds edge compression: 50/50 counties swing 1.0x; 85/15 counties swing ~0.45x
+    // Log-odds edge compression: 50/50 counties swing 1.0x; 85/15 counties swing ~0.45x
     var edgeDamp = Math.max(0.25, Math.pow((baseDem * (100 - baseDem)) / 2500, 0.75));
 
-    // 3. Deterministic county-by-county local elasticity from FIPS (consistent across renders)
+    // Deterministic county-by-county local elasticity from FIPS
     var fNum = parseInt(String(fips).replace(/\D/g, '').slice(-5), 10) || 1001;
     var hash = Math.sin(fNum * 12.9898) * 43758.5453;
-    var unit = (hash - Math.floor(hash)) * 2 - 1; // -1.0 to +1.0 per county
-    var localTexture = unit * 0.85 * edgeDamp;
+    var unit = (hash - Math.floor(hash)) * 2 - 1;
+    var localTexture = unit * 0.75 * edgeDamp;
 
     var demoDelta = ((urbanW * totUrban) + (suburbW * totSuburb) + (ruralW * totRural)) * edgeDamp;
     return baseDem + demoDelta + localTexture;
   }
+
 
 function renderCountyZoom(wrap, q, polling, stCode, tip) {
   
@@ -921,9 +921,10 @@ var stDemo = (q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_
 
 
               var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
-        var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0)) + (Number(stDemo.urban) || 0) + ((dCollege - dWWC) * (isDeepSouth ? 0.1 : 0.35));
-        var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
-        var totRural  = dRural  + (Number(stDemo.rural) || 0)    - ((dCollege - dWWC) * 0.35);
+             var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20) + ((Number(stDemo.urban) || 0) * 0.65) + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
+      var totSuburb = (dSuburb * 0.20) + ((Number(stDemo.suburban) || 0) * 0.65) + ((dCollege - dWWC) * 0.06);
+      var totRural  = (dRural * 0.20)  + ((Number(stDemo.rural) || 0) * 0.65)    - ((dCollege - dWWC) * 0.12);
+
 
 
             var list = [];
@@ -1108,9 +1109,10 @@ fetch('counties.json')
        var stDemo = (q.state_dem_support && q.state_dem_support[code] && q.state_dem_support[code].geo) || (q.state_demo_buffs && q.state_demo_buffs[code]) || {};
 
                var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(code) !== -1;
-        var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0)) + (Number(stDemo.urban) || 0) + ((dCollege - dWWC) * (isDeepSouth ? 0.1 : 0.35));
-        var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
-        var totRural  = dRural  + (Number(stDemo.rural) || 0)    - ((dCollege - dWWC) * 0.35);
+            var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20) + ((Number(stDemo.urban) || 0) * 0.65) + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
+      var totSuburb = (dSuburb * 0.20) + ((Number(stDemo.suburban) || 0) * 0.65) + ((dCollege - dWWC) * 0.06);
+      var totRural  = (dRural * 0.20)  + ((Number(stDemo.rural) || 0) * 0.65)    - ((dCollege - dWWC) * 0.12);
+
 
         var state2020Shift = get2020StateMargin(code) - (base2020Pres[code] || 0);
       
