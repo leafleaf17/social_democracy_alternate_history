@@ -897,7 +897,9 @@ if (!prefix) return;
       var dCollege = ((nat.edu && nat.edu.college !== undefined) ? Number(nat.edu.college) : base.college) - base.college;
       var dWWC     = ((nat.edu && nat.edu.noncollege !== undefined) ? Number(nat.edu.noncollege) : base.noncollege) - base.noncollege;
 
-      var stDemo = (q.state_dem_support && q.state_dem_support[code] && q.state_dem_support[code].geo) || (q.state_demo_buffs && q.state_demo_buffs[code]) || {};
+    var stDemo = (q.state_dem_support && q.state_dem_support[code] && q.state_dem_support[code].geo) || (q.state_demo_buffs && q.state_demo_buffs[code]) || {};
+
+
 
 
               var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
