@@ -66,7 +66,8 @@ function get2020StateMargin(code) {
   if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
     return Number(q.baseline_2020[code]);
   }
-  var prevM = get2020StateMargin(code); 
+    var bidenM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
+
   // Simulate Bernie 2020 vs Biden 2020 using state lean as urban/suburban/rural proxy
   var bidenDem = 50 + (bidenM / 2);
   var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
@@ -1051,11 +1052,12 @@ fetch('counties.json')
           var dem = +(Math.max(1, Math.min(99, c.rawDem + adjust))).toFixed(2);
           var rep = +(100 - dem).toFixed(2);
           var margin = +(dem - rep).toFixed(2);
-          var cUrbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
-var cRuralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
-var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
-var bernie2020Dem = baseDem + ((cRuralW * 3.8 + cSuburbW * -2.2 + cUrbanW * 0.6) / 2);
-var prevMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
+                   var cUrbanW  = Math.max(0, Math.min(1, (c.baseDem - 54) / 22));
+          var cRuralW  = Math.max(0, Math.min(1, (44 - c.baseDem) / 20));
+          var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
+          var bernie2020Dem = c.baseDem + ((cRuralW * 3.8 + cSuburbW * -2.2 + cUrbanW * 0.6) / 2);
+          var prevMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
+
 
           var shift = +(margin - prevMargin).toFixed(2);
 
