@@ -444,7 +444,7 @@ Q.state_dem_support = {
     AR: { race: { white: -6 }, geo: { rural: 2 } },
     TN: { race: { white: -5 }, geo: { rural: -6 } },
     KY: { race: { white: -1 }, edu: { noncollege: 10 } },
-    WV: { race: { white: 15 }, edu: { noncollege: 5 }, geo: { rural: 1, suburban: 3 } },
+    WV: { race: { white: 11 }, edu: { noncollege: 5 }, geo: { rural: 1, suburban: 3 } },
 
     // --- FLORIDA & TEXAS (Distinct Hispanic Coalitions & Retirees) ---
     FL: { race: { hispanic: -25, white: -8 }, age: { senior: -15 } },
