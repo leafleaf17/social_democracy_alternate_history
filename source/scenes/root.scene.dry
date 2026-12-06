@@ -409,7 +409,7 @@ window.simulate_polling();
 
 Q.state_dem_support = {
     // --- NEW ENGLAND (Home Region Familiarity & Independent/Populist Streak) ---
-    VT: { race: { white: 22 }, geo: { rural: 2 }, edu: { noncollege: 15 } },
+    VT: { race: { white: 18 }, geo: { rural: 2 }, edu: { noncollege: 15 } },
     NH: { race: { white: 6 },  geo: { rural: 10 }, edu: { noncollege: 8 } },
     ME: { race: { white: 5 },  geo: { rural: 8 },  edu: { noncollege: 6 } },
     MA: { race: { white: 10 }, edu: { college: 6 } },
