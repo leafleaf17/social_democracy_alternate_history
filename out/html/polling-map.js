@@ -1018,12 +1018,15 @@ fetch('counties.json')
 .catch(function() { runDraw(null); });
 }
 }
-  function renderNationalCounties(wrap, q, polling, activeList, tip) {
+   function renderNationalCounties(wrap, q, polling, activeList, tip) {
+    wrap.textContent = 'Loading national county map...';
+
     var drawAll = function(cData) {
       if (!cData) {
         wrap.textContent = 'County data (counties.json) not found.';
         return;
       }
+
       var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
       var svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('viewBox', '0 0 960 600');
@@ -1039,12 +1042,14 @@ fetch('counties.json')
 
       var byPrefix = {};
       Object.keys(cData).forEach(function(fips) {
-        var pref = fips.slice(0, 2);
+        var cleanFips = String(fips).replace(/^.*US/i, '').padStart(5, '0');
+        var pref = cleanFips.slice(0, 2);
         if (!byPrefix[pref]) byPrefix[pref] = [];
-        byPrefix[pref].push({ fips: fips, entry: cData[fips] });
+        byPrefix[pref].push({ fips: cleanFips, entry: cData[fips] });
       });
 
       var inactiveFill = isDarkMode ? 'rgb(42,42,42)' : 'rgb(229,229,229)';
+      var drawnCount = 0;
 
       states.forEach(function(pair) {
         var code = pair[0];
@@ -1058,6 +1063,7 @@ fetch('counties.json')
         var totUrban  = dUrban  + (Number(stDemo.urban) || 0)    + ((dCollege - dWWC) * 0.35);
         var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
         var totRural  = dRural  + (Number(stDemo.rural) || 0)    - ((dCollege - dWWC) * 0.35);
+        var state2020Shift = get2020StateMargin(code) - (base2020Pres[code] || 0);
 
         var weightedSum = 0, totalWeight = 0;
         var computed = list.map(function(item) {
@@ -1079,18 +1085,27 @@ fetch('counties.json')
           var dem = +(Math.max(1, Math.min(99, c.rawDem + adjust))).toFixed(2);
           var rep = +(100 - dem).toFixed(2);
           var margin = +(dem - rep).toFixed(2);
-                    var state2020Shift = get2020StateMargin(code) - (base2020Pres[code] || 0);
-        var cUrbanW  = Math.max(0, Math.min(1, (c.baseDem - 54) / 22));
-        var cRuralW  = Math.max(0, Math.min(1, (48 - c.baseDem) / 20));
-        var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
-        var bernie2020Dem = c.baseDem + ((cRuralW * 3.8 + cSuburbW * -2.2 + cUrbanW * 0.6 + state2020Shift) / 2);
-        var prevMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
 
-
-
+          var cUrbanW  = Math.max(0, Math.min(1, (c.baseDem - 54) / 22));
+          var cRuralW  = Math.max(0, Math.min(1, (48 - c.baseDem) / 20));
+          var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
+          var bernie2020Dem = c.baseDem + ((cRuralW * 3.8 + cSuburbW * -2.2 + cUrbanW * 0.6 + state2020Shift) / 2);
+          var prevMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
           var shift = +(margin - prevMargin).toFixed(2);
+          var isFlip = (margin >= 0 && prevMargin < 0) || (margin < 0 && prevMargin >= 0);
 
-          var col = !isActive ? inactiveFill : (mapViewMode === 'shifts' ? colorForShift(shift) : colorForMargin(margin));
+          var col = inactiveFill;
+          if (isActive) {
+            if (mapViewMode === 'flips') {
+              if (isFlip) col = margin >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)';
+              else col = margin >= 0 ? (isDarkMode ? 'rgb(30,48,72)' : 'rgb(219,234,254)') : (isDarkMode ? 'rgb(72,32,32)' : 'rgb(254,226,226)');
+            } else if (mapViewMode === 'shifts') {
+              col = colorForShift(shift);
+            } else {
+              col = colorForMargin(margin);
+            }
+          }
+
           var p = document.createElementNS(ns, 'path');
           p.setAttribute('d', c.dStr);
           p.style.cssText = 'fill:' + col + ';stroke:' + (isDarkMode ? 'rgb(28,28,28)' : 'rgb(255,255,255)') + ';stroke-width:0.25px;cursor:pointer;';
@@ -1114,7 +1129,9 @@ fetch('counties.json')
               tip.appendChild(t2);
               var t3 = document.createElement('div');
               t3.style.cssText = 'font-weight:700;margin-top:2px;color:' + ((mapViewMode === 'shifts' ? shift : margin) >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)');
-              t3.textContent = mapViewMode === 'shifts' ? ('Shift vs 2020: ' + formatMargin(shift)) : ('Margin: ' + formatMargin(margin));
+              t3.textContent = mapViewMode === 'shifts'
+                ? ('Shift vs 2020: ' + formatMargin(shift))
+                : ('Margin: ' + formatMargin(margin) + (mapViewMode === 'flips' && isFlip ? ' (FLIP)' : ''));
               tip.appendChild(t3);
             }
             moveFixedTooltip(tip, e);
@@ -1122,8 +1139,14 @@ fetch('counties.json')
           p.onpointermove = function(e) { moveFixedTooltip(tip, e); };
           p.onpointerleave = function() { tip.style.display = 'none'; };
           svg.appendChild(p);
+          drawnCount++;
         });
       });
+
+      if (drawnCount === 0) {
+        wrap.textContent = 'No counties rendered (sample key: ' + (Object.keys(cData)[0] || 'empty') + ').';
+        return;
+      }
 
       wrap.textContent = '';
       wrap.appendChild(svg);
