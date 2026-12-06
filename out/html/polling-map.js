@@ -1160,8 +1160,16 @@ fetch('counties.json')
         return;
       }
 
-      wrap.textContent = '';
+      
+            wrap.textContent = '';
       wrap.appendChild(svg);
+
+      var bb = svg.getBBox();
+      if (bb && bb.width > 0 && bb.height > 0) {
+        var pad = 8;
+        svg.setAttribute('viewBox', (bb.x - pad) + ' ' + (bb.y - pad) + ' ' + (bb.width + pad * 2) + ' ' + (bb.height + pad * 2));
+      }
+
     };
 
     if (countyData) {
