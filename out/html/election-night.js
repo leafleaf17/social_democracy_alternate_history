@@ -449,10 +449,11 @@ arrowGroup.appendChild(createSleekNytArrow(ns, cx, cy, len, shaftThick, angleDeg
 });
 svg.appendChild(arrowGroup);
 }
-     function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural, weight) {
-    var w = Number(weight) || 15000;
-    // Normalize county size (0.0 = tiny rural county <15k votes, 1.0 = large metro county >120k votes)
-    var sizeFactor = Math.max(0, Math.min(1, (Math.log(Math.max(2000, w)) - Math.log(12000)) / (Math.log(140000) - Math.log(12000))));
+    function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural, relWeight) {
+    var relW = Number(relWeight) || 1.0;
+    // relW = 1.0 is an average-sized county in that state; > 2.2 is a major metro/suburban county
+    var sizeFactor = Math.max(0, Math.min(1, (Math.log(Math.max(0.25, relW)) - Math.log(0.45)) / (Math.log(3.2) - Math.log(0.45))));
+
 
     // Urban core: high Democratic share (>60%) AND large population
     var urbanW = Math.max(0, Math.min(1, (baseDem - 58) / 18)) * (0.35 + 0.65 * sizeFactor);
@@ -505,18 +506,22 @@ svg.appendChild(arrowGroup);
     var totalWeight = 0;
     var temp = [];
 
-    Object.keys(cData).forEach(function(fips) {
+  var stateKeys = Object.keys(cData).filter(function(fips) {
+      return String(fips).replace(/^.*US/i, '').padStart(5, '0').slice(0, 2) === pref;
+    });
+    var countyCount = Math.max(1, stateKeys.length);
+
+    stateKeys.forEach(function(fips) {
       var cleanFips = String(fips).replace(/^.*US/i, '').padStart(5, '0');
-      if (cleanFips.slice(0, 2) !== pref) return;
       var entry = cData[fips];
       var base20Dem = Number(entry.at(1));
-      var weight = Number(entry.at(2)) || 1;
+      var weight = Number(entry.at(2)) || (1 / countyCount);
 
-     var rawDem = calcCountyRawDem(cleanFips, base20Dem, totUrban, totSuburb, totRural, weight);
+      var rawDem = calcCountyRawDem(cleanFips, base20Dem, totUrban, totSuburb, totRural, weight * countyCount);
 
- var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
-        var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
-        var suburbW = Math.max(0, 1 - urbanW - ruralW);
+      var urbanW  = Math.max(0, Math.min(1, (base20Dem - 54) / 22));
+      var ruralW  = Math.max(0, Math.min(1, (44 - base20Dem) / 20));
+      var suburbW = Math.max(0, 1 - urbanW - ruralW);
       var countyDemo2020 = (ruralW * bernie2020Config.rural) + (suburbW * bernie2020Config.suburban) + (urbanW * bernie2020Config.urban);
       var raw2020Dem = base20Dem + (countyDemo2020 / 2);
 

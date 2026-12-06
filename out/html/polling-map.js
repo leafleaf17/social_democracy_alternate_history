@@ -875,10 +875,11 @@ wrap.textContent = '';
 wrap.appendChild(svg);
 });
 }
-    function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural, weight) {
-    var w = Number(weight) || 15000;
-    // Normalize county size (0.0 = tiny rural county <15k votes, 1.0 = large metro county >120k votes)
-    var sizeFactor = Math.max(0, Math.min(1, (Math.log(Math.max(2000, w)) - Math.log(12000)) / (Math.log(140000) - Math.log(12000))));
+     function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural, relWeight) {
+    var relW = Number(relWeight) || 1.0;
+    // relW = 1.0 is an average-sized county in that state; > 2.2 is a major metro/suburban county
+    var sizeFactor = Math.max(0, Math.min(1, (Math.log(Math.max(0.25, relW)) - Math.log(0.45)) / (Math.log(3.2) - Math.log(0.45))));
+
 
     // Urban core: high Democratic share (>60%) AND large population
     var urbanW = Math.max(0, Math.min(1, (baseDem - 58) / 18)) * (0.35 + 0.65 * sizeFactor);
@@ -938,16 +939,20 @@ var stDemo = (q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_
       var baseWeightedSum = 0;
       var totalWeight = 0;
 
-      var rawKeys = Object.keys(cData);
-      rawKeys.forEach(function(fips) {
+           var stateKeys = Object.keys(cData).filter(function(fips) {
+        return String(fips).replace(/^.*US/i, '').padStart(5, '0').slice(0, 2) === prefix;
+      });
+      var countyCount = Math.max(1, stateKeys.length);
+
+      stateKeys.forEach(function(fips) {
         var cleanFips = String(fips).replace(/^.*US/i, '').padStart(5, '0');
-        if (cleanFips.slice(0, 2) !== prefix) return;
         var entry = cData[fips];
         var cName = entry.at(0);
         var baseDem = Number(entry.at(1));
-        var weight = Number(entry.at(2)) || 1;
+        var weight = Number(entry.at(2)) || (1 / countyCount);
 
-        var rawDem = calcCountyRawDem(cleanFips, baseDem, totUrban, totSuburb, totRural, weight);
+        var rawDem = calcCountyRawDem(cleanFips, baseDem, totUrban, totSuburb, totRural, weight * countyCount);
+
  var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
         var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
         var suburbW = Math.max(0, 1 - urbanW - ruralW);
@@ -1123,11 +1128,14 @@ fetch('counties.json')
         var state2020Shift = get2020StateMargin(code) - (base2020Pres[code] || 0);
       
 
-                var weightedSum = 0, baseWeightedSum = 0, totalWeight = 0;
+                        var weightedSum = 0, baseWeightedSum = 0, totalWeight = 0;
+        var countyCount = Math.max(1, list.length);
         var computed = list.map(function(item) {
           var baseDem = Number(item.entry.at(1));
-          var w = Number(item.entry.at(2)) || 1;
-          var rawDem = calcCountyRawDem(item.fips, baseDem, totUrban, totSuburb, totRural, w);
+          var w = Number(item.entry.at(2)) || (1 / countyCount);
+
+          var rawDem = calcCountyRawDem(item.fips, baseDem, totUrban, totSuburb, totRural, w * countyCount);
+
  var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
         var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
         var suburbW = Math.max(0, 1 - urbanW - ruralW);
