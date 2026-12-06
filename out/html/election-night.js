@@ -21,31 +21,50 @@
     OK:-33.1,OR:16.1,PA:1.2,RI:20.8,SC:-11.7,SD:-26.2,TN:-23.2,TX:-5.6,UT:-20.5,
     VT:35.4,VA:10.1,WA:19.2,WV:-38.9,WI:0.6,WY:-43.4
   };
-    function get2020StateMargin(code) {
+      // ============================================================================
+  // CENTRAL TUNING PANEL FOR BERNIE 2020 BASELINE
+  // Edit base2020Pres above OR tweak these demographic/regional multipliers:
+  // ============================================================================
+  var bernie2020Config = {
+    rural:      0.4,   // Rural/WWC populist tilt vs. Biden 2020
+    suburban:  -1.4,   // Affluent suburban softening vs. Biden 2020
+    urban:      0.3,   // Urban/youth turnout boost vs. Biden 2020
+    newEngland: 1.4,   // VT, NH, ME, MA, RI, CT home-region bonus
+    rustBelt:   0.5,   // PA, MI, WI, OH, IA, MN union/industrial bonus
+    sunBelt:   -0.6,   // AZ, GA, NC, FL, TX Sun Belt adjustment
+    stateOverrides: {
+      // Optional hand-set 2020 margins (e.g., IA: -5.0, OH: -6.2)
+    }
+  };
+
+  function get2020StateMargin(code) {
     var q = getQ();
     if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
       return Number(q.baseline_2020[code]);
     }
+    if (bernie2020Config.stateOverrides[code] !== undefined) {
+      return Number(bernie2020Config.stateOverrides[code]);
+    }
+
     var bidenM = base2020[code] !== undefined ? base2020[code] : 0;
     var bidenDem = 50 + (bidenM / 2);
 
-    // Light demographic weights based on 2020 baseline lean
     var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
     var ruralW  = Math.max(0, Math.min(1, (47 - bidenDem) / 20));
     var suburbW = Math.max(0, 1 - urbanW - ruralW);
 
-    // Light Bernie 2020 coalition & turnout adjustments:
-    // +1.8 rural/WWC populist appeal, -1.1 affluent suburban softening, +0.9 urban/youth turnout
-    var demoShift = (ruralW * -2.8) + (suburbW * -1.1) + (urbanW * 0.9);
+    var demoShift = (ruralW * bernie2020Config.rural)
+                  + (suburbW * bernie2020Config.suburban)
+                  + (urbanW * bernie2020Config.urban);
 
-    // Subtle regional flavor (New England home-region & Rust Belt union boost vs. Sun Belt)
     var regional = 0;
-    if (['VT','NH','ME','MA','RI','CT'].indexOf(code) !== -1) regional += 1.4;
-    else if (['PA','MI','WI','OH','IA','MN'].indexOf(code) !== -1) regional += 0.7;
-    else if (['AZ','GA','NC','FL','TX'].indexOf(code) !== -1) regional -= 0.5;
+    if (['VT','NH','ME','MA','RI','CT'].indexOf(code) !== -1) regional += bernie2020Config.newEngland;
+    else if (['PA','MI','WI','OH','IA','MN'].indexOf(code) !== -1) regional += bernie2020Config.rustBelt;
+    else if (['AZ','GA','NC','FL','TX'].indexOf(code) !== -1) regional += bernie2020Config.sunBelt;
 
     return +(bidenM + demoShift + regional).toFixed(2);
   }
+
 
 
 
@@ -431,7 +450,7 @@ arrowGroup.appendChild(createSleekNytArrow(ns, cx, cy, len, shaftThick, angleDeg
 svg.appendChild(arrowGroup);
 }
 // Demographic county shift engine reconciled to each state's exact margin
-   function buildCountyDataForState(q, cData, stCode, stateNowMargin, stateBaseMargin) {
+    function buildCountyDataForState(q, cData, stCode, stateNowMargin, stateBaseMargin) {
     var pref = stateFips[stCode];
     var out = {};
     if (!pref || !cData) return out;
@@ -445,60 +464,60 @@ svg.appendChild(arrowGroup);
     var dCollege = ((nat.edu && nat.edu.college !== undefined) ? Number(nat.edu.college) : base.college) - base.college;
     var dWWC     = ((nat.edu && nat.edu.noncollege !== undefined) ? Number(nat.edu.noncollege) : base.noncollege) - base.noncollege;
 
+    var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
     var stDemo = (q && q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
-            var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
-        var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0)) + (Number(stDemo.urban) || 0) + ((dCollege - dWWC) * (isDeepSouth ? 0.1 : 0.35));
-        var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
-        var totRural  = dRural  + (Number(stDemo.rural) || 0)    - ((dCollege - dWWC) * 0.35);
-
+    var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0)) + (Number(stDemo.urban) || 0) + ((dCollege - dWWC) * (isDeepSouth ? 0.1 : 0.35));
+    var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
+    var totRural  = dRural  + (Number(stDemo.rural) || 0)    - ((dCollege - dWWC) * 0.35);
 
     var targetDem = 50 + (stateNowMargin / 2);
+    var target2020Dem = 50 + (get2020StateMargin(stCode) / 2);
     var weightedSum = 0;
+    var baseWeightedSum = 0;
     var totalWeight = 0;
     var temp = [];
 
     Object.keys(cData).forEach(function(fips) {
-      if (fips.slice(0, 2) !== pref) return;
+      var cleanFips = String(fips).replace(/^.*US/i, '').padStart(5, '0');
+      if (cleanFips.slice(0, 2) !== pref) return;
       var entry = cData[fips];
       var base20Dem = Number(entry.at(1));
       var weight = Number(entry.at(2)) || 1;
-                           var state2020Shift = get2020StateMargin(stCode) - (base2020[stCode] || 0);
-      var cUrbanW  = Math.max(0, Math.min(1, (base20Dem - 54) / 22));
-      var cRuralW  = Math.max(0, Math.min(1, (47 - base20Dem) / 20));
-      var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
-
-      var countyDemo = (cRuralW * 1.8) + (cSuburbW * -1.1) + (cUrbanW * 0.9);
-      var bernie2020Dem = base20Dem + ((countyDemo + state2020Shift) / 4);
-      var cBaseMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
-
-
 
       var urbanW  = Math.max(0, Math.min(1, (base20Dem - 54) / 22));
       var ruralW  = Math.max(0, Math.min(1, (44 - base20Dem) / 20));
       var suburbW = Math.max(0, 1 - urbanW - ruralW);
 
       var rawDem = base20Dem + (urbanW * totUrban) + (suburbW * totSuburb) + (ruralW * totRural);
-      temp.push({ fips: fips, name: entry.at(0), rawDem: rawDem, weight: weight, baseMargin: cBaseMargin, dStr: entry.at(3) });
+      var countyDemo2020 = (ruralW * bernie2020Config.rural) + (suburbW * bernie2020Config.suburban) + (urbanW * bernie2020Config.urban);
+      var raw2020Dem = base20Dem + (countyDemo2020 / 2);
+
+      temp.push({ fips: cleanFips, name: entry.at(0), rawDem: rawDem, raw2020Dem: raw2020Dem, weight: weight, dStr: entry.at(3) });
       weightedSum += rawDem * weight;
+      baseWeightedSum += raw2020Dem * weight;
       totalWeight += weight;
     });
 
     if (!temp.length || !totalWeight) return out;
     var adjust = targetDem - (weightedSum / totalWeight);
+    var adjust2020 = target2020Dem - (baseWeightedSum / totalWeight);
 
     temp.forEach(function(c) {
       var dem = +(Math.max(1, Math.min(99, c.rawDem + adjust))).toFixed(2);
       var margin = +(dem - (100 - dem)).toFixed(2);
-      var shift = +(margin - c.baseMargin).toFixed(2);
+      var b20Dem = Math.max(1, Math.min(99, c.raw2020Dem + adjust2020));
+      var cBaseMargin = +(b20Dem - (100 - b20Dem)).toFixed(2);
+      var shift = +(margin - cBaseMargin).toFixed(2);
+
       out[c.fips] = {
         fips: c.fips,
         name: c.name,
         dem: dem,
         rep: +(100 - dem).toFixed(2),
         margin: margin,
-        baseMargin: c.baseMargin,
+        baseMargin: cBaseMargin,
         shift: shift,
-        flipped: (margin >= 0 && c.baseMargin < 0) || (margin < 0 && c.baseMargin >= 0),
+        flipped: (margin >= 0 && cBaseMargin < 0) || (margin < 0 && cBaseMargin >= 0),
         dStr: c.dStr
       };
     });
