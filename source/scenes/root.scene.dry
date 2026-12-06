@@ -382,7 +382,7 @@ window.boost_state_demo = function(state, category, group, pctChange) {
     let current = Q.state_dem_support[state][category][group] || 0;
     Q.state_dem_support[state][category][group] = current + pctChange;
 };
-addStateDemo('GA', 'geo', 'suburban', 22.5);
+addStateDemo('GA', 'geo', 'suburban', 52.5);
 window.simulate_polling();
 
 
