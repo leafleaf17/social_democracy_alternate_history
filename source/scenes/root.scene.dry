@@ -517,6 +517,7 @@ Q.senate_buffs = {
 Q.nat_support.geo.urban -= 8;
 Q.nat_support.geo.suburban -= 12;
 Q.nat_support.geo.rural += 9;
+Q.nat_support.race.black -=17
 window.simulate_polling();
 Q.build_back_better = 0;
 Q.build_back_better_lite = 0;
