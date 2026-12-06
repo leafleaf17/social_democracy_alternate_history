@@ -497,13 +497,14 @@ tip.appendChild(rRow);
       geoBtn.style.display = (!zoomedState && mapViewMode !== 'flips') ? 'inline-block' : 'none';
       geoBtn.textContent = geoLevel === 'county' ? 'View: By County' : 'View: By State';
     }
-
+        var wrap = content.querySelector('.polling-map-svg-wrap');
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.className = 'polling-map-svg-wrap';
       wrap.style.cssText = 'width:100%;min-height:300px;overflow:auto;padding-top:6px;border-top:1px solid rgba(128,128,128,0.2);';
       content.appendChild(wrap);
     }
+
   }
   function renderNytScoreboard(q, tab, demTotal, repTotal, tippingText, tossupCount, flipCount) {
     var drawer = document.getElementById('polling-map-drawer') || document.querySelector('.polling-map-drawer');
