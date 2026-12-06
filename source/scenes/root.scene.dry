@@ -191,6 +191,30 @@ Object.keys(Q.state_db).forEach(function(code) {
 // ============================================================================
 // 3. SIMULATE POLLING FUNCTION (WITH FLAT BUFFS, STATE SUPPORT & TURNOUT)
 // ============================================================================
+// ============================================================================
+// HOW TO USE STATE-SPECIFIC DEMOGRAPHIC SHIFTS IN ANY EVENT OR POST_EVENT:
+//
+// 1. Secular / Gradual Drift (e.g., Atlanta suburbs getting bluer every month in post_event.scene.dry):
+//    Q.state_dem_support = Q.state_dem_support || {};
+//    Q.state_dem_support.GA = Q.state_dem_support.GA || { geo: { urban: 0, suburban: 0, rural: 0 } };
+//    Q.state_dem_support.GA.geo.suburban = +(Q.state_dem_support.GA.geo.suburban + 0.15).toFixed(2);
+//
+// 2. Event-Based State Demographic Swings (e.g., farm bill boosts rural IA/WI, or tech backlash hurts suburban CA/VA):
+//    Q.state_dem_support = Q.state_dem_support || {};
+//    Q.state_dem_support.IA = Q.state_dem_support.IA || { geo: {} };
+//    Q.state_dem_support.IA.geo.rural = (Q.state_dem_support.IA.geo.rural || 0) + 3.0;
+//
+// 3. Any category in Q.nat_support works per-state:
+//    - geo:  'urban', 'suburban', 'rural'
+//    - edu:  'college', 'noncollege'
+//    - race: 'white', 'black', 'hispanic', 'asian'
+//    - age:  'youth', 'mid', 'old', 'senior'
+//    - inc:  'low', 'mid', 'high'
+//
+// 4. State-Specific Turnout Shifts (Q.state_turnout):
+//    Q.state_turnout = Q.state_turnout || {};
+//    Q.state_turnout.GA = { race: { black: 1.08 } }; // +8% Black turnout in Georgia
+// ============================================================================
 window.simulate_polling = function() {
     const sup = Q.nat_support;
     const toLogOdds = (pct) => {
@@ -212,9 +236,11 @@ window.simulate_polling = function() {
 
         // --- A. STATE-SPECIFIC DEMOGRAPHIC SUPPORT ---
         const stSup = (Q.state_dem_support && Q.state_dem_support[code]) ? Q.state_dem_support[code] : {};
+        const stLegacyGeo = (Q.state_demo_buffs && Q.state_demo_buffs[code]) ? Q.state_demo_buffs[code] : {};
         const getVal = (cat, key) => {
             let base = sup[cat][key];
             let mod = (stSup[cat] && stSup[cat][key]) ? stSup[cat][key] : 0;
+            if (cat === 'geo' && stLegacyGeo[key]) mod += stLegacyGeo[key];
             return base + mod;
         };
 
@@ -331,6 +357,7 @@ window.simulate_polling = function() {
     Q.projected_dem_ev = totalDemEV;
     Q.projected_rep_ev = totalRepEV;
 };
+
 
 // Helper functions for easy in-game editing
 window.boost_state_turnout = function(state, category, group, multiplierChange) {

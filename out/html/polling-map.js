@@ -897,7 +897,8 @@ if (!prefix) return;
       var dCollege = ((nat.edu && nat.edu.college !== undefined) ? Number(nat.edu.college) : base.college) - base.college;
       var dWWC     = ((nat.edu && nat.edu.noncollege !== undefined) ? Number(nat.edu.noncollege) : base.noncollege) - base.noncollege;
 
-      var stDemo = (q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
+      var stDemo = (q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_support[stCode].geo) || (q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
+
               var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
         var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0)) + (Number(stDemo.urban) || 0) + ((dCollege - dWWC) * (isDeepSouth ? 0.1 : 0.35));
         var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
@@ -1084,7 +1085,7 @@ fetch('counties.json')
 
         var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
         var stRes = calcRaceResult(q, polling, code, activeTab);
-        var stDemo = (q.state_demo_buffs && q.state_demo_buffs[code]) || {};
+        var stDemo = (q.state_dem_support && q.state_dem_support[code] && q.state_dem_support[stCode].geo) || (q.state_demo_buffs && q.state_demo_buffs[code]) || {};
                var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(code) !== -1;
         var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0)) + (Number(stDemo.urban) || 0) + ((dCollege - dWWC) * (isDeepSouth ? 0.1 : 0.35));
         var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
