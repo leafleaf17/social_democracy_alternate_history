@@ -36,7 +36,7 @@
 
     // Light Bernie 2020 coalition & turnout adjustments:
     // +1.8 rural/WWC populist appeal, -1.1 affluent suburban softening, +0.9 urban/youth turnout
-    var demoShift = (ruralW * 1.8) + (suburbW * -1.1) + (urbanW * 0.9);
+    var demoShift = (ruralW * -2.8) + (suburbW * -1.1) + (urbanW * 0.9);
 
     // Subtle regional flavor (New England home-region & Rust Belt union boost vs. Sun Belt)
     var regional = 0;
