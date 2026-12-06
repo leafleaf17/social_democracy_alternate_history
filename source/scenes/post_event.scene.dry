@@ -281,6 +281,51 @@ if (Q.year <= 2021 ) {
     Q.sp500_event_pct = 0;
     Q.sp500_event_mod = 0;
 
+// primary
+if (Q.year === 2021 && Q.month === 7 && !Q.july_2021_primaries_done) {
+    Q.july_2021_primaries_done = 1;
+
+    // 1. New York City Mayoral Primary
+    var nycProg = ((Q.primaries && Q.primaries.nyc && Q.primaries.nyc.prog) || 50) + (Q.prog_primary_buff || 0);
+    var nycMod  = (Q.primaries && Q.primaries.nyc && Q.primaries.nyc.mod) || 50;
+
+    if (Q.andrew_yang_dw == 1) {
+        Q.nyc_mayor_winner = 'yang';
+        // WIP: Yang effects
+    } else if (nycProg > nycMod) {
+        Q.nyc_mayor_winner = 'garcia';
+        Q.prog_primary_buff = (Q.prog_primary_buff || 0) + 2;
+        // WIP: Garcia effects
+    } else {
+        Q.nyc_mayor_winner = 'adams';
+        Q.republican_radicalization = (Q.republican_radicalization || 0) - 3;
+        // WIP: Adams effects
+    }
+
+    // 2. Virginia Gubernatorial Primary
+    var vaProg = ((Q.primaries && Q.primaries.va && Q.primaries.va.prog) || 50) + (Q.prog_primary_buff || 0);
+    var vaMod  = (Q.primaries && Q.primaries.va && Q.primaries.va.mod) || 50;
+    var dsaRel = Number(Q.DSA_relations) || 0;
+    var bopEcon = Number(Q.bop_econ) || 0;
+
+    Q.candidates = Q.candidates || {};
+    Q.candidates.gov = Q.candidates.gov || {};
+    Q.candidates.gov.VA = Q.candidates.gov.VA || {};
+    Q.candidates.gov.VA.rep = "Glenn Youngkin";
+
+    if (vaProg > vaMod && dsaRel > 0 && bopEcon < 9) {
+        Q.va_primary_winner = 'carter';
+        Q.candidates.gov.VA.dem = "Lee Carter";
+        Q.gov_buffs = Q.gov_buffs || {};
+        Q.gov_buffs.VA = (Q.gov_buffs.VA || 0) - 1.5; // Left-wing nominee starts slightly behind in VA suburbs
+    } else if (vaProg > vaMod) {
+        Q.va_primary_winner = 'carroll';
+        Q.candidates.gov.VA.dem = "Jennifer Carroll Foy";
+    } else {
+        Q.va_primary_winner = 'mcauliffe';
+        Q.candidates.gov.VA.dem = "Terry McAuliffe";
+    }
+}
 
     // ============================================================================
     // HONEYMOON DECAY

@@ -78,6 +78,16 @@ max-cards: 4
 [? if year == 2021 and month == 1 and democrat_president == 1: In the <span style="color: #3E88B3;">**Democrat**</span> primary for Virginia governor, co-chair of the Sanders campaign in Virgnia and <span style="color: #DE0100;">DSA</span> member Lee J. Carter is soaring in the polls. Moderate democrat and former governor Terry McAuliffe currently holds a modest lead, while Carter and Jennifer Carroll, a progressive canidate, tie for second place. With the current tide of the <span style="color: #3E88B3;">Democrat party</span> favoring the left, the <span style="color: #DE0100;">Democratic Socialists of America</span>, are hoping that his canidacy may be a chance to capture a governorship, which would be a commanding win for the organization and give it much needed public spotlight. ?]
 
 [? if year == 2021 and month == 1 and democrat_president == 1: The <span style="color: #3E88B3;">**Democrat**</span> primary for mayor of New York City, often considered a more powerful position then the governor of New York proper, is heating up. Former presidental canidate Andrew Yang, who has ran on a platform of Universal Basic Income, has recently entered the race and has soared to the front leader due to his high name recogniation. Progressives remain divided around a variety of canidates such as Maya Wiley, Scott Stringer, and Dianne Morales, while Eric Adams commands a lead with moderate voters. New York City recently approved rank choice voting, which will shake up the dynamics of the race. ?]
+[? if year == 2021 and month == 7:
+  <b>July Primaries — New York City & Virginia:</b><br>
+  [? if nyc_mayor_winner == "yang": <i>NYC Mayoral Primary:</i> Andrew Yang has secured a ranked-choice victory in the <span style="color: #3E88B3;">Democratic</span> primary for Mayor of New York City. WIP<br> ?]
+  [? if nyc_mayor_winner == "garcia": <i>NYC Mayoral Primary:</i> Progressive-backed Kathryn Garcia has won the <span style="color: #3E88B3;">Democratic</span> primary for Mayor of New York City. WIP<br> ?]
+  [? if nyc_mayor_winner == "adams": <i>NYC Mayoral Primary:</i> Moderate Eric Adams has won the <span style="color: #3E88B3;">Democratic</span> primary for Mayor of New York City. WIP<br> ?]
+  [? if va_primary_winner == "carter": <i>Virginia Gubernatorial Primary:</i> In a major upset, <span style="color: #DE0100;">DSA</span> member Lee Carter has won the <span style="color: #3E88B3;">Democratic</span> nomination for Governor of Virginia and will face Republican Glenn Youngkin in November. WIP ?]
+  [? if va_primary_winner == "carroll": <i>Virginia Gubernatorial Primary:</i> Progressive <span style="color: #3E88B3;">Democrat</span> Jennifer Carroll Foy has defeated Terry McAuliffe to win the nomination and will face Republican Glenn Youngkin in November. WIP ?]
+  [? if va_primary_winner == "mcauliffe": <i>Virginia Gubernatorial Primary:</i> Former Governor Terry McAuliffe has won the <span style="color: #3E88B3;">Democratic</span> nomination and will face Republican Glenn Youngkin in November. WIP ?]
+<br><br> ?]
+
 {!</div>!}
 
 {!<h1>Republican news</h1><div class="news-section">!}
