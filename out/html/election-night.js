@@ -449,6 +449,26 @@ arrowGroup.appendChild(createSleekNytArrow(ns, cx, cy, len, shaftThick, angleDeg
 });
 svg.appendChild(arrowGroup);
 }
+  function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural) {
+    // 1. Continuous demographic blend (no flat plateau at 44% or 54%)
+    var t = Math.max(0, Math.min(1, (baseDem - 18) / 64)); // 0.0 in deep rural -> 1.0 in deep urban
+    var ruralW  = Math.pow(1 - t, 1.35);
+    var urbanW  = Math.pow(t, 1.35);
+    var suburbW = Math.max(0, 1 - ruralW - urbanW);
+
+    // 2. Log-odds edge compression: 50/50 counties swing 1.0x; 85/15 counties swing ~0.45x
+    var edgeDamp = Math.max(0.25, Math.pow((baseDem * (100 - baseDem)) / 2500, 0.75));
+
+    // 3. Deterministic county-by-county local elasticity from FIPS (consistent across renders)
+    var fNum = parseInt(String(fips).replace(/\D/g, '').slice(-5), 10) || 1001;
+    var hash = Math.sin(fNum * 12.9898) * 43758.5453;
+    var unit = (hash - Math.floor(hash)) * 2 - 1; // -1.0 to +1.0 per county
+    var localTexture = unit * 0.85 * edgeDamp;
+
+    var demoDelta = ((urbanW * totUrban) + (suburbW * totSuburb) + (ruralW * totRural)) * edgeDamp;
+    return baseDem + demoDelta + localTexture;
+  }
+
 // Demographic county shift engine reconciled to each state's exact margin
     function buildCountyDataForState(q, cData, stCode, stateNowMargin, stateBaseMargin) {
     var pref = stateFips[stCode];
@@ -484,11 +504,8 @@ svg.appendChild(arrowGroup);
       var base20Dem = Number(entry.at(1));
       var weight = Number(entry.at(2)) || 1;
 
-      var urbanW  = Math.max(0, Math.min(1, (base20Dem - 54) / 22));
-      var ruralW  = Math.max(0, Math.min(1, (44 - base20Dem) / 20));
-      var suburbW = Math.max(0, 1 - urbanW - ruralW);
+      var rawDem = calcCountyRawDem(cleanFips, base20Dem, totUrban, totSuburb, totRural);
 
-      var rawDem = base20Dem + (urbanW * totUrban) + (suburbW * totSuburb) + (ruralW * totRural);
       var countyDemo2020 = (ruralW * bernie2020Config.rural) + (suburbW * bernie2020Config.suburban) + (urbanW * bernie2020Config.urban);
       var raw2020Dem = base20Dem + (countyDemo2020 / 2);
 
