@@ -129,12 +129,17 @@ function get2020StateMargin(code) {
     return (margin >= 0 ? pal.dem : pal.rep).at(b4);
   }
 
-  function colorForShift(shift) {
+    function colorForShift(shift) {
     var pal = palettes[activePalette] || palettes.nyt;
     var abs = Math.abs(shift);
+    if (activePalette === 'wiki' && wikiGranular) {
+      var b8 = abs >= 15 ? 7 : abs >= 12 ? 6 : abs >= 9 ? 5 : abs >= 6 ? 4 : abs >= 4 ? 3 : abs >= 2 ? 2 : abs >= 1 ? 1 : 0;
+      return (shift >= 0 ? pal.dem8 : pal.rep8).at(b8);
+    }
     var idx = abs >= 8 ? 3 : abs >= 4 ? 2 : abs >= 1.5 ? 1 : 0;
     return (shift >= 0 ? pal.dem : pal.rep).at(idx);
   }
+
 
 
   function getActiveRaces(q, tab) {
@@ -411,13 +416,13 @@ tip.appendChild(rRow);
       palSel.style.display = (mapViewMode === 'results' || mapViewMode === 'shifts') ? 'inline-block' : 'none';
     }
 
-
     var wikiBtn = masthead.querySelector('.nyt-wiki-scale-btn');
     if (wikiBtn) {
       styleBtn(wikiBtn, false);
-      wikiBtn.style.display = (mapViewMode === 'results' && activePalette === 'wiki') ? 'inline-block' : 'none';
+      wikiBtn.style.display = ((mapViewMode === 'results' || mapViewMode === 'shifts') && activePalette === 'wiki') ? 'inline-block' : 'none';
       wikiBtn.textContent = wikiGranular ? 'Wiki: 8 Bands' : 'Wiki: 4 Bands';
     }
+
 
     var tBtn = masthead.querySelector('.polling-map-theme-btn');
     if (tBtn) {
@@ -620,7 +625,7 @@ tip.appendChild(rRow);
     scoreboard.appendChild(barFoot);
   }
 
-  function renderPaletteLegend(meta) {
+   function renderPaletteLegend(meta) {
     if (!meta) return;
     meta.textContent = '';
     var keyDiv = document.createElement('div');
@@ -636,15 +641,13 @@ tip.appendChild(rRow);
     }
 
     var pal = palettes[activePalette] || palettes.nyt;
+    var is8Band = (activePalette === 'wiki' && wikiGranular);
+
     var dLbl = document.createElement('strong');
     dLbl.textContent = 'D: ';
     keyDiv.appendChild(dLbl);
 
-        var dSwatches = (mapViewMode === 'shifts')
-      ? pal.dem.slice().reverse()
-      : ((activePalette === 'wiki' && wikiGranular) ? pal.dem8.slice().reverse() : pal.dem.slice().reverse());
-
-
+    var dSwatches = is8Band ? pal.dem8.slice().reverse() : pal.dem.slice().reverse();
     dSwatches.forEach(function(col) {
       var sw = document.createElement('span');
       sw.style.cssText = 'display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.28);background-color:' + col + ';';
@@ -660,11 +663,7 @@ tip.appendChild(rRow);
     rLbl.textContent = 'R: ';
     keyDiv.appendChild(rLbl);
 
-    var rSwatches = (mapViewMode === 'shifts')
-  ? pal.rep.slice().reverse()
-  : ((activePalette === 'wiki' && wikiGranular) ? pal.rep8.slice().reverse() : pal.rep.slice().reverse());
-
-
+    var rSwatches = is8Band ? pal.rep8.slice().reverse() : pal.rep.slice().reverse();
     rSwatches.forEach(function(col) {
       var sw = document.createElement('span');
       sw.style.cssText = 'display:inline-block;width:12px;height:12px;border:1px solid rgba(0,0,0,0.28);background-color:' + col + ';';
@@ -673,12 +672,13 @@ tip.appendChild(rRow);
 
     var rangeNote = document.createElement('span');
     rangeNote.textContent = (mapViewMode === 'shifts')
-      ? ' (Shift vs 2020: 8+ / 4–8 / 1.5–4 / <1.5)'
-      : ((activePalette === 'wiki' && wikiGranular) ? ' (40+ / 30 / 20 / 15 / 10 / 5 / 2 / <2)' : ' (15+ / 5–15 / 1–5 / <1)');
+      ? (is8Band ? ' (Shift: 15+ / 12 / 9 / 6 / 4 / 2 / 1 / <1)' : ' (Shift: 8+ / 4–8 / 1.5–4 / <1.5)')
+      : (is8Band ? ' (40+ / 30 / 20 / 15 / 10 / 5 / 2 / <2)' : ' (15+ / 5–15 / 1–5 / <1)');
     rangeNote.style.cssText = 'opacity:0.75;margin-left:5px;';
     keyDiv.appendChild(rangeNote);
     meta.appendChild(keyDiv);
   }
+
 
   function getFixedTooltip() {
     var tip = document.getElementById('pm-fixed-tooltip');
