@@ -417,7 +417,7 @@ Q.state_dem_support = {
     CT: { race: { white: 3 },  geo: { suburban: 2 } },
 
     // --- MID-ATLANTIC ---
-    NY: { race: { white: 1, hispanic: 4 }, geo: { urban: 2, rural: -5 } },
+    NY: { race: { white: 1, hispanic: 4 }, geo: { urban: 2, rural: -7 } },
     NJ: { race: { white: -2 },  geo: { suburban: -3 } },
     PA: { race: { white: 2 },  edu: { noncollege: 3 }, geo: { rural: -2 } },
     DE: { race: { white: 1, black: -3 } },
