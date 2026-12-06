@@ -62,19 +62,25 @@
     VT:35.4,VA:10.1,WA:19.2,WV:-38.9,WI:0.6,WY:-43.4
   };
 function get2020StateMargin(code) {
-    var q = getQ();
-    if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
-      return Number(q.baseline_2020[code]);
-    }
-    var bidenM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
-    var bidenDem = 50 + (bidenM / 2);
-    var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
-    var ruralW  = Math.max(0, Math.min(1, (46 - bidenDem) / 20));
-    var suburbW = Math.max(0, 1 - urbanW - ruralW);
-
-    var bernieDemoDelta = (ruralW * 5.2) + (suburbW * -1.4) + (urbanW * 1.2);
-    return +(bidenM + bernieDemoDelta).toFixed(2);
+  var q = getQ();
+  if (q && q.polling && !q.baseline_2020 && Number(q.year) === 2021 && Number(q.month) === 1) {
+    q.baseline_2020 = {};
+    Object.keys(q.polling).forEach(function(k) {
+      var d = Number(q.polling[k].dem);
+      q.baseline_2020[k] = +(d - (100 - d)).toFixed(2);
+    });
   }
+  if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
+    return Number(q.baseline_2020[code]);
+  }
+  var bidenM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
+  var bidenDem = 50 + (bidenM / 2);
+  var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
+  var ruralW  = Math.max(0, Math.min(1, (48 - bidenDem) / 20));
+  var suburbW = Math.max(0, 1 - urbanW - ruralW);
+  return +(bidenM + (ruralW * 5.2) + (suburbW * -1.4) + (urbanW * 1.2)).toFixed(2);
+}
+
 
   var stateFips = {
     AL:'01',AK:'02',AZ:'04',AR:'05',CA:'06',CO:'08',CT:'09',DE:'10',DC:'11',

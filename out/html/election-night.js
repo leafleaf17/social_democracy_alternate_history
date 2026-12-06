@@ -21,27 +21,26 @@
     OK:-33.1,OR:16.1,PA:1.2,RI:20.8,SC:-11.7,SD:-26.2,TN:-23.2,TX:-5.6,UT:-20.5,
     VT:35.4,VA:10.1,WA:19.2,WV:-38.9,WI:0.6,WY:-43.4
   };
-  function get2020StateMargin(code) {
-    var q = getQ();
-    if (q && q.polling && !q.baseline_2020 && Number(q.year) === 2021 && Number(q.month) === 1) {
-      q.baseline_2020 = {};
-      Object.keys(q.polling).forEach(function(k) {
-        var d = Number(q.polling[k].dem);
-        q.baseline_2020[k] = +(d - (100 - d)).toFixed(2);
-      });
-    }
-    if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
-      return Number(q.baseline_2020[code]);
-    }
-    var bidenM = base2020[code] !== undefined ? base2020[code] : 0;
-    var bidenDem = 50 + (bidenM / 2);
-    var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
-    var ruralW  = Math.max(0, Math.min(1, (48 - bidenDem) / 20));
-    var suburbW = Math.max(0, 1 - urbanW - ruralW);
-
-    var bernieDemoDelta = (ruralW * 5.2) + (suburbW * -1.4) + (urbanW * 1.2);
-    return +(bidenM + bernieDemoDelta).toFixed(2);
+ function get2020StateMargin(code) {
+  var q = getQ();
+  if (q && q.polling && !q.baseline_2020 && Number(q.year) === 2021 && Number(q.month) === 1) {
+    q.baseline_2020 = {};
+    Object.keys(q.polling).forEach(function(k) {
+      var d = Number(q.polling[k].dem);
+      q.baseline_2020[k] = +(d - (100 - d)).toFixed(2);
+    });
   }
+  if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
+    return Number(q.baseline_2020[code]);
+  }
+  var bidenM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
+  var bidenDem = 50 + (bidenM / 2);
+  var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
+  var ruralW  = Math.max(0, Math.min(1, (48 - bidenDem) / 20));
+  var suburbW = Math.max(0, 1 - urbanW - ruralW);
+  return +(bidenM + (ruralW * 5.2) + (suburbW * -1.4) + (urbanW * 1.2)).toFixed(2);
+}
+
 
   var prevSenateBase = {
     AL:-1.5,AK:-13.2,AZ:2.4,AR:-35.5,CA:8.4,CO:9.2,CT:19.8,DE:22.2,FL:-0.1,
