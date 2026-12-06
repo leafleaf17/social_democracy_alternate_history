@@ -1079,7 +1079,7 @@ fetch('counties.json')
           var dem = +(Math.max(1, Math.min(99, c.rawDem + adjust))).toFixed(2);
           var rep = +(100 - dem).toFixed(2);
           var margin = +(dem - rep).toFixed(2);
-                var state2020Shift = get2020StateMargin(code) - (base2020Pres[Code] || 0);
+                    var state2020Shift = get2020StateMargin(code) - (base2020Pres[code] || 0);
         var cUrbanW  = Math.max(0, Math.min(1, (c.baseDem - 54) / 22));
         var cRuralW  = Math.max(0, Math.min(1, (48 - c.baseDem) / 20));
         var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
