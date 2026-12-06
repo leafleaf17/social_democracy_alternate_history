@@ -357,6 +357,12 @@ window.simulate_polling = function() {
     Q.projected_dem_ev = totalDemEV;
     Q.projected_rep_ev = totalRepEV;
 };
+window.addStateDemo = function(st, cat, key, amt) {
+    Q.state_dem_support = Q.state_dem_support || {};
+    Q.state_dem_support[st] = Q.state_dem_support[st] || {};
+    Q.state_dem_support[st][cat] = Q.state_dem_support[st][cat] || {};
+    Q.state_dem_support[st][cat][key] = +((Q.state_dem_support[st][cat][key] || 0) + amt).toFixed(2);
+};
 
 
 // Helper functions for easy in-game editing
