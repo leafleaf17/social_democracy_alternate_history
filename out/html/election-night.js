@@ -466,8 +466,8 @@ svg.appendChild(arrowGroup);
 
     return out;
   }
-;
-  }
+
+  
 function initElectionData(mode) {
 var q = getQ();
 if (!q) return null;
