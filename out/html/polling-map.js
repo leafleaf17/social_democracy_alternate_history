@@ -730,15 +730,7 @@ if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 959 593');
 svg.style.cssText = 'display:block;width:100%;max-width:960px;height:auto;margin:0 auto;';
 svg.querySelectorAll('title').forEach(function(t) { t.remove(); });
 var inactiveFill = isDarkMode ? 'rgb(42,42,42)' : 'rgb(229,229,229)';
-var strokeCol = isDarkMode ? 'rgb(28,28,28)' : 'rgb(255,255,255)';
-svg.querySelectorAll('path,circle,polygon').forEach(function(p) {
-var origFill = (p.getAttribute('fill') || '').toLowerCase();
-var origStyle = (p.getAttribute('style') || '').toLowerCase();
-if (origFill === 'none' || origStyle.indexOf('fill:none') !== -1 || origStyle.indexOf('fill: none') !== -1) return;
-p.style.setProperty('fill', inactiveFill, 'important');
-p.style.setProperty('stroke', strokeCol, 'important');
-p.style.setProperty('stroke-width', '0.9px', 'important');
-});
+
 var dc = findStateShape(svg, 'DC', 'District of Columbia');
 if (dc && dc.tagName.toLowerCase() === 'circle') dc.setAttribute('r', '6');
 states.forEach(function(pair) {
@@ -790,14 +782,15 @@ col = colorForMargin(res.margin);
           shape.onpointermove = function(e) {
             moveFixedTooltip(tip, e);
           };
-          shape.onpointerleave = function() {
+                   shape.onpointerleave = function() {
             tip.style.display = 'none';
           };
         });
+      });
 
 wrap.textContent = '';
 wrap.appendChild(svg);
-});
+
 }
 function renderCountyZoom(wrap, q, polling, stCode, tip) {
 var stRes = calcRaceResult(q, polling, stCode, activeTab);
