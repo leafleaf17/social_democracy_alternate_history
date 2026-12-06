@@ -363,6 +363,7 @@ window.addStateDemo = function(st, cat, key, amt) {
     Q.state_dem_support[st][cat] = Q.state_dem_support[st][cat] || {};
     Q.state_dem_support[st][cat][key] = +((Q.state_dem_support[st][cat][key] || 0) + amt).toFixed(2);
 };
+//addStateDemo('GA', 'geo', 'suburban', 2.5);
 
 
 // Helper functions for easy in-game editing
