@@ -446,9 +446,11 @@ svg.appendChild(arrowGroup);
     var dWWC     = ((nat.edu && nat.edu.noncollege !== undefined) ? Number(nat.edu.noncollege) : base.noncollege) - base.noncollege;
 
     var stDemo = (q && q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
-    var totUrban  = dUrban  + (Number(stDemo.urban) || 0)    + ((dCollege - dWWC) * 0.35);
-    var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
-    var totRural  = dRural  + (Number(stDemo.rural) || 0)    - ((dCollege - dWWC) * 0.35);
+            var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(code) !== -1;
+        var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0)) + (Number(stDemo.urban) || 0) + ((dCollege - dWWC) * (isDeepSouth ? 0.1 : 0.35));
+        var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
+        var totRural  = dRural  + (Number(stDemo.rural) || 0)    - ((dCollege - dWWC) * 0.35);
+
 
     var targetDem = 50 + (stateNowMargin / 2);
     var weightedSum = 0;
