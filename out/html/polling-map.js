@@ -1042,7 +1042,8 @@ fetch('counties.json')
       var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
       var svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('viewBox', '0 0 960 600');
-      svg.style.cssText = 'display:block;width:100%;max-width:960px;height:auto;margin:0 auto;';
+           svg.style.cssText = 'display:block;width:100%;max-width:1000px;max-height:535px;height:auto;margin:2px auto 0 auto;';
+
 
       var nat = q.nat_support || {};
       var base = { urban: 65, suburban: 50, rural: 33, college: 58, noncollege: 44 };
@@ -1170,11 +1171,12 @@ fetch('counties.json')
             wrap.textContent = '';
       wrap.appendChild(svg);
 
-      var bb = svg.getBBox();
+           var bb = svg.getBBox();
       if (bb && bb.width > 0 && bb.height > 0) {
-        var pad = 8;
+        var pad = 2;
         svg.setAttribute('viewBox', (bb.x - pad) + ' ' + (bb.y - pad) + ' ' + (bb.width + pad * 2) + ' ' + (bb.height + pad * 2));
       }
+
 
     };
 
