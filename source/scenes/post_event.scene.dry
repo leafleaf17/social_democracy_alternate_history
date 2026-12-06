@@ -282,6 +282,10 @@ if (Q.year <= 2021 ) {
     Q.sp500_event_mod = 0;
 
 // primary
+//atlanta trend 
+if (Q.year == 21 && Q.month = 2 ) {
+    addStateDemo('GA', 'geo', 'suburban', 12.5);
+}
 if (Q.year === 2021 && Q.month === 7 && !Q.july_2021_primaries_done) {
     Q.july_2021_primaries_done = 1;
 
