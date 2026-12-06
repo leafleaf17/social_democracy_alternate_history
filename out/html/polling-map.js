@@ -875,31 +875,33 @@ wrap.textContent = '';
 wrap.appendChild(svg);
 });
 }
-     function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural, relWeight) {
+      function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural, relWeight) {
     var relW = Number(relWeight) || 1.0;
-    // relW = 1.0 is an average-sized county in that state; > 2.2 is a major metro/suburban county
-    var sizeFactor = Math.max(0, Math.min(1, (Math.log(Math.max(0.25, relW)) - Math.log(0.45)) / (Math.log(3.2) - Math.log(0.45))));
 
+    // 1. Metro size factor: 0.0 for tiny rural/Black Belt counties (relW < 0.7), 1.0 for major metro/suburban counties (relW > 2.2)
+    var sizeFactor = Math.max(0, Math.min(1, (relW - 0.55) / 1.75));
+    var metroMass = Math.pow(sizeFactor, 1.35); // Strongly suppresses small Black Belt counties (<0.55 relW)
 
-    // Urban core: high Democratic share (>60%) AND large population
-    var urbanW = Math.max(0, Math.min(1, (baseDem - 58) / 18)) * (0.35 + 0.65 * sizeFactor);
+    // 2. Urban core: very high Democratic share (>64%) AND major metro size (e.g., Fulton, DeKalb, Cook, Wayne)
+    var urbanW = Math.max(0, Math.min(1, (baseDem - 62) / 14)) * metroMass;
 
-    // Suburban halo: mid-lean (35%-64% Dem) scaled by metro size so rural Black Belt counties stay rural!
-    var leanBand = Math.exp(-Math.pow((baseDem - 49.5) / 11.5, 2));
-    var suburbW = leanBand * (0.15 + 0.85 * sizeFactor) * (1 - urbanW);
+    // 3. Suburban halo: ANY large/medium metro county (from 26% exurbs like Forsyth/Cherokee up to 62% inner suburbs like Cobb/Gwinnett)
+    var subReach = Math.max(0, Math.min(1, (baseDem - 24) / 14)) * Math.max(0, Math.min(1, (72 - baseDem) / 12));
+    var suburbW = metroMass * subReach * (1 - urbanW);
 
-    // Everything else is rural (small-population counties, whether red Plains or blue Black Belt)
+    // 4. Rural: all small-population counties (including rural Black Belt & South GA)
     var ruralW = Math.max(0, 1 - urbanW - suburbW);
 
-    var edgeDamp = Math.max(0.25, Math.pow((baseDem * (100 - baseDem)) / 2500, 0.75));
+    var edgeDamp = Math.max(0.25, Math.pow((baseDem * (100 - baseDem)) / 2500, 0.70));
     var fNum = parseInt(String(fips).replace(/\D/g, '').slice(-5), 10) || 1001;
     var hash = Math.sin(fNum * 12.9898) * 43758.5453;
     var unit = (hash - Math.floor(hash)) * 2 - 1;
-    var localTexture = unit * 0.70 * edgeDamp;
+    var localTexture = unit * 0.65 * edgeDamp;
 
     var demoDelta = ((urbanW * totUrban) + (suburbW * totSuburb) + (ruralW * totRural)) * edgeDamp;
     return baseDem + demoDelta + localTexture;
   }
+
 
 
 function renderCountyZoom(wrap, q, polling, stCode, tip) {
