@@ -242,22 +242,27 @@ rLbl.textContent = res.repCand + ': ';
 rRow.appendChild(rLbl);
 rRow.appendChild(document.createTextNode(res.rep.toFixed(2) + '%'));
 tip.appendChild(rRow);
-var prevM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
-var shift = +(res.margin - prevM).toFixed(2);
-var isFlip = (res.margin >= 0 && prevM < 0) || (res.margin < 0 && prevM >= 0);
-var mRow = document.createElement('div');
-mRow.style.cssText = 'margin-top:4px;padding-top:4px;border-top:1px solid rgba(128,128,128,0.3);';
-mRow.appendChild(document.createTextNode('Margin: '));
-var mVal = document.createElement('strong');
-mVal.style.color = res.margin > 0 ? demCol : res.margin < 0 ? repCol : 'inherit';
-mVal.textContent = formatMargin(res.margin);
-mRow.appendChild(mVal);
-tip.appendChild(mRow);
-var sRow = document.createElement('div');
-sRow.style.cssText = 'font-size:11px;margin-top:2px;font-weight:700;';
-sRow.style.color = shift >= 0 ? demCol : repCol;
-sRow.textContent = 'Shift vs 2020: ' + formatMargin(shift) + (isFlip ? ' (FLIP)' : '');
-tip.appendChild(sRow);
+    var prevM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
+    var shift = +(res.margin - prevM).toFixed(2);
+    var isFlip = (res.margin >= 0 && prevM < 0) || (res.margin < 0 && prevM >= 0);
+
+    var mRow = document.createElement('div');
+    mRow.style.cssText = 'margin-top:4px;padding-top:4px;border-top:1px solid rgba(128,128,128,0.3);';
+
+    if (mapViewMode === 'shifts') {
+      mRow.style.fontWeight = '700';
+      mRow.style.color = shift >= 0 ? demCol : repCol;
+      mRow.textContent = 'Shift vs 2020: ' + formatMargin(shift);
+      tip.appendChild(mRow);
+    } else {
+      mRow.appendChild(document.createTextNode('Margin: '));
+      var mVal = document.createElement('strong');
+      mVal.style.color = res.margin > 0 ? demCol : res.margin < 0 ? repCol : 'inherit';
+      mVal.textContent = formatMargin(res.margin) + (mapViewMode === 'flips' && isFlip ? ' (FLIP)' : '');
+      mRow.appendChild(mVal);
+      tip.appendChild(mRow);
+    }
+
 }
  function applyDrawerTheme(drawer) {
     if (!drawer) return;
@@ -882,20 +887,27 @@ var path = document.createElementNS(ns, 'path');
 path.setAttribute('d', c.dStr);
 path.style.cssText = 'fill:' + col + ';stroke:' + (isDarkMode ? 'rgb(24,24,24)' : 'rgb(255,255,255)') + ';stroke-width:0.45px;stroke-linejoin:round;cursor:pointer;';
 path.onpointerenter = function(e) {
-tip.textContent = '';
-var t1 = document.createElement('strong');
-t1.textContent = c.name;
-tip.appendChild(t1);
-tip.appendChild(document.createElement('br'));
-var t2 = document.createElement('div');
-t2.textContent = stRes.demCand + ' ' + c.dem.toFixed(1) + '% · ' + stRes.repCand + ' ' + c.rep.toFixed(1) + '%';
-tip.appendChild(t2);
-var t3 = document.createElement('div');
-t3.style.cssText = 'font-weight:700;margin-top:2px;color:' + (c.shift >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)');
-t3.textContent = 'Shift vs 2020: ' + formatMargin(c.shift) + (c.flipped ? ' (FLIP)' : '');
-tip.appendChild(t3);
-moveFixedTooltip(tip, e);
-};
+          tip.textContent = '';
+          var t1 = document.createElement('strong');
+          t1.textContent = c.name;
+          tip.appendChild(t1);
+          tip.appendChild(document.createElement('br'));
+          var t2 = document.createElement('div');
+          t2.textContent = stRes.demCand + ' ' + c.dem.toFixed(1) + '% · ' + stRes.repCand + ' ' + c.rep.toFixed(1) + '%';
+          tip.appendChild(t2);
+
+          var t3 = document.createElement('div');
+          t3.style.cssText = 'font-weight:700;margin-top:3px;padding-top:3px;border-top:1px solid rgba(128,128,128,0.3);';
+          if (mapViewMode === 'shifts') {
+            t3.style.color = c.shift >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)';
+            t3.textContent = 'Shift vs 2020: ' + formatMargin(c.shift);
+          } else {
+            t3.style.color = c.margin >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)';
+            t3.textContent = 'Margin: ' + formatMargin(c.margin) + (mapViewMode === 'flips' && c.flipped ? ' (FLIP)' : '');
+          }
+          tip.appendChild(t3);
+          moveFixedTooltip(tip, e);
+        };
 path.onpointermove = function(e) { moveFixedTooltip(tip, e); };
 path.onpointerleave = function() { tip.style.display = 'none'; };
 fillGroup.appendChild(path);
