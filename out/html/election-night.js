@@ -403,92 +403,70 @@ arrowGroup.appendChild(createSleekNytArrow(ns, cx, cy, len, shaftThick, angleDeg
 svg.appendChild(arrowGroup);
 }
 // Demographic county shift engine reconciled to each state's exact margin
- function buildCountyDataForState(q, cData, stateCode, stateTargetMargin, stateBaseMargin) {
-    var pref = stateFips[stateCode];
+   function buildCountyDataForState(q, cData, stCode, stateNowMargin, stateBaseMargin) {
+    var pref = stateFips[stCode];
+    var out = {};
+    if (!pref || !cData) return out;
+
     var nat = (q && q.nat_support) || {};
-    var geo = nat.geo || {};
-    var edu = nat.edu || {};
-    var stSup = (q && q.state_dem_support && q.state_dem_support[stateCode]) || {};
-    var stGeo = stSup.geo || {};
-    var stEdu = stSup.edu || {};
+    var base = { urban: 65, suburban: 50, rural: 33, college: 58, noncollege: 44 };
 
-    // Exact initial baselines from root.scene.dry (urban: 65, suburban: 49, rural: 38; college: 55, noncollege: 49)
-    var dUrban = ((Number(geo.urban) || 65) + (Number(stGeo.urban) || 0)) - 65;
-    var dSuburb = ((Number(geo.suburban) || 49) + (Number(stGeo.suburban) || 0)) - 49;
-    var dRural = ((Number(geo.rural) || 38) + (Number(stGeo.rural) || 0)) - 38;
-    var dCollege = ((Number(edu.college) || 55) + (Number(stEdu.college) || 0)) - 55;
-    var dNonCol = ((Number(edu.noncollege) || 49) + (Number(stEdu.noncollege) || 0)) - 49;
+    var dUrban   = ((nat.geo && nat.geo.urban !== undefined) ? Number(nat.geo.urban) : base.urban) - base.urban;
+    var dSuburb  = ((nat.geo && nat.geo.suburban !== undefined) ? Number(nat.geo.suburban) : base.suburban) - base.suburban;
+    var dRural   = ((nat.geo && nat.geo.rural !== undefined) ? Number(nat.geo.rural) : base.rural) - base.rural;
+    var dCollege = ((nat.edu && nat.edu.college !== undefined) ? Number(nat.edu.college) : base.college) - base.college;
+    var dWWC     = ((nat.edu && nat.edu.noncollege !== undefined) ? Number(nat.edu.noncollege) : base.noncollege) - base.noncollege;
 
-    var rawList = [];
-    var totalWeight = 0;
+    var stDemo = (q && q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
+    var totUrban  = dUrban  + (Number(stDemo.urban) || 0)    + ((dCollege - dWWC) * 0.35);
+    var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
+    var totRural  = dRural  + (Number(stDemo.rural) || 0)    - ((dCollege - dWWC) * 0.35);
+
+    var targetDem = 50 + (stateNowMargin / 2);
     var weightedSum = 0;
+    var totalWeight = 0;
+    var temp = [];
 
-    Object.keys(cData || {}).forEach(function(fips) {
+    Object.keys(cData).forEach(function(fips) {
       if (fips.slice(0, 2) !== pref) return;
       var entry = cData[fips];
-      var cName = entry[0];
-      var base20Dem = Number(entry[1]);
-      var weight = Math.max(0.0001, Number(entry[2]) || 1);
-      var dStr = entry[3];
-      if (!dStr) return;
+      var base20Dem = Number(entry.at(1));
+      var weight = Number(entry.at(2)) || 1;
+      var cBaseMargin = +(base20Dem - (100 - base20Dem)).toFixed(2);
 
-      var c20Margin = (base20Dem - (100 - base20Dem));
+      var urbanW  = Math.max(0, Math.min(1, (base20Dem - 54) / 22));
+      var ruralW  = Math.max(0, Math.min(1, (44 - base20Dem) / 20));
+      var suburbW = Math.max(0, 1 - urbanW - ruralW);
 
-      // Distinct county urban/suburban/rural classification from vote weight + 2020 baseline
-      var urbanScore = 0;
-      var suburbScore = 0;
-      var ruralScore = 0;
-      if (weight >= 0.045 || c20Margin >= 28) {
-        urbanScore = 0.78;
-        suburbScore = 0.22;
-      } else if (weight >= 0.014 || c20Margin >= -5) {
-        urbanScore = 0.15;
-        suburbScore = 0.65;
-        ruralScore = 0.20;
-      } else {
-        suburbScore = 0.12;
-        ruralScore = 0.88;
-      }
-
-      var collegeScore = Math.min(0.85, Math.max(0.15, 0.22 + urbanScore * 0.42 + suburbScore * 0.36));
-
-      // Full-strength log-odds-to-margin demographic swing (~1.1x percentage swing)
-      var geoSwing = (urbanScore * dUrban + suburbScore * dSuburb + ruralScore * dRural) * 0.85;
-      var eduSwing = (collegeScore * dCollege + (1 - collegeScore) * dNonCol) * 0.45;
-      var rawMargin = c20Margin + geoSwing + eduSwing;
-
-      rawList.push({
-        fips: fips,
-        name: cName,
-        baseMargin: c20Margin,
-        weight: weight,
-        dStr: dStr,
-        rawMargin: rawMargin
-      });
+      var rawDem = base20Dem + (urbanW * totUrban) + (suburbW * totSuburb) + (ruralW * totRural);
+      temp.push({ fips: fips, name: entry.at(0), rawDem: rawDem, weight: weight, baseMargin: cBaseMargin, dStr: entry.at(3) });
+      weightedSum += rawDem * weight;
       totalWeight += weight;
-      weightedSum += rawMargin * weight;
     });
 
-    // Reconcile vote-weighted county average so the statewide total matches exact polling/election margin
-    var rawAvg = totalWeight > 0 ? (weightedSum / totalWeight) : stateTargetMargin;
-    var reconcileDelta = stateTargetMargin - rawAvg;
+    if (!temp.length || !totalWeight) return out;
+    var adjust = targetDem - (weightedSum / totalWeight);
 
-    var out = {};
-    rawList.forEach(function(c) {
-      var finalMargin = Math.max(-96, Math.min(96, +(c.rawMargin + reconcileDelta).toFixed(2)));
-      var shiftDelta = +(finalMargin - c.baseMargin).toFixed(2);
-      var isFlip = (finalMargin >= 0 && c.baseMargin < 0) || (finalMargin < 0 && c.baseMargin >= 0);
+    temp.forEach(function(c) {
+      var dem = +(Math.max(1, Math.min(99, c.rawDem + adjust))).toFixed(2);
+      var margin = +(dem - (100 - dem)).toFixed(2);
+      var shift = +(margin - c.baseMargin).toFixed(2);
       out[c.fips] = {
         fips: c.fips,
         name: c.name,
-        baseMargin: +c.baseMargin.toFixed(1),
-        margin: finalMargin,
-        shift: shiftDelta,
-        flipped: isFlip,
+        dem: dem,
+        rep: +(100 - dem).toFixed(2),
+        margin: margin,
+        baseMargin: c.baseMargin,
+        shift: shift,
+        flipped: (margin >= 0 && c.baseMargin < 0) || (margin < 0 && c.baseMargin >= 0),
         dStr: c.dStr
       };
     });
+
     return out;
+  }
+;
   }
 function initElectionData(mode) {
 var q = getQ();

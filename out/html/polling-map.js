@@ -808,63 +808,63 @@ return;
 }
 var prefix = stateFips[stCode];
 if (!prefix) return;
-var nat = q.nat_support || {};
-if (!q.base_nat_support && nat.geo && nat.edu) {
-q.base_nat_support = {
-urban: Number(nat.geo.urban) || 65,
-suburban: Number(nat.geo.suburban) || 50,
-rural: Number(nat.geo.rural) || 33,
-college: Number(nat.edu.college) || 58,
-noncollege: Number(nat.edu.noncollege) || 44
-};
-}
-var base = q.base_nat_support || { urban: 65, suburban: 50, rural: 33, college: 58, noncollege: 44 };
-var dUrban   = ((nat.geo && nat.geo.urban) || base.urban) - base.urban;
-var dSuburb  = ((nat.geo && nat.geo.suburban) || base.suburban) - base.suburban;
-var dRural   = ((nat.geo && nat.geo.rural) || base.rural) - base.rural;
-var dCollege = ((nat.edu && nat.edu.college) || base.college) - base.college;
-var dWWC     = ((nat.edu && nat.edu.noncollege) || base.noncollege) - base.noncollege;
-var coalitionTilt = ((dUrban - dRural) * 0.75) + ((dCollege - dWWC) * 0.65);
-var stDemo = (q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
-var stSuburbShift = Number(stDemo.suburban) || 0;
-var stRuralShift  = Number(stDemo.rural) || 0;
-var stUrbanShift  = Number(stDemo.urban) || 0;
-var list = [];
-var weightedSum = 0;
-var totalWeight = 0;
-Object.keys(cData).forEach(function(fips) {
-if (fips.slice(0, 2) !== prefix) return;
-var entry = cData[fips];
-var cName = entry.at(0);
-var baseDem = Number(entry.at(1));
-var weight = Number(entry.at(2)) || 1;
-var prevMargin = +(baseDem - (100 - baseDem)).toFixed(2);
-var urbanIndex = Math.max(-1.6, Math.min(1.6, (baseDem - 48) / 22));
-var suburbWeight = Math.max(0, 1 - Math.abs(baseDem - 50) / 15);
-var ruralWeight = Math.max(0, (48 - baseDem) / 25);
-var urbanWeight = Math.max(0, (baseDem - 52) / 25);
-var rawDem = baseDem
-+ (urbanIndex * coalitionTilt)
-+ (suburbWeight * (dSuburb * 0.8 + stSuburbShift))
-+ (ruralWeight * stRuralShift)
-+ (urbanWeight * stUrbanShift);
-list.push({ fips: fips, name: cName, dem: rawDem, weight: weight, prevMargin: prevMargin, dStr: entry.at(3) });
-weightedSum += rawDem * weight;
-totalWeight += weight;
-});
-if (list.length === 0 || totalWeight === 0) return;
-var adjust = stRes.dem - (weightedSum / totalWeight);
-var demCounties = 0, repCounties = 0, flippedCounties = 0;
-list.forEach(function(c) {
-c.dem = +(Math.max(1, Math.min(99, c.dem + adjust))).toFixed(2);
-c.rep = +(100 - c.dem).toFixed(2);
-c.margin = +(c.dem - c.rep).toFixed(2);
-c.shift = +(c.margin - c.prevMargin).toFixed(2);
-c.flipped = (c.margin >= 0 && c.prevMargin < 0) || (c.margin < 0 && c.prevMargin >= 0);
-if (c.margin >= 0) demCounties++;
-else repCounties++;
-if (c.flipped) flippedCounties++;
-});
+      var nat = q.nat_support || {};
+      // Hardcode true Jan 2021 starting baseline so shifts applied anytime always register!
+      var base = { urban: 65, suburban: 50, rural: 33, college: 58, noncollege: 44 };
+
+      var dUrban   = ((nat.geo && nat.geo.urban !== undefined) ? Number(nat.geo.urban) : base.urban) - base.urban;
+      var dSuburb  = ((nat.geo && nat.geo.suburban !== undefined) ? Number(nat.geo.suburban) : base.suburban) - base.suburban;
+      var dRural   = ((nat.geo && nat.geo.rural !== undefined) ? Number(nat.geo.rural) : base.rural) - base.rural;
+      var dCollege = ((nat.edu && nat.edu.college !== undefined) ? Number(nat.edu.college) : base.college) - base.college;
+      var dWWC     = ((nat.edu && nat.edu.noncollege !== undefined) ? Number(nat.edu.noncollege) : base.noncollege) - base.noncollege;
+
+      var stDemo = (q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
+      var totUrban  = dUrban  + (Number(stDemo.urban) || 0)    + ((dCollege - dWWC) * 0.35);
+      var totSuburb = dSuburb + (Number(stDemo.suburban) || 0) + ((dCollege - dWWC) * 0.15);
+      var totRural  = dRural  + (Number(stDemo.rural) || 0)    - ((dCollege - dWWC) * 0.35);
+
+      var list = [];
+      var weightedSum = 0;
+      var totalWeight = 0;
+
+      Object.keys(cData).forEach(function(fips) {
+        if (fips.slice(0, 2) !== prefix) return;
+        var entry = cData[fips];
+        var cName = entry.at(0);
+        var baseDem = Number(entry.at(1));
+        var weight = Number(entry.at(2)) || 1;
+        var prevMargin = +(baseDem - (100 - baseDem)).toFixed(2);
+
+        // Smoothly partition each county into Urban / Suburban / Rural weights (summing to 1.0)
+        var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
+        var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
+        var suburbW = Math.max(0, 1 - urbanW - ruralW);
+
+        var countyDemoShift = (urbanW * totUrban) + (suburbW * totSuburb) + (ruralW * totRural);
+        var rawDem = baseDem + countyDemoShift;
+
+        list.push({ fips: fips, name: cName, dem: rawDem, weight: weight, prevMargin: prevMargin, dStr: entry.at(3) });
+        weightedSum += rawDem * weight;
+        totalWeight += weight;
+      });
+
+      if (list.length === 0 || totalWeight === 0) return;
+
+      // Reconcile gently so state average matches stRes.dem without erasing county-level swings
+      var adjust = stRes.dem - (weightedSum / totalWeight);
+      var demCounties = 0, repCounties = 0, flippedCounties = 0;
+
+      list.forEach(function(c) {
+        c.dem = +(Math.max(1, Math.min(99, c.dem + adjust))).toFixed(2);
+        c.rep = +(100 - c.dem).toFixed(2);
+        c.margin = +(c.dem - c.rep).toFixed(2);
+        c.shift = +(c.margin - c.prevMargin).toFixed(2);
+        c.flipped = (c.margin >= 0 && c.prevMargin < 0) || (c.margin < 0 && c.prevMargin >= 0);
+        if (c.margin >= 0) demCounties++;
+        else repCounties++;
+        if (c.flipped) flippedCounties++;
+      });
+
 var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
 var stSvg = document.createElementNS(ns, 'svg');
 stSvg.style.cssText = 'width:100%;max-height:58vh;display:block;margin:0 auto;';
