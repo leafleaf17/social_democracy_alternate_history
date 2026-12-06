@@ -21,19 +21,21 @@
     OK:-33.1,OR:16.1,PA:1.2,RI:20.8,SC:-11.7,SD:-26.2,TN:-23.2,TX:-5.6,UT:-20.5,
     VT:35.4,VA:10.1,WA:19.2,WV:-38.9,WI:0.6,WY:-43.4
   };
-function get2020StateMargin(code) {
-  var q = getQ();
-  if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
-    return Number(q.baseline_2020[code]);
+  function get2020StateMargin(code) {
+    var q = getQ();
+    if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
+      return Number(q.baseline_2020[code]);
+    }
+    var bidenM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
+    var bidenDem = 50 + (bidenM / 2);
+    var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
+    var ruralW  = Math.max(0, Math.min(1, (46 - bidenDem) / 20));
+    var suburbW = Math.max(0, 1 - urbanW - ruralW);
+
+    var bernieDemoDelta = (ruralW * 5.2) + (suburbW * -1.4) + (urbanW * 1.2);
+    return +(bidenM + bernieDemoDelta).toFixed(2);
   }
-  var bidenM = base2020[code] !== undefined ? base2020[code] : 0;
-  var bidenDem = 50 + (bidenM / 2);
-  var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
-  var ruralW  = Math.max(0, Math.min(1, (44 - bidenDem) / 20));
-  var suburbW = Math.max(0, 1 - urbanW - ruralW);
-  var bernieDemoDelta = (ruralW * 3.8) + (suburbW * -2.2) + (urbanW * 0.6);
-  return +(bidenM + bernieDemoDelta).toFixed(2);
-}
+
 
   var prevSenateBase = {
     AL:-1.5,AK:-13.2,AZ:2.4,AR:-35.5,CA:8.4,CO:9.2,CT:19.8,DE:22.2,FL:-0.1,
@@ -445,11 +447,11 @@ svg.appendChild(arrowGroup);
       var entry = cData[fips];
       var base20Dem = Number(entry.at(1));
       var weight = Number(entry.at(2)) || 1;
-     var cUrbanW  = Math.max(0, Math.min(1, (base20Dem - 54) / 22));
-var cRuralW  = Math.max(0, Math.min(1, (44 - base20Dem) / 20));
-var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
-var bernie2020Dem = base20Dem + ((cRuralW * 3.8 + cSuburbW * -2.2 + cUrbanW * 0.6) / 2);
-var cBaseMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
+            var cUrbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
+        var cRuralW  = Math.max(0, Math.min(1, (46 - baseDem) / 20));
+        var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
+        var bernie2020Dem = baseDem + ((cRuralW * 5.2 + cSuburbW * -1.4 + cUrbanW * 1.2) / 2);
+        var prevMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
 
 
       var urbanW  = Math.max(0, Math.min(1, (base20Dem - 54) / 22));
