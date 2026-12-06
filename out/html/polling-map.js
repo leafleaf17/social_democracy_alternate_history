@@ -790,7 +790,7 @@ col = colorForMargin(res.margin);
 
 wrap.textContent = '';
 wrap.appendChild(svg);
-
+});
 }
 function renderCountyZoom(wrap, q, polling, stCode, tip) {
 var stRes = calcRaceResult(q, polling, stCode, activeTab);
