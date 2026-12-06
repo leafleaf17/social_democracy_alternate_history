@@ -1087,7 +1087,8 @@ fetch('counties.json')
       var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
       var svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('viewBox', '0 0 960 600');
-           svg.style.cssText = 'display:block;width:100%;max-width:1000px;max-height:535px;height:auto;margin:2px auto 0 auto;';
+           svg.style.cssText = 'display:block;width:100%;height:auto;margin:0 auto;';
+
 
 
       var nat = q.nat_support || {};
