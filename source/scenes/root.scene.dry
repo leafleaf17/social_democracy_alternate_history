@@ -457,7 +457,7 @@ Q.state_dem_support = {
     CO: { race: { white: 2, hispanic: 4 }, edu: { college: 5 }, age: { youth: 4 }, geo: { urban: -5, rural: -8 } },
 
     // --- WEST COAST & PACIFIC (Progressive Base) ---
-    CA: { race: { white: 1, hispanic: 1, asian: 1 }, age: { youth: 1 }, geo: { rural: -6 } },
+    CA: { race: { white: -3, hispanic: -3, asian: -1 }, age: { youth: 1 }, geo: { rural: -9 } },
     OR: { race: { white: 6 }, geo: { urban: 6 }, age: { youth: 5 } },
     WA: { race: { white: 5 }, edu: { college: 5 }, age: { youth: 4 }, geo: { rural: -6 } },
     HI: { race: { asian: 8, white: 10 }, inc: { low: 5 } },
