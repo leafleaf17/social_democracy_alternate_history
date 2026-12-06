@@ -61,25 +61,27 @@
     OK:-33.1,OR:16.1,PA:1.2,RI:20.8,SC:-11.7,SD:-26.2,TN:-23.2,TX:-5.6,UT:-20.5,
     VT:35.4,VA:10.1,WA:19.2,WV:-38.9,WI:0.6,WY:-43.4
   };
-function get2020StateMargin(code) {
-  var q = getQ();
-  if (q && q.polling && !q.baseline_2020 && Number(q.year) === 2021 && Number(q.month) === 1) {
-    q.baseline_2020 = {};
-    Object.keys(q.polling).forEach(function(k) {
-      var d = Number(q.polling[k].dem);
-      q.baseline_2020[k] = +(d - (100 - d)).toFixed(2);
-    });
+  function get2020StateMargin(code) {
+    var q = getQ();
+    if (q && q.polling && !q.baseline_2020 && Number(q.year) === 2021 && Number(q.month) === 1) {
+      q.baseline_2020 = {};
+      Object.keys(q.polling).forEach(function(k) {
+        var janDem = Number(q.polling[k].dem);
+        var nov2020Dem = Math.max(1, Math.min(99, janDem - 3.5)); // Removes +8 margin honeymoon
+        q.baseline_2020[k] = +(nov2020Dem - (100 - nov2020Dem)).toFixed(2);
+      });
+    }
+    if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
+      return Number(q.baseline_2020[code]);
+    }
+    var bidenM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
+    var bidenDem = 50 + (bidenM / 2);
+    var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
+    var ruralW  = Math.max(0, Math.min(1, (48 - bidenDem) / 20));
+    var suburbW = Math.max(0, 1 - urbanW - ruralW);
+    return +(bidenM + (ruralW * 3.8) + (suburbW * -2.2) + (urbanW * 0.6)).toFixed(2);
   }
-  if (q && q.baseline_2020 && q.baseline_2020[code] !== undefined) {
-    return Number(q.baseline_2020[code]);
-  }
-  var bidenM = base2020Pres[code] !== undefined ? base2020Pres[code] : 0;
-  var bidenDem = 50 + (bidenM / 2);
-  var urbanW  = Math.max(0, Math.min(1, (bidenDem - 54) / 22));
-  var ruralW  = Math.max(0, Math.min(1, (48 - bidenDem) / 20));
-  var suburbW = Math.max(0, 1 - urbanW - ruralW);
-  return +(bidenM + (ruralW * 5.2) + (suburbW * -1.4) + (urbanW * 1.2)).toFixed(2);
-}
+
 
 
   var stateFips = {
@@ -888,11 +890,13 @@ if (!prefix) return;
         var cName = entry.at(0);
         var baseDem = Number(entry.at(1));
         var weight = Number(entry.at(2)) || 1;
-           var cUrbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
-        var cRuralW  = Math.max(0, Math.min(1, (46 - baseDem) / 20));
+                 var state2020Shift = get2020StateMargin(stCode) - (base2020Pres[stCode] || 0);
+        var cUrbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
+        var cRuralW  = Math.max(0, Math.min(1, (48 - baseDem) / 20));
         var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
-        var bernie2020Dem = baseDem + ((cRuralW * 5.2 + cSuburbW * -1.4 + cUrbanW * 1.2) / 2);
+        var bernie2020Dem = baseDem + ((cRuralW * 3.8 + cSuburbW * -2.2 + cUrbanW * 0.6 + state2020Shift) / 2);
         var prevMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
+
 
 
         // Smoothly partition each county into Urban / Suburban / Rural weights (summing to 1.0)
@@ -1075,11 +1079,13 @@ fetch('counties.json')
           var dem = +(Math.max(1, Math.min(99, c.rawDem + adjust))).toFixed(2);
           var rep = +(100 - dem).toFixed(2);
           var margin = +(dem - rep).toFixed(2);
-                            var cUrbanW  = Math.max(0, Math.min(1, (c.baseDem - 54) / 22));
-          var cRuralW  = Math.max(0, Math.min(1, (46 - c.baseDem) / 20));
-          var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
-          var bernie2020Dem = c.baseDem + ((cRuralW * 5.2 + cSuburbW * -1.4 + cUrbanW * 1.2) / 2);
-          var prevMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
+                var state2020Shift = get2020StateMargin(code) - (base2020Pres[Code] || 0);
+        var cUrbanW  = Math.max(0, Math.min(1, (c.baseDem - 54) / 22));
+        var cRuralW  = Math.max(0, Math.min(1, (48 - c.baseDem) / 20));
+        var cSuburbW = Math.max(0, 1 - cUrbanW - cRuralW);
+        var bernie2020Dem = c.baseDem + ((cRuralW * 3.8 + cSuburbW * -2.2 + cUrbanW * 0.6 + state2020Shift) / 2);
+        var prevMargin = +(bernie2020Dem - (100 - bernie2020Dem)).toFixed(2);
+
 
 
           var shift = +(margin - prevMargin).toFixed(2);
