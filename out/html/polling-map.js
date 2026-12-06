@@ -875,20 +875,26 @@ wrap.textContent = '';
 wrap.appendChild(svg);
 });
 }
-    function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural) {
-    // Sharper separation between rural (<43%), suburban (43%-58%), and urban (>58%)
-    var suburbW = Math.exp(-Math.pow((baseDem - 50.5) / 8.5, 2)); // Peaks at 1.0 in ~50% suburbs
-    var urbanW  = baseDem > 50.5 ? (1 - suburbW) : 0;
-    var ruralW  = baseDem <= 50.5 ? (1 - suburbW) : 0;
+    function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural, weight) {
+    var w = Number(weight) || 15000;
+    // Normalize county size (0.0 = tiny rural county <15k votes, 1.0 = large metro county >120k votes)
+    var sizeFactor = Math.max(0, Math.min(1, (Math.log(Math.max(2000, w)) - Math.log(12000)) / (Math.log(140000) - Math.log(12000))));
 
-    // Log-odds edge compression: 50/50 counties swing 1.0x; 85/15 counties swing ~0.45x
+    // Urban core: high Democratic share (>60%) AND large population
+    var urbanW = Math.max(0, Math.min(1, (baseDem - 58) / 18)) * (0.35 + 0.65 * sizeFactor);
+
+    // Suburban halo: mid-lean (35%-64% Dem) scaled by metro size so rural Black Belt counties stay rural!
+    var leanBand = Math.exp(-Math.pow((baseDem - 49.5) / 11.5, 2));
+    var suburbW = leanBand * (0.15 + 0.85 * sizeFactor) * (1 - urbanW);
+
+    // Everything else is rural (small-population counties, whether red Plains or blue Black Belt)
+    var ruralW = Math.max(0, 1 - urbanW - suburbW);
+
     var edgeDamp = Math.max(0.25, Math.pow((baseDem * (100 - baseDem)) / 2500, 0.75));
-
-    // Deterministic county-by-county local elasticity from FIPS
     var fNum = parseInt(String(fips).replace(/\D/g, '').slice(-5), 10) || 1001;
     var hash = Math.sin(fNum * 12.9898) * 43758.5453;
     var unit = (hash - Math.floor(hash)) * 2 - 1;
-    var localTexture = unit * 0.75 * edgeDamp;
+    var localTexture = unit * 0.70 * edgeDamp;
 
     var demoDelta = ((urbanW * totUrban) + (suburbW * totSuburb) + (ruralW * totRural)) * edgeDamp;
     return baseDem + demoDelta + localTexture;
@@ -941,7 +947,7 @@ var stDemo = (q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_
         var baseDem = Number(entry.at(1));
         var weight = Number(entry.at(2)) || 1;
 
-        var rawDem = calcCountyRawDem(cleanFips, baseDem, totUrban, totSuburb, totRural);
+        var rawDem = calcCountyRawDem(cleanFips, baseDem, totUrban, totSuburb, totRural, weight);
  var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
         var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
         var suburbW = Math.max(0, 1 - urbanW - ruralW);
@@ -1121,7 +1127,7 @@ fetch('counties.json')
         var computed = list.map(function(item) {
           var baseDem = Number(item.entry.at(1));
           var w = Number(item.entry.at(2)) || 1;
-          var rawDem = calcCountyRawDem(item.fips, baseDem, totUrban, totSuburb, totRural);
+          var rawDem = calcCountyRawDem(item.fips, baseDem, totUrban, totSuburb, totRural, w);
  var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
         var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
         var suburbW = Math.max(0, 1 - urbanW - ruralW);
