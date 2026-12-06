@@ -175,23 +175,27 @@
     };
   }
 
-  function findStateShape(svg, code, name) {
-    var byId = svg.querySelector('#' + code) || svg.querySelector('#' + code.toLowerCase());
-    if (byId) return byId;
+  function findStateShapes(svg, code, name) {
+    var results = [];
+    var byId = svg.querySelectorAll('#' + code + ', #' + code.toLowerCase());
+    for (var i = 0; i < byId.length; i++) results.push(byId[i]);
+    if (results.length > 0) return results;
+
     var targetCode = code.toLowerCase();
     var targetName = name.toLowerCase();
     var candidates = svg.querySelectorAll('path, g, circle, polygon');
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
+    for (var j = 0; j < candidates.length; j++) {
+      var el = candidates[j];
       var id = (el.getAttribute('id') || '').toLowerCase();
       var label = (el.getAttribute('inkscape:label') || el.getAttribute('data-name') || '').toLowerCase();
       var cls = (el.getAttribute('class') || '').toLowerCase().split(/\s+/);
       if (id === targetCode || id === targetName || label === targetCode || label === targetName || cls.indexOf(targetCode) !== -1) {
-        return el;
+        results.push(el);
       }
     }
-    return null;
+    return results;
   }
+
 
   function loadMapSvgText(callback) {
     if (cachedSvgText) { callback(cachedSvgText); return; }
@@ -757,34 +761,40 @@ col = colorForShift(shift);
 col = colorForMargin(res.margin);
 }
 }
-var shape = findStateShape(svg, code, name);
-if (!shape) return;
-shape.style.cursor = 'pointer';
-if (shape.tagName.toLowerCase() !== 'g') {
-shape.style.setProperty('fill', col, 'important');
-}
-shape.querySelectorAll('path,circle,polygon').forEach(function(el) {
-var origFill = (el.getAttribute('fill') || '').toLowerCase();
-var origStyle = (el.getAttribute('style') || '').toLowerCase();
-if (origFill === 'none' || origStyle.indexOf('fill:none') !== -1 || origStyle.indexOf('fill: none') !== -1) return;
-el.style.setProperty('fill', col, 'important');
-});
-shape.onclick = function(e) {
-e.stopPropagation();
-zoomedState = code;
-scheduleMapUpdate();
-};
-shape.onpointerenter = function(e) {
-renderTooltip(tip, res, code, activeTab, isActive);
-moveFixedTooltip(tip, e);
-};
-shape.onpointermove = function(e) {
-moveFixedTooltip(tip, e);
-};
-shape.onpointerleave = function() {
-tip.style.display = 'none';
-};
-});
+        var shapes = findStateShapes(svg, code, name);
+        if (!shapes.length) return;
+
+        shapes.forEach(function(shape) {
+          shape.style.cursor = 'pointer';
+          if (shape.tagName.toLowerCase() !== 'g') {
+            shape.removeAttribute('style');
+            shape.style.cursor = 'pointer';
+            shape.style.setProperty('fill', col, 'important');
+          }
+          shape.querySelectorAll('path,circle,polygon').forEach(function(el) {
+            var origFill = (el.getAttribute('fill') || '').toLowerCase();
+            if (origFill === 'none') return;
+            el.removeAttribute('style');
+            el.style.setProperty('fill', col, 'important');
+          });
+
+          shape.onclick = function(e) {
+            e.stopPropagation();
+            zoomedState = code;
+            scheduleMapUpdate();
+          };
+          shape.onpointerenter = function(e) {
+            renderTooltip(tip, res, code, activeTab, isActive);
+            moveFixedTooltip(tip, e);
+          };
+          shape.onpointermove = function(e) {
+            moveFixedTooltip(tip, e);
+          };
+          shape.onpointerleave = function() {
+            tip.style.display = 'none';
+          };
+        });
+
 wrap.textContent = '';
 wrap.appendChild(svg);
 });
