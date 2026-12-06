@@ -79,6 +79,7 @@
   var wikiGranular = true;
   var isDarkMode = false;
   var zoomedState = null;
+  var geoLevel = 'state';
   var isNewsOpen = true;
   var isNewsDark = false;
   var mapRenderQueued = false;
@@ -424,7 +425,7 @@ tip.appendChild(rRow);
       content.appendChild(scoreboard);
     }
 
-    var subbar = content.querySelector('.nyt-subbar');
+        var subbar = content.querySelector('.nyt-subbar');
     if (!subbar) {
       subbar = document.createElement('div');
       subbar.className = 'nyt-subbar';
@@ -447,7 +448,6 @@ tip.appendChild(rRow);
         { id: 'pres', label: 'Presidential' },
         { id: 'senate', label: 'Senate' },
         { id: 'gov', label: 'Governor' }
-
       ].forEach(function(t) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -461,12 +461,7 @@ tip.appendChild(rRow);
         raceTabs.appendChild(b);
       });
 
-      var metaRight = document.createElement('div');
-      metaRight.className = 'polling-map-meta';
-      subbar.appendChild(raceTabs);
-      subbar.appendChild(metaRight);
-      content.appendChild(subbar);
-            var geoBtn = document.createElement('button');
+      var geoBtn = document.createElement('button');
       geoBtn.type = 'button';
       geoBtn.className = 'nyt-geo-toggle-btn';
       geoBtn.onclick = function() {
@@ -476,6 +471,11 @@ tip.appendChild(rRow);
       };
       raceTabs.appendChild(geoBtn);
 
+      var metaRight = document.createElement('div');
+      metaRight.className = 'polling-map-meta';
+      subbar.appendChild(raceTabs);
+      subbar.appendChild(metaRight);
+      content.appendChild(subbar);
     }
 
     var backBtn = subbar.querySelector('.polling-map-back-btn');
@@ -489,17 +489,15 @@ tip.appendChild(rRow);
       var act = b.dataset.tab === activeTab;
       b.style.cssText = 'border:none;border-bottom:' + (act ? '2.5px solid ' + (isDarkMode ? 'rgb(255,255,255)' : 'rgb(18,18,18)') : '2px solid transparent') + ';background:transparent;font-size:13px;padding:6px 12px;cursor:pointer;color:' + (act ? (isDarkMode ? 'rgb(255,255,255)' : 'rgb(18,18,18)') : 'rgb(130,130,130)') + ';font-weight:' + (act ? '700' : '500') + ';';
     });
-      var geoBtn = document.createElement('button');
-      geoBtn.type = 'button';
-      geoBtn.className = 'nyt-geo-toggle-btn';
-      geoBtn.onclick = function() {
-        geoLevel = (geoLevel === 'state') ? 'county' : 'state';
-        zoomedState = null;
-        scheduleMapUpdate();
-      };
-      raceTabs.appendChild(geoBtn);
 
-    var wrap = content.querySelector('.polling-map-svg-wrap');
+    var geoBtn = subbar.querySelector('.nyt-geo-toggle-btn');
+    if (geoBtn) {
+      styleBtn(geoBtn, geoLevel === 'county');
+      geoBtn.style.marginLeft = '12px';
+      geoBtn.style.display = (!zoomedState && mapViewMode !== 'flips') ? 'inline-block' : 'none';
+      geoBtn.textContent = geoLevel === 'county' ? 'View: By County' : 'View: By State';
+    }
+
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.className = 'polling-map-svg-wrap';
@@ -648,8 +646,9 @@ tip.appendChild(rRow);
     keyDiv.appendChild(rLbl);
 
     var rSwatches = (mapViewMode === 'shifts')
-      ? ['rgb(153,27,27)', 'rgb(220,38,38)', 'rgb(248,113,113)', 'rgb(254,202,202)']
-      : ((activePalette === 'wiki' && wikiGranular) ? pal.rep8.slice().reverse() : pal.rep.slice().reverse());
+  ? pal.rep.slice().reverse()
+  : ((activePalette === 'wiki' && wikiGranular) ? pal.rep8.slice().reverse() : pal.rep.slice().reverse());
+
 
     rSwatches.forEach(function(col) {
       var sw = document.createElement('span');
