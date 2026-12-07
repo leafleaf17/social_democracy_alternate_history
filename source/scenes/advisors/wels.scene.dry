@@ -290,6 +290,7 @@ go-to: state_demos
 @nat_flat_turnout
 title: National Flat Buffs & Turnout
 subtitle: Shift overall national popular vote or demographic turnout.
+
  @flat_p2: National Flat Buff +2%
  @flat_p5: National Flat Buff +5%
  @flat_m2: National Flat Buff -2%
@@ -298,53 +299,66 @@ subtitle: Shift overall national popular vote or demographic turnout.
  @turn_black_up: Black Turnout Surge (+20% in GA, NC, MI, PA, WI)
  @turn_rural_up: Rural Turnout Surge (+20% in PA, MI, WI, OH, IA)
  @root:  Back to Debug Menu
+
 @flat_p2
 title: National Flat Buff +2%
 on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) + 2; simulate_polling(); !}
 go-to: nat_flat_turnout
+
 @flat_p5
 title: National Flat Buff +5%
 on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) + 5; simulate_polling(); !}
 go-to: nat_flat_turnout
+
 @flat_m2
 title: National Flat Buff -2%
 on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) - 2; simulate_polling(); !}
 go-to: nat_flat_turnout
 @flat_m5
+
 title: National Flat Buff -5%
 on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) - 5; simulate_polling(); !}
 go-to: nat_flat_turnout
+
 @turn_youth_up
 title: Youth Turnout Surge (+25% Swing States)
 on-arrival: {! Q.state_turnout = Q.state_turnout || {}; ['PA','MI','WI','AZ','GA','NV'].forEach(function(st) { Q.state_turnout[st] = Q.state_turnout[st] || {}; Q.state_turnout[st].age = Q.state_turnout[st].age || {}; Q.state_turnout[st].age.youth = (Q.state_turnout[st].age.youth || 1.0) + 0.25; }); simulate_polling(); !}
 go-to: nat_flat_turnout
+
 @turn_black_up
 title: Black Turnout Surge (+20% Key States)
 on-arrival: {! Q.state_turnout = Q.state_turnout || {}; ['GA','NC','MI','PA','WI'].forEach(function(st) { Q.state_turnout[st] = Q.state_turnout[st] || {}; Q.state_turnout[st].race = Q.state_turnout[st].race || {}; Q.state_turnout[st].race.black = (Q.state_turnout[st].race.black || 1.0) + 0.20; }); simulate_polling(); !}
 go-to: nat_flat_turnout
+
 @turn_rural_up
 title: Rural Turnout Surge (+20% Midwest)
 on-arrival: {! Q.state_turnout = Q.state_turnout || {}; ['PA','MI','WI','OH','IA'].forEach(function(st) { Q.state_turnout[st] = Q.state_turnout[st] || {}; Q.state_turnout[st].geo = Q.state_turnout[st].geo || {}; Q.state_turnout[st].geo.rural = (Q.state_turnout[st].geo.rural || 1.0) + 0.20; }); simulate_polling(); !}
 go-to: nat_flat_turnout
+
 @election_triggers
 title: Trigger Election Night & Reset Tools
 subtitle: Launch Election Night immediately or reset national demographics.
+
  @launch_en_2022: Launch 2022 Midterm Election Night Now
  @launch_en_2024: Launch 2024 Presidential Election Night Now
  @reset_nat_demo: Reset All National Demographics & Flat Buffs to Default
  @root:  Back to Debug Menu
+
 @launch_en_2022
 title: Launch 2022 Midterm Election Night Now
 on-arrival: {! simulate_polling(); if (window.openElectionNight) window.openElectionNight(2022); !}
 go-to: root
+
 @launch_en_2024
 title: Launch 2024 Presidential Election Night Now
 on-arrival: {! simulate_polling(); if (window.openElectionNight) window.openElectionNight(2024); !}
 go-to: root
+
 @reset_nat_demo
 title: Reset All National Demographics & Flat Buffs to Default
 on-arrival: {! Q.nat_support = { race: { white: 43, black: 83, hispanic: 64, asian: 63 }, edu: { college: 58, noncollege: 44 }, geo: { urban: 65, suburban: 50, rural: 33 }, age: { youth: 60, mid: 49, old: 47, senior: 47 }, inc: { low: 56, mid: 50, high: 45 } }; Q.nat_flat_buff = 0; Q.state_demo_buffs = {}; simulate_polling(); !}
 go-to: root
+
 @clear_agenda
 title: Clear the agenda
 subtitle: Removes all cards from the hand (No cooldown).
