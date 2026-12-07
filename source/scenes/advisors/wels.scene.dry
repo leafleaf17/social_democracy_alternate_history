@@ -246,7 +246,7 @@ subtitle: Test localized county halos, regional waves, and state buffs.
 - @st_rust_wwc_p10: Rust Belt (PA/MI/WI/OH/IA) Non-College +10%
 - @st_rust_wwc_m10: Rust Belt (PA/MI/WI/OH/IA) Non-College -10%
 - @st_az_nv_hisp_p15: AZ & NV Hispanic +15%
-- @root: ← Back to Debug Menu
+- @root: Back to Debug Menu
 
 @st_ga_sub_p5
 title: Georgia Suburbs +5%
@@ -287,6 +287,7 @@ go-to: state_demos
 title: AZ & NV Hispanic +15%
 on-arrival: {! Q.state_dem_support = Q.state_dem_support || {}; ['AZ','NV'].forEach(function(st) { Q.state_dem_support[st] = Q.state_dem_support[st] || {}; Q.state_dem_support[st].race = Q.state_dem_support[st].race || {}; Q.state_dem_support[st].race.hispanic = (Q.state_dem_support[st].race.hispanic || 0) + 15; }); simulate_polling(); !}
 go-to: state_demos
+
 @nat_flat_turnout
 title: National Flat Buffs & Turnout
 subtitle: Shift overall national popular vote or demographic turnout.
@@ -316,6 +317,7 @@ on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) - 2; simulate_polling();
 go-to: nat_flat_turnout
 @flat_m5
 
+@flat_m5
 title: National Flat Buff -5%
 on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) - 5; simulate_polling(); !}
 go-to: nat_flat_turnout
