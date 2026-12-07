@@ -546,7 +546,7 @@ tip.appendChild(rRow);
     if (geoBtn) {
       styleBtn(geoBtn, geoLevel === 'county');
       geoBtn.style.marginLeft = '12px';
-      geoBtn.style.display = (!zoomedState && mapViewMode !== 'flips') ? 'inline-block' : 'none';
+      geoBtn.style.display = (!zoomedState ) ? 'inline-block' : 'none';
       geoBtn.textContent = geoLevel === 'county' ? 'View: By County' : 'View: By State';
     }
         var wrap = content.querySelector('.polling-map-svg-wrap');
@@ -795,7 +795,7 @@ if (!wrap) return;
       return;
     }
 
-    if (!zoomedState && geoLevel === 'county' && mapViewMode !== 'flips') {
+    if (!zoomedState && geoLevel === 'county' ) {
       renderNationalCounties(wrap, q, polling, activeList, tip);
       return;
     }
