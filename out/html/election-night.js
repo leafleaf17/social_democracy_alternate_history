@@ -493,12 +493,19 @@ svg.appendChild(arrowGroup);
     var dCollege = ((nat.edu && nat.edu.college !== undefined) ? Number(nat.edu.college) : base.college) - base.college;
     var dWWC     = ((nat.edu && nat.edu.noncollege !== undefined) ? Number(nat.edu.noncollege) : base.noncollege) - base.noncollege;
 
-        var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
+            var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
     var stDemo = (q && q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_support[stCode].geo) || (q && q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
 
-    var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20) + ((Number(stDemo.urban) || 0) * 0.65) + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
-    var totSuburb = (dSuburb * 0.20) + ((Number(stDemo.suburban) || 0) * 0.65) + ((dCollege - dWWC) * 0.06);
-    var totRural  = (dRural * 0.20)  + ((Number(stDemo.rural) || 0) * 0.65)    - ((dCollege - dWWC) * 0.12);
+    var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20)
+                  + ((Number(stDemo.urban) || 0) * 0.65)
+                  + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
+    var totSuburb = (dSuburb * 0.35)
+                  + ((Number(stDemo.suburban) || 0) * 0.65)
+                  + ((dCollege - dWWC) * 0.06);
+    var totRural  = (dRural * 0.20)
+                  + ((Number(stDemo.rural) || 0) * 0.65)
+                  - ((dCollege - dWWC) * 0.12);
+
 
 
     var targetDem = 50 + (stateNowMargin / 2);

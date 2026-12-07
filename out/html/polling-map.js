@@ -930,9 +930,16 @@ var stDemo = (q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_
 
 
               var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
-             var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20) + ((Number(stDemo.urban) || 0) * 0.65) + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
-      var totSuburb = (dSuburb * 0.35) + ((Number(stDemo.suburban) || 0) * 0.65) + ((dCollege - dWWC) * 0.06);
-      var totRural  = (dRural * 0.20)  + ((Number(stDemo.rural) || 0) * 0.65)    - ((dCollege - dWWC) * 0.12);
+              var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20)
+                 + ((Number(stDemo.urban) || 0) * 0.65)
+                 + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
+   var totSuburb = (dSuburb * 0.35)
+                 + ((Number(stDemo.suburban) || 0) * 0.65)
+                 + ((dCollege - dWWC) * 0.06);
+   var totRural  = (dRural * 0.20)
+                 + ((Number(stDemo.rural) || 0) * 0.65)
+                 - ((dCollege - dWWC) * 0.12);
+
 
 
 
@@ -1132,12 +1139,19 @@ fetch('counties.json')
 
         var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
         var stRes = calcRaceResult(q, polling, code, activeTab);
-       var stDemo = (q.state_dem_support && q.state_dem_support[code] && q.state_dem_support[code].geo) || (q.state_demo_buffs && q.state_demo_buffs[code]) || {};
-
                var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(code) !== -1;
-            var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20) + ((Number(stDemo.urban) || 0) * 0.65) + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
-      var totSuburb = (dSuburb * 0.35) + ((Number(stDemo.suburban) || 0) * 0.65) + ((dCollege - dWWC) * 0.06);
-      var totRural  = (dRural * 0.20)  + ((Number(stDemo.rural) || 0) * 0.65)    - ((dCollege - dWWC) * 0.12);
+        var stDemo = (q.state_dem_support && q.state_dem_support[code] && q.state_dem_support[code].geo) || (q.state_demo_buffs && q.state_demo_buffs[code]) || {};
+
+        var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20)
+                      + ((Number(stDemo.urban) || 0) * 0.65)
+                      + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
+        var totSuburb = (dSuburb * 0.35)
+                      + ((Number(stDemo.suburban) || 0) * 0.65)
+                      + ((dCollege - dWWC) * 0.06);
+        var totRural  = (dRural * 0.20)
+                      + ((Number(stDemo.rural) || 0) * 0.65)
+                      - ((dCollege - dWWC) * 0.12);
+
 
 
         var state2020Shift = get2020StateMargin(code) - (base2020Pres[code] || 0);
