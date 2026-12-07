@@ -284,9 +284,7 @@ if (Q.year <= 2021 ) {
 // primary
 //atlanta trend 
 // atlanta trend (one-time February 2021 test boost)
-if (Q.year === 2021 && Q.month === 2) {
-    addStateDemo('GA', 'geo', 'suburban', 44.5);
-}
+
 
 if (Q.year === 2021 && Q.month === 7 && !Q.july_2021_primaries_done) {
     Q.july_2021_primaries_done = 1;
