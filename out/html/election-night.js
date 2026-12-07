@@ -449,64 +449,15 @@ arrowGroup.appendChild(createSleekNytArrow(ns, cx, cy, len, shaftThick, angleDeg
 });
 svg.appendChild(arrowGroup);
 }
-     function calcCountyRawDem(fips, baseDem, totUrban, totSuburb, totRural, relWeight) {
-    var relW = Number(relWeight) || 1.0;
-
-    // 1. Metro size factor: 0.0 for tiny rural/Black Belt counties (relW < 0.7), 1.0 for major metro/suburban counties (relW > 2.2)
-    var sizeFactor = Math.max(0, Math.min(1, (relW - 0.55) / 1.75));
-    var metroMass = Math.pow(sizeFactor, 1.35); // Strongly suppresses small Black Belt counties (<0.55 relW)
-
-    // 2. Urban core: very high Democratic share (>64%) AND major metro size (e.g., Fulton, DeKalb, Cook, Wayne)
-    var urbanW = Math.max(0, Math.min(1, (baseDem - 62) / 14)) * metroMass;
-
-    // 3. Suburban halo: ANY large/medium metro county (from 26% exurbs like Forsyth/Cherokee up to 62% inner suburbs like Cobb/Gwinnett)
-    var subReach = Math.max(0, Math.min(1, (baseDem - 24) / 14)) * Math.max(0, Math.min(1, (72 - baseDem) / 12));
-    var suburbW = metroMass * subReach * (1 - urbanW);
-
-    // 4. Rural: all small-population counties (including rural Black Belt & South GA)
-    var ruralW = Math.max(0, 1 - urbanW - suburbW);
-
-    var edgeDamp = Math.max(0.25, Math.pow((baseDem * (100 - baseDem)) / 2500, 0.70));
-    var fNum = parseInt(String(fips).replace(/\D/g, '').slice(-5), 10) || 1001;
-    var hash = Math.sin(fNum * 12.9898) * 43758.5453;
-    var unit = (hash - Math.floor(hash)) * 2 - 1;
-    var localTexture = unit * 0.65 * edgeDamp;
-
-    var demoDelta = ((urbanW * totUrban) + (suburbW * totSuburb) + (ruralW * totRural)) * edgeDamp;
-    return baseDem + demoDelta + localTexture;
-  }
-
-
-
-// Demographic county shift engine reconciled to each state's exact margin
-    function buildCountyDataForState(q, cData, stCode, stateNowMargin, stateBaseMargin) {
+      // Demographic county-shift engine reconciled to each state's exact margin
+  function buildCountyDataForState(q, cData, stCode, stateNowMargin, stateBaseMargin) {
     var pref = stateFips[stCode];
     var out = {};
     if (!pref || !cData) return out;
 
     var nat = (q && q.nat_support) || {};
-    var base = { urban: 65, suburban: 50, rural: 33, college: 58, noncollege: 44 };
-
-    var dUrban   = ((nat.geo && nat.geo.urban !== undefined) ? Number(nat.geo.urban) : base.urban) - base.urban;
-    var dSuburb  = ((nat.geo && nat.geo.suburban !== undefined) ? Number(nat.geo.suburban) : base.suburban) - base.suburban;
-    var dRural   = ((nat.geo && nat.geo.rural !== undefined) ? Number(nat.geo.rural) : base.rural) - base.rural;
-    var dCollege = ((nat.edu && nat.edu.college !== undefined) ? Number(nat.edu.college) : base.college) - base.college;
-    var dWWC     = ((nat.edu && nat.edu.noncollege !== undefined) ? Number(nat.edu.noncollege) : base.noncollege) - base.noncollege;
-
-            var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
-    var stDemo = (q && q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_support[stCode].geo) || (q && q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
-
-    var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20)
-                  + ((Number(stDemo.urban) || 0) * 0.65)
-                  + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
-    var totSuburb = (dSuburb * 0.35)
-                  + ((Number(stDemo.suburban) || 0) * 0.65)
-                  + ((dCollege - dWWC) * 0.06);
-    var totRural  = (dRural * 0.20)
-                  + ((Number(stDemo.rural) || 0) * 0.65)
-                  - ((dCollege - dWWC) * 0.12);
-
-
+    var stSup = (q && q.state_dem_support && q.state_dem_support[stCode]) || {};
+    var stLegacyGeo = (q && q.state_demo_buffs && q.state_demo_buffs[stCode]) || {};
 
     var targetDem = 50 + (stateNowMargin / 2);
     var target2020Dem = 50 + (get2020StateMargin(stCode) / 2);
@@ -515,24 +466,30 @@ svg.appendChild(arrowGroup);
     var totalWeight = 0;
     var temp = [];
 
-  var stateKeys = Object.keys(cData).filter(function(fips) {
+    var stateKeys = Object.keys(cData).filter(function(fips) {
       return String(fips).replace(/^.*US/i, '').padStart(5, '0').slice(0, 2) === pref;
     });
     var countyCount = Math.max(1, stateKeys.length);
+    var rawWeightSum = stateKeys.reduce(function(acc, fips) {
+      return acc + (Number(cData[fips].at(2)) || 1);
+    }, 0);
+    var meanW = (rawWeightSum / countyCount) || 1;
 
     stateKeys.forEach(function(fips) {
       var cleanFips = String(fips).replace(/^.*US/i, '').padStart(5, '0');
       var entry = cData[fips];
       var base20Dem = Number(entry.at(1));
-      var weight = Number(entry.at(2)) || (1 / countyCount);
+      var weight = Number(entry.at(2)) || meanW;
 
-      var rawDem = calcCountyRawDem(cleanFips, base20Dem, totUrban, totSuburb, totRural, weight * countyCount);
-
-      var urbanW  = Math.max(0, Math.min(1, (base20Dem - 54) / 22));
-      var ruralW  = Math.max(0, Math.min(1, (44 - base20Dem) / 20));
-      var suburbW = Math.max(0, 1 - urbanW - ruralW);
-      var countyDemo2020 = (ruralW * bernie2020Config.rural) + (suburbW * bernie2020Config.suburban) + (urbanW * bernie2020Config.urban);
-      var raw2020Dem = base20Dem + (countyDemo2020 / 2);
+      var rawDem = calcCountyRawDem(cleanFips, base20Dem, nat, stSup, stLegacyGeo, weight / meanW);
+      var raw2020Dem = calcCountyRawDem(
+        '00000',
+        base20Dem,
+        { geo: { urban: 65 + bernie2020Config.urban, suburban: 50 + bernie2020Config.suburban, rural: 33 + bernie2020Config.rural } },
+        {},
+        {},
+        weight / meanW
+      );
 
       temp.push({ fips: cleanFips, name: entry.at(0), rawDem: rawDem, raw2020Dem: raw2020Dem, weight: weight, dStr: entry.at(3) });
       weightedSum += rawDem * weight;
@@ -566,6 +523,7 @@ svg.appendChild(arrowGroup);
 
     return out;
   }
+
 
   
 function initElectionData(mode) {
