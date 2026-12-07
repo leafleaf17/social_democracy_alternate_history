@@ -1,61 +1,352 @@
-title: Nancy Pelosi
+title: Election Debug Sandbox
 is-pinned-card: true
 tags: advisor, centrist
 card-image: img/portraits/WelsOtto.jpg
 view-if: pelosi_advisor = 1
 new-page: true
 
-= Otto Wels
+= Election Testing & Debug Sandbox
 
-Wels is the long-time chairman of the SPD. He is a gifted organizer and a member of the centrist faction.
+Use this zero-cooldown debug menu to test national demographic swings, state-specific realignments, flat margin shifts, turnout surges, or trigger immediate Election Night simulations. Every option recalculates `simulate_polling()` immediately.
 
-- @clear_agenda
-- @party_discipline
-- @emergency_fundraising
-- @snap_election
-- @root: Return to main
+- @nat_geo: National Geography (Urban / Suburban / Rural)
+- @nat_race: National Race (White / Black / Hispanic / Asian)
+- @nat_edu: National Education (College / Non-College)
+- @nat_age_inc: National Age & Income
+- @state_demos: State-Specific Demographic Tests (GA, TX, AZ, Rust Belt, etc.)
+- @nat_flat_turnout: National Flat Margin & Turnout Multipliers
+- @election_triggers: Trigger Election Night / Reset Sandbox
+- @clear_agenda: Clear the agenda (No cooldown)
 
+@nat_geo
+title: National Geography Shifts
+subtitle: Test Urban, Suburban, and Rural swings across all 50 states.
+
+- @geo_sub_p5: Suburban +5%
+- @geo_sub_p15: Suburban +15%
+- @geo_sub_m5: Suburban -5%
+- @geo_sub_m15: Suburban -15%
+- @geo_urb_p10: Urban +10%
+- @geo_urb_m10: Urban -10%
+- @geo_rur_p10: Rural +10%
+- @geo_rur_m10: Rural -10%
+- @root: ← Back to Debug Menu
+
+@geo_sub_p5
+title: Suburban +5%
+on-arrival: {! Q.nat_support.geo.suburban += 5; simulate_polling(); !}
+go-to: nat_geo
+
+@geo_sub_p15
+title: Suburban +15%
+on-arrival: {! Q.nat_support.geo.suburban += 15; simulate_polling(); !}
+go-to: nat_geo
+
+@geo_sub_m5
+title: Suburban -5%
+on-arrival: {! Q.nat_support.geo.suburban -= 5; simulate_polling(); !}
+go-to: nat_geo
+
+@geo_sub_m15
+title: Suburban -15%
+on-arrival: {! Q.nat_support.geo.suburban -= 15; simulate_polling(); !}
+go-to: nat_geo
+
+@geo_urb_p10
+title: Urban +10%
+on-arrival: {! Q.nat_support.geo.urban += 10; simulate_polling(); !}
+go-to: nat_geo
+
+@geo_urb_m10
+title: Urban -10%
+on-arrival: {! Q.nat_support.geo.urban -= 10; simulate_polling(); !}
+go-to: nat_geo
+
+@geo_rur_p10
+title: Rural +10%
+on-arrival: {! Q.nat_support.geo.rural += 10; simulate_polling(); !}
+go-to: nat_geo
+
+@geo_rur_m10
+title: Rural -10%
+on-arrival: {! Q.nat_support.geo.rural -= 10; simulate_polling(); !}
+go-to: nat_geo
+
+@nat_race
+title: National Race Shifts
+subtitle: Test Hispanic, Black, White, and Asian swings.
+
+- @race_hisp_p10: Hispanic +10%
+- @race_hisp_p25: Hispanic +25%
+- @race_hisp_m10: Hispanic -10%
+- @race_hisp_m25: Hispanic -25%
+- @race_black_p10: Black +10%
+- @race_black_m15: Black -15%
+- @race_white_p5: White +5%
+- @race_white_m5: White -5%
+- @race_asian_p15: Asian +15%
+- @race_asian_m15: Asian -15%
+- @root: ← Back to Debug Menu
+
+@race_hisp_p10
+title: Hispanic +10%
+on-arrival: {! Q.nat_support.race.hispanic += 10; simulate_polling(); !}
+go-to: nat_race
+
+@race_hisp_p25
+title: Hispanic +25%
+on-arrival: {! Q.nat_support.race.hispanic += 25; simulate_polling(); !}
+go-to: nat_race
+
+@race_hisp_m10
+title: Hispanic -10%
+on-arrival: {! Q.nat_support.race.hispanic -= 10; simulate_polling(); !}
+go-to: nat_race
+
+@race_hisp_m25
+title: Hispanic -25%
+on-arrival: {! Q.nat_support.race.hispanic -= 25; simulate_polling(); !}
+go-to: nat_race
+
+@race_black_p10
+title: Black +10%
+on-arrival: {! Q.nat_support.race.black += 10; simulate_polling(); !}
+go-to: nat_race
+
+@race_black_m15
+title: Black -15%
+on-arrival: {! Q.nat_support.race.black -= 15; simulate_polling(); !}
+go-to: nat_race
+
+@race_white_p5
+title: White +5%
+on-arrival: {! Q.nat_support.race.white += 5; simulate_polling(); !}
+go-to: nat_race
+
+@race_white_m5
+title: White -5%
+on-arrival: {! Q.nat_support.race.white -= 5; simulate_polling(); !}
+go-to: nat_race
+
+@race_asian_p15
+title: Asian +15%
+on-arrival: {! Q.nat_support.race.asian += 15; simulate_polling(); !}
+go-to: nat_race
+
+@race_asian_m15
+title: Asian -15%
+on-arrival: {! Q.nat_support.race.asian -= 15; simulate_polling(); !}
+go-to: nat_race
+
+@nat_edu
+title: National Education Shifts
+subtitle: Test Diploma Divide (College vs. Non-College).
+
+- @edu_col_p10: College +10%
+- @edu_col_m10: College -10%
+- @edu_wwc_p10: Non-College +10%
+- @edu_wwc_m10: Non-College -10%
+- @edu_diploma_polarize: Diploma Realignment (College +12%, Non-College -8%)
+- @edu_populist_wave: Populist Wave (Non-College +12%, College -6%)
+- @root: ← Back to Debug Menu
+
+@edu_col_p10
+title: College +10%
+on-arrival: {! Q.nat_support.edu.college += 10; simulate_polling(); !}
+go-to: nat_edu
+
+@edu_col_m10
+title: College -10%
+on-arrival: {! Q.nat_support.edu.college -= 10; simulate_polling(); !}
+go-to: nat_edu
+
+@edu_wwc_p10
+title: Non-College +10%
+on-arrival: {! Q.nat_support.edu.noncollege += 10; simulate_polling(); !}
+go-to: nat_edu
+
+@edu_wwc_m10
+title: Non-College -10%
+on-arrival: {! Q.nat_support.edu.noncollege -= 10; simulate_polling(); !}
+go-to: nat_edu
+
+@edu_diploma_polarize
+title: Diploma Realignment (College +12%, Non-College -8%)
+on-arrival: {! Q.nat_support.edu.college += 12; Q.nat_support.edu.noncollege -= 8; simulate_polling(); !}
+go-to: nat_edu
+
+@edu_populist_wave
+title: Populist Wave (Non-College +12%, College -6%)
+on-arrival: {! Q.nat_support.edu.noncollege += 12; Q.nat_support.edu.college -= 6; simulate_polling(); !}
+go-to: nat_edu
+
+@nat_age_inc
+title: National Age & Income Shifts
+subtitle: Test Youth, Seniors, Low-Income, and High-Income voters.
+
+- @age_youth_p15: Youth +15%
+- @age_youth_m15: Youth -15%
+- @age_senior_p10: Seniors +10%
+- @age_senior_m10: Seniors -10%
+- @inc_low_p15: Low-Income +15%
+- @inc_low_m15: Low-Income -15%
+- @inc_high_p15: High-Income +15%
+- @inc_high_m15: High-Income -15%
+- @root: ← Back to Debug Menu
+
+@age_youth_p15
+title: Youth +15%
+on-arrival: {! Q.nat_support.age.youth += 15; simulate_polling(); !}
+go-to: nat_age_inc
+
+@age_youth_m15
+title: Youth -15%
+on-arrival: {! Q.nat_support.age.youth -= 15; simulate_polling(); !}
+go-to: nat_age_inc
+
+@age_senior_p10
+title: Seniors +10%
+on-arrival: {! Q.nat_support.age.senior += 10; simulate_polling(); !}
+go-to: nat_age_inc
+
+@age_senior_m10
+title: Seniors -10%
+on-arrival: {! Q.nat_support.age.senior -= 10; simulate_polling(); !}
+go-to: nat_age_inc
+
+@inc_low_p15
+title: Low-Income +15%
+on-arrival: {! Q.nat_support.inc.low += 15; simulate_polling(); !}
+go-to: nat_age_inc
+
+@inc_low_m15
+title: Low-Income -15%
+on-arrival: {! Q.nat_support.inc.low -= 15; simulate_polling(); !}
+go-to: nat_age_inc
+
+@inc_high_p15
+title: High-Income +15%
+on-arrival: {! Q.nat_support.inc.high += 15; simulate_polling(); !}
+go-to: nat_age_inc
+
+@inc_high_m15
+title: High-Income -15%
+on-arrival: {! Q.nat_support.inc.high -= 15; simulate_polling(); !}
+go-to: nat_age_inc
+
+@state_demos
+title: State-Specific Demographic Tests
+subtitle: Test localized county halos, regional waves, and state buffs.
+
+- @st_ga_sub_p5: Georgia Suburbs +5% (Atlanta Halo Light)
+- @st_ga_sub_p15: Georgia Suburbs +15% (Atlanta Halo Heavy)
+- @st_tx_hisp_m20: Texas Hispanic -20% (RGV Collapse)
+- @st_tx_sub_p12: Texas Suburbs +12% (Texas Triangle Boom)
+- @st_fl_hisp_m25: Florida Hispanic -25% (Miami-Dade Flip)
+- @st_rust_wwc_p10: Rust Belt (PA/MI/WI/OH/IA) Non-College +10%
+- @st_rust_wwc_m10: Rust Belt (PA/MI/WI/OH/IA) Non-College -10%
+- @st_az_nv_hisp_p15: AZ & NV Hispanic +15%
+- @root: ← Back to Debug Menu
+
+@st_ga_sub_p5
+title: Georgia Suburbs +5%
+on-arrival: {! Q.state_dem_support = Q.state_dem_support || {}; Q.state_dem_support.GA = Q.state_dem_support.GA || {}; Q.state_dem_support.GA.geo = Q.state_dem_support.GA.geo || {}; Q.state_dem_support.GA.geo.suburban = (Q.state_dem_support.GA.geo.suburban || 0) + 5; simulate_polling(); !}
+go-to: state_demos
+
+@st_ga_sub_p15
+title: Georgia Suburbs +15%
+on-arrival: {! Q.state_dem_support = Q.state_dem_support || {}; Q.state_dem_support.GA = Q.state_dem_support.GA || {}; Q.state_dem_support.GA.geo = Q.state_dem_support.GA.geo || {}; Q.state_dem_support.GA.geo.suburban = (Q.state_dem_support.GA.geo.suburban || 0) + 15; simulate_polling(); !}
+go-to: state_demos
+
+@st_tx_hisp_m20
+title: Texas Hispanic -20%
+on-arrival: {! Q.state_dem_support = Q.state_dem_support || {}; Q.state_dem_support.TX = Q.state_dem_support.TX || {}; Q.state_dem_support.TX.race = Q.state_dem_support.TX.race || {}; Q.state_dem_support.TX.race.hispanic = (Q.state_dem_support.TX.race.hispanic || 0) - 20; simulate_polling(); !}
+go-to: state_demos
+
+@st_tx_sub_p12
+title: Texas Suburbs +12%
+on-arrival: {! Q.state_dem_support = Q.state_dem_support || {}; Q.state_dem_support.TX = Q.state_dem_support.TX || {}; Q.state_dem_support.TX.geo = Q.state_dem_support.TX.geo || {}; Q.state_dem_support.TX.geo.suburban = (Q.state_dem_support.TX.geo.suburban || 0) + 12; simulate_polling(); !}
+go-to: state_demos
+
+@st_fl_hisp_m25
+title: Florida Hispanic -25%
+on-arrival: {! Q.state_dem_support = Q.state_dem_support || {}; Q.state_dem_support.FL = Q.state_dem_support.FL || {}; Q.state_dem_support.FL.race = Q.state_dem_support.FL.race || {}; Q.state_dem_support.FL.race.hispanic = (Q.state_dem_support.FL.race.hispanic || 0) - 25; simulate_polling(); !}
+go-to: state_demos
+
+@st_rust_wwc_p10
+title: Rust Belt Non-College +10%
+on-arrival: {! Q.state_dem_support = Q.state_dem_support || {}; ['PA','MI','WI','OH','IA'].forEach(function(st) { Q.state_dem_support[st] = Q.state_dem_support[st] || {}; Q.state_dem_support[st].edu = Q.state_dem_support[st].edu || {}; Q.state_dem_support[st].edu.noncollege = (Q.state_dem_support[st].edu.noncollege || 0) + 10; }); simulate_polling(); !}
+go-to: state_demos
+
+@st_rust_wwc_m10
+title: Rust Belt Non-College -10%
+on-arrival: {! Q.state_dem_support = Q.state_dem_support || {}; ['PA','MI','WI','OH','IA'].forEach(function(st) { Q.state_dem_support[st] = Q.state_dem_support[st] || {}; Q.state_dem_support[st].edu = Q.state_dem_support[st].edu || {}; Q.state_dem_support[st].edu.noncollege = (Q.state_dem_support[st].edu.noncollege || 0) - 10; }); simulate_polling(); !}
+go-to: state_demos
+
+@st_az_nv_hisp_p15
+title: AZ & NV Hispanic +15%
+on-arrival: {! Q.state_dem_support = Q.state_dem_support || {}; ['AZ','NV'].forEach(function(st) { Q.state_dem_support[st] = Q.state_dem_support[st] || {}; Q.state_dem_support[st].race = Q.state_dem_support[st].race || {}; Q.state_dem_support[st].race.hispanic = (Q.state_dem_support[st].race.hispanic || 0) + 15; }); simulate_polling(); !}
+go-to: state_demos
+@nat_flat_turnout
+title: National Flat Buffs & Turnout
+subtitle: Shift overall national popular vote or demographic turnout.
+ @flat_p2: National Flat Buff +2%
+ @flat_p5: National Flat Buff +5%
+ @flat_m2: National Flat Buff -2%
+ @flat_m5: National Flat Buff -5%
+ @turn_youth_up: Youth Turnout Surge (+25% in PA, MI, WI, AZ, GA, NV)
+ @turn_black_up: Black Turnout Surge (+20% in GA, NC, MI, PA, WI)
+ @turn_rural_up: Rural Turnout Surge (+20% in PA, MI, WI, OH, IA)
+ @root:  Back to Debug Menu
+@flat_p2
+title: National Flat Buff +2%
+on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) + 2; simulate_polling(); !}
+go-to: nat_flat_turnout
+@flat_p5
+title: National Flat Buff +5%
+on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) + 5; simulate_polling(); !}
+go-to: nat_flat_turnout
+@flat_m2
+title: National Flat Buff -2%
+on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) - 2; simulate_polling(); !}
+go-to: nat_flat_turnout
+@flat_m5
+title: National Flat Buff -5%
+on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) - 5; simulate_polling(); !}
+go-to: nat_flat_turnout
+@turn_youth_up
+title: Youth Turnout Surge (+25% Swing States)
+on-arrival: {! Q.state_turnout = Q.state_turnout || {}; ['PA','MI','WI','AZ','GA','NV'].forEach(function(st) { Q.state_turnout[st] = Q.state_turnout[st] || {}; Q.state_turnout[st].age = Q.state_turnout[st].age || {}; Q.state_turnout[st].age.youth = (Q.state_turnout[st].age.youth || 1.0) + 0.25; }); simulate_polling(); !}
+go-to: nat_flat_turnout
+@turn_black_up
+title: Black Turnout Surge (+20% Key States)
+on-arrival: {! Q.state_turnout = Q.state_turnout || {}; ['GA','NC','MI','PA','WI'].forEach(function(st) { Q.state_turnout[st] = Q.state_turnout[st] || {}; Q.state_turnout[st].race = Q.state_turnout[st].race || {}; Q.state_turnout[st].race.black = (Q.state_turnout[st].race.black || 1.0) + 0.20; }); simulate_polling(); !}
+go-to: nat_flat_turnout
+@turn_rural_up
+title: Rural Turnout Surge (+20% Midwest)
+on-arrival: {! Q.state_turnout = Q.state_turnout || {}; ['PA','MI','WI','OH','IA'].forEach(function(st) { Q.state_turnout[st] = Q.state_turnout[st] || {}; Q.state_turnout[st].geo = Q.state_turnout[st].geo || {}; Q.state_turnout[st].geo.rural = (Q.state_turnout[st].geo.rural || 1.0) + 0.20; }); simulate_polling(); !}
+go-to: nat_flat_turnout
+@election_triggers
+title: Trigger Election Night & Reset Tools
+subtitle: Launch Election Night immediately or reset national demographics.
+ @launch_en_2022: Launch 2022 Midterm Election Night Now
+ @launch_en_2024: Launch 2024 Presidential Election Night Now
+ @reset_nat_demo: Reset All National Demographics & Flat Buffs to Default
+ @root: ← Back to Debug Menu
+@launch_en_2022
+title: Launch 2022 Midterm Election Night Now
+on-arrival: {! simulate_polling(); if (window.openElectionNight) window.openElectionNight(2022); !}
+go-to: root
+@launch_en_2024
+title: Launch 2024 Presidential Election Night Now
+on-arrival: {! simulate_polling(); if (window.openElectionNight) window.openElectionNight(2024); !}
+go-to: root
+@reset_nat_demo
+title: Reset All National Demographics & Flat Buffs to Default
+on-arrival: {! Q.nat_support = { race: { white: 43, black: 83, hispanic: 64, asian: 63 }, edu: { college: 58, noncollege: 44 }, geo: { urban: 65, suburban: 50, rural: 33 }, age: { youth: 60, mid: 49, old: 47, senior: 47 }, inc: { low: 56, mid: 50, high: 45 } }; Q.nat_flat_buff = 0; Q.state_demo_buffs = {}; simulate_polling(); !}
+go-to: root
 @clear_agenda
 title: Clear the agenda
-subtitle: Removes all cards from the hand.
-choose-if: advisor_action_timer = 0
-unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] months before next advisor action. ?]
-on-arrival: {!
-Q.advisor_action_timer = 6;
-if (Q.difficulty >= 0) {
-    window.dendryUI.dendryEngine.state.currentHands['main'] = [];
-} else {
-    window.dendryUI.dendryEngine.state.currentHands['main.main_easy'] = [];
-}
-!}
-
+subtitle: Removes all cards from the hand (No cooldown).
+on-arrival: {! if (Q.difficulty >= 0) { window.dendryUI.dendryEngine.state.currentHands['main'] = []; } else { window.dendryUI.dendryEngine.state.currentHands['main.main_easy'] = []; } !}
 All items from our agenda have been cleared.
-
-@party_discipline
-title: Party Discipline
-subtitle: Reduce dissent across the party.
-choose-if: advisor_action_timer = 0
-unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] months before next advisor action. ?]
-on-arrival: advisor_action_timer = 6; socialist_dissent -= 5; new_liberal_dissent -= 10; progressive_dissent -= 10; blue_dog_dissent -= 10; neorevisionist_dissent -= 5
-
-We have enforced party discipline to reduce dissent across all factions.
-
-@emergency_fundraising
-title: Emergency Fundraising
-view-if: difficulty < 1
-subtitle: An emergency infusion of resources.
-choose-if: advisor_action_timer = 0
-unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] months before next advisor action. ?]
-on-arrival: advisor_action_timer = 6; resources += dues
-
-We have gained +[+ dues +] resources.
-
-@snap_election
-title: Snap Election
-subtitle: Call a snap election.
-unavailable-subtitle: [? if chancellor != "Wels" : Wels must be Chancellor or President. ?][? if advisor_action_timer > 0 : [+ advisor_action_timer +] months before next advisor action. ?]
-choose-if: advisor_action_timer == 0 and (chancellor == "Wels")
-on-arrival: advisor_action_timer = 6; time_to_election = 3
-call: set_next_election_time
-
-We have called for new elections, set for [+ next_election_month : month +] [+ next_election_year +].
