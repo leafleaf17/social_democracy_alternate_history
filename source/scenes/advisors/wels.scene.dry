@@ -291,14 +291,14 @@ go-to: state_demos
 title: National Flat Buffs & Turnout
 subtitle: Shift overall national popular vote or demographic turnout.
 
- @flat_p2: National Flat Buff +2%
- @flat_p5: National Flat Buff +5%
- @flat_m2: National Flat Buff -2%
- @flat_m5: National Flat Buff -5%
- @turn_youth_up: Youth Turnout Surge (+25% in PA, MI, WI, AZ, GA, NV)
- @turn_black_up: Black Turnout Surge (+20% in GA, NC, MI, PA, WI)
- @turn_rural_up: Rural Turnout Surge (+20% in PA, MI, WI, OH, IA)
- @root:  Back to Debug Menu
+ -@flat_p2: National Flat Buff +2%
+ -@flat_p5: National Flat Buff +5%
+ -@flat_m2: National Flat Buff -2%
+ -@flat_m5: National Flat Buff -5%
+ -@turn_youth_up: Youth Turnout Surge (+25% in PA, MI, WI, AZ, GA, NV)
+ -@turn_black_up: Black Turnout Surge (+20% in GA, NC, MI, PA, WI)
+ -@turn_rural_up: Rural Turnout Surge (+20% in PA, MI, WI, OH, IA)
+ -@root:  Back to Debug Menu
 
 @flat_p2
 title: National Flat Buff +2%
@@ -339,10 +339,10 @@ go-to: nat_flat_turnout
 title: Trigger Election Night & Reset Tools
 subtitle: Launch Election Night immediately or reset national demographics.
 
- @launch_en_2022: Launch 2022 Midterm Election Night Now
- @launch_en_2024: Launch 2024 Presidential Election Night Now
- @reset_nat_demo: Reset All National Demographics & Flat Buffs to Default
- @root:  Back to Debug Menu
+ -@launch_en_2022: Launch 2022 Midterm Election Night Now
+ -@launch_en_2024: Launch 2024 Presidential Election Night Now
+ -@reset_nat_demo: Reset All National Demographics & Flat Buffs to Default
+ -@root:  Back to Debug Menu
 
 @launch_en_2022
 title: Launch 2022 Midterm Election Night Now
