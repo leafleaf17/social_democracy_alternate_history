@@ -68,7 +68,7 @@
   var bernie2020Config = {
     rural:      -2.9,   // Rural/WWC populist tilt vs. Biden 2020
     suburban:  -1.4,   // Affluent suburban softening vs. Biden 2020
-    urban:      0.3,   // Urban/youth turnout boost vs. Biden 2020
+    urban:      -0.1,   // Urban/youth turnout boost vs. Biden 2020
     newEngland: 1.4,   // VT, NH, ME, MA, RI, CT home-region bonus
     rustBelt:   3.8,   // PA, MI, WI, OH, IA, MN union/industrial bonus
     sunBelt:   -0.6,   // AZ, GA, NC, FL, TX Sun Belt adjustment
