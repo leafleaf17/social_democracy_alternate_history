@@ -70,7 +70,7 @@ Q.no_myanmar_coup = 0;
 // 1. NATIONAL DEMOGRAPHIC SUPPORT (% voting for Candidate A / Democrat)
 // ============================================================================
 Q.nat_support = {
-    race: { white: 63, black: 33, hispanic: 34, asian: 65 },
+    race: { white: 43, black: 83, hispanic: 64, asian: 65 },
     edu:  { college: 55, noncollege: 49 },
     geo:  { urban: 65, suburban: 49, rural: 32 },
     age:  { youth: 65, mid: 52, old: 46, senior: 42 },
