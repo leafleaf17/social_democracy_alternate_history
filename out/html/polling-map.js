@@ -1373,7 +1373,159 @@ fetch('counties.json')
     }
   }
 
+ function renderNationalCounties(wrap, q, polling, activeList, tip) {
+    wrap.textContent = 'Loading national county map...';
 
+    var drawAll = function(cData) {
+      if (!cData) {
+        wrap.textContent = 'County data (counties.json) not found.';
+        return;
+      }
+
+      var ns = 'http://' + 'www.' + 'w3.org/2000/svg';
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 960 600');
+      svg.style.cssText = 'display:block;width:100%;height:auto;margin:0 auto;';
+
+      var nat = q.nat_support || {};
+
+      var byPrefix = {};
+      Object.keys(cData).forEach(function(fips) {
+        var cleanFips = String(fips).replace(/^.*US/i, '').padStart(5, '0');
+        var pref = cleanFips.slice(0, 2);
+        if (!byPrefix[pref]) byPrefix[pref] = [];
+        byPrefix[pref].push({ fips: cleanFips, entry: cData[fips] });
+      });
+
+      var inactiveFill = isDarkMode ? 'rgb(42,42,42)' : 'rgb(229,229,229)';
+      var drawnCount = 0;
+
+      states.forEach(function(pair) {
+        var code = pair[0];
+        var pref = stateFips[code];
+        var list = byPrefix[pref] || [];
+        if (!list.length) return;
+
+        var isActive = (activeList === null) || (activeList.indexOf(code) !== -1);
+        var stRes = calcRaceResult(q, polling, code, activeTab);
+        var stSup = (q.state_dem_support && q.state_dem_support[code]) || {};
+        var stLegacyGeo = (q.state_demo_buffs && q.state_demo_buffs[code]) || {};
+
+        var weightedSum = 0, baseWeightedSum = 0, totalWeight = 0;
+        var countyCount = Math.max(1, list.length);
+        var rawWeightSum = list.reduce(function(acc, item) {
+          return acc + (Number(item.entry.at(2)) || 1);
+        }, 0);
+        var meanW = (rawWeightSum / countyCount) || 1;
+
+        var computed = list.map(function(item) {
+          var baseDem = Number(item.entry.at(1));
+          var w = Number(item.entry.at(2)) || meanW;
+
+          var rawDem = calcCountyRawDem(item.fips, baseDem, nat, stSup, stLegacyGeo, w / meanW);
+          var raw2020Dem = calcCountyRawDem(
+            '00000',
+            baseDem,
+            { geo: { urban: 65 + bernie2020Config.urban, suburban: 50 + bernie2020Config.suburban, rural: 33 + bernie2020Config.rural } },
+            {},
+            {},
+            w / meanW
+          );
+
+          weightedSum += rawDem * w;
+          baseWeightedSum += raw2020Dem * w;
+          totalWeight += w;
+          return { name: item.entry.at(0), rawDem: rawDem, raw2020Dem: raw2020Dem, dStr: item.entry.at(3) };
+        });
+
+        var adjust = (stRes && totalWeight > 0) ? (stRes.dem - (weightedSum / totalWeight)) : 0;
+        var target2020Dem = 50 + (get2020StateMargin(code) / 2);
+        var adjust2020 = (totalWeight > 0) ? (target2020Dem - (baseWeightedSum / totalWeight)) : 0;
+
+        computed.forEach(function(c) {
+          if (!c.dStr) return;
+          var dem = +(Math.max(1, Math.min(99, c.rawDem + adjust))).toFixed(2);
+          var rep = +(100 - dem).toFixed(2);
+          var margin = +(dem - rep).toFixed(2);
+
+          var b20Dem = Math.max(1, Math.min(99, c.raw2020Dem + adjust2020));
+          var prevMargin = +(b20Dem - (100 - b20Dem)).toFixed(2);
+          var shift = +(margin - prevMargin).toFixed(2);
+          var isFlip = (margin >= 0 && prevMargin < 0) || (margin < 0 && prevMargin >= 0);
+
+          var col = inactiveFill;
+          if (isActive) {
+            if (mapViewMode === 'flips') {
+              if (isFlip) col = margin >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)';
+              else col = margin >= 0 ? (isDarkMode ? 'rgb(30,48,72)' : 'rgb(219,234,254)') : (isDarkMode ? 'rgb(72,32,32)' : 'rgb(254,226,226)');
+            } else if (mapViewMode === 'shifts') {
+              col = colorForShift(shift);
+            } else {
+              col = colorForMargin(margin);
+            }
+          }
+
+          var p = document.createElementNS(ns, 'path');
+          p.setAttribute('d', c.dStr);
+          p.style.cssText = 'fill:' + col + ';stroke:' + (isDarkMode ? 'rgb(28,28,28)' : 'rgb(255,255,255)') + ';stroke-width:0.25px;cursor:pointer;';
+
+          p.onclick = function(e) {
+            e.stopPropagation();
+            zoomedState = code;
+            scheduleMapUpdate();
+          };
+          p.onpointerenter = function(e) {
+            tip.textContent = '';
+            var t1 = document.createElement('strong');
+            t1.textContent = c.name + ', ' + code;
+            tip.appendChild(t1);
+            tip.appendChild(document.createElement('br'));
+            if (!isActive || !stRes) {
+              tip.appendChild(document.createTextNode('No election this cycle'));
+            } else {
+              var t2 = document.createElement('div');
+              t2.textContent = stRes.demCand + ' ' + dem.toFixed(1) + '% · ' + stRes.repCand + ' ' + rep.toFixed(1) + '%';
+              tip.appendChild(t2);
+              var t3 = document.createElement('div');
+              t3.style.cssText = 'font-weight:700;margin-top:2px;color:' + ((mapViewMode === 'shifts' ? shift : margin) >= 0 ? 'rgb(19,80,135)' : 'rgb(153,27,27)');
+              t3.textContent = mapViewMode === 'shifts'
+                ? ('Shift vs 2020: ' + formatMargin(shift))
+                : ('Margin: ' + formatMargin(margin) + (mapViewMode === 'flips' && isFlip ? ' (FLIP)' : ''));
+              tip.appendChild(t3);
+            }
+            moveFixedTooltip(tip, e);
+          };
+          p.onpointermove = function(e) { moveFixedTooltip(tip, e); };
+          p.onpointerleave = function() { tip.style.display = 'none'; };
+          svg.appendChild(p);
+          drawnCount++;
+        });
+      });
+
+      if (drawnCount === 0) {
+        wrap.textContent = 'No counties rendered (sample key: ' + (Object.keys(cData)[0] || 'empty') + ').';
+        return;
+      }
+
+      wrap.textContent = '';
+      wrap.appendChild(svg);
+
+      var bb = svg.getBBox();
+      if (bb && bb.width > 0 && bb.height > 0) {
+        var pad = 2;
+        svg.setAttribute('viewBox', (bb.x - pad) + ' ' + (bb.y - pad) + ' ' + (bb.width + pad * 2) + ' ' + (bb.height + pad * 2));
+      }
+    };
+
+    if (countyData) {
+      drawAll(countyData);
+    } else {
+      fetch('counties.json')
+        .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function(d) { countyData = d; drawAll(d); })
+        .catch(function() { drawAll(null); });
+    }
+  }
 function scheduleMapUpdate() {
 if (mapRenderQueued) return;
 mapRenderQueued = true;
