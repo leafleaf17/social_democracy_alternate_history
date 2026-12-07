@@ -931,7 +931,7 @@ var stDemo = (q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_
 
               var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(stCode) !== -1;
              var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20) + ((Number(stDemo.urban) || 0) * 0.65) + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
-      var totSuburb = (dSuburb * 0.20) + ((Number(stDemo.suburban) || 0) * 0.65) + ((dCollege - dWWC) * 0.06);
+      var totSuburb = (dSuburb * 0.35) + ((Number(stDemo.suburban) || 0) * 0.65) + ((dCollege - dWWC) * 0.06);
       var totRural  = (dRural * 0.20)  + ((Number(stDemo.rural) || 0) * 0.65)    - ((dCollege - dWWC) * 0.12);
 
 
@@ -941,25 +941,37 @@ var stDemo = (q.state_dem_support && q.state_dem_support[stCode] && q.state_dem_
       var baseWeightedSum = 0;
       var totalWeight = 0;
 
-           var stateKeys = Object.keys(cData).filter(function(fips) {
+                var stateKeys = Object.keys(cData).filter(function(fips) {
         return String(fips).replace(/^.*US/i, '').padStart(5, '0').slice(0, 2) === prefix;
       });
       var countyCount = Math.max(1, stateKeys.length);
+      var rawWeightSum = stateKeys.reduce(function(acc, fips) {
+        return acc + (Number(cData[fips].at(2)) || 1);
+      }, 0);
+      var meanW = (rawWeightSum / countyCount) || 1;
 
       stateKeys.forEach(function(fips) {
         var cleanFips = String(fips).replace(/^.*US/i, '').padStart(5, '0');
         var entry = cData[fips];
         var cName = entry.at(0);
         var baseDem = Number(entry.at(1));
-        var weight = Number(entry.at(2)) || (1 / countyCount);
+        var weight = Number(entry.at(2)) || meanW;
 
-        var rawDem = calcCountyRawDem(cleanFips, baseDem, totUrban, totSuburb, totRural, weight * countyCount);
+        var rawDem = calcCountyRawDem(cleanFips, baseDem, totUrban, totSuburb, totRural, weight / meanW);
+
 
  var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
         var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
         var suburbW = Math.max(0, 1 - urbanW - ruralW);
-        var countyDemo2020 = (ruralW * bernie2020Config.rural) + (suburbW * bernie2020Config.suburban) + (urbanW * bernie2020Config.urban);
-        var raw2020Dem = baseDem + (countyDemo2020 / 2);
+               var raw2020Dem = calcCountyRawDem(
+          '00000', // No extra jitter on 2020 baseline
+          baseDem,
+          bernie2020Config.urban * 0.5,
+          bernie2020Config.suburban * 0.5,
+          bernie2020Config.rural * 0.5,
+          weight / meanW
+        );
+
 
         list.push({ fips: cleanFips, name: cName, dem: rawDem, raw2020Dem: raw2020Dem, weight: weight, dStr: entry.at(3) });
         weightedSum += rawDem * weight;
@@ -1124,7 +1136,7 @@ fetch('counties.json')
 
                var isDeepSouth = ['AL','MS','GA','SC','LA','AR','NC'].indexOf(code) !== -1;
             var totUrban  = (dUrban * (isDeepSouth ? 0.35 : 1.0) * 0.20) + ((Number(stDemo.urban) || 0) * 0.65) + ((dCollege - dWWC) * (isDeepSouth ? 0.05 : 0.12));
-      var totSuburb = (dSuburb * 0.20) + ((Number(stDemo.suburban) || 0) * 0.65) + ((dCollege - dWWC) * 0.06);
+      var totSuburb = (dSuburb * 0.35) + ((Number(stDemo.suburban) || 0) * 0.65) + ((dCollege - dWWC) * 0.06);
       var totRural  = (dRural * 0.20)  + ((Number(stDemo.rural) || 0) * 0.65)    - ((dCollege - dWWC) * 0.12);
 
 
@@ -1132,18 +1144,30 @@ fetch('counties.json')
       
 
                         var weightedSum = 0, baseWeightedSum = 0, totalWeight = 0;
-        var countyCount = Math.max(1, list.length);
+               var countyCount = Math.max(1, list.length);
+        var rawWeightSum = list.reduce(function(acc, item) {
+          return acc + (Number(item.entry.at(2)) || 1);
+        }, 0);
+        var meanW = (rawWeightSum / countyCount) || 1;
         var computed = list.map(function(item) {
           var baseDem = Number(item.entry.at(1));
-          var w = Number(item.entry.at(2)) || (1 / countyCount);
+          var w = Number(item.entry.at(2)) || meanW;
 
-          var rawDem = calcCountyRawDem(item.fips, baseDem, totUrban, totSuburb, totRural, w * countyCount);
+          var rawDem = calcCountyRawDem(item.fips, baseDem, totUrban, totSuburb, totRural, w / meanW);
+
 
  var urbanW  = Math.max(0, Math.min(1, (baseDem - 54) / 22));
         var ruralW  = Math.max(0, Math.min(1, (44 - baseDem) / 20));
         var suburbW = Math.max(0, 1 - urbanW - ruralW);
-          var countyDemo2020 = (ruralW * bernie2020Config.rural) + (suburbW * bernie2020Config.suburban) + (urbanW * bernie2020Config.urban);
-          var raw2020Dem = baseDem + (countyDemo2020 / 2);
+                var raw2020Dem = calcCountyRawDem(
+          '00000', // No extra jitter on 2020 baseline
+          baseDem,
+          bernie2020Config.urban * 0.5,
+          bernie2020Config.suburban * 0.5,
+          bernie2020Config.rural * 0.5,
+          w / meanW
+        );
+
 
           weightedSum += rawDem * w;
           baseWeightedSum += raw2020Dem * w;
