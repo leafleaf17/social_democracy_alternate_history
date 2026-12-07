@@ -383,7 +383,6 @@ window.boost_state_demo = function(state, category, group, pctChange) {
     Q.state_dem_support[state][category][group] = current + pctChange;
 };
 
-window.simulate_polling();
 
 
 
@@ -402,7 +401,6 @@ window.boost_state_demo = function(state, category, group, pctChange) {
     Q.state_dem_support[state][category][group] = current + pctChange;
 };
 
-window.simulate_polling();
 // ============================================================================
 // FULL 50-STATE + DC DEMOGRAPHIC SUPPORT OVERRIDES (BERNIE COALITION)
 // ============================================================================
