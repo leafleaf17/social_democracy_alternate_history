@@ -332,7 +332,7 @@ subtitle: Launch Election Night immediately or reset national demographics.
  @launch_en_2022: Launch 2022 Midterm Election Night Now
  @launch_en_2024: Launch 2024 Presidential Election Night Now
  @reset_nat_demo: Reset All National Demographics & Flat Buffs to Default
- @root: ← Back to Debug Menu
+ @root:  Back to Debug Menu
 @launch_en_2022
 title: Launch 2022 Midterm Election Night Now
 on-arrival: {! simulate_polling(); if (window.openElectionNight) window.openElectionNight(2022); !}
@@ -349,4 +349,5 @@ go-to: root
 title: Clear the agenda
 subtitle: Removes all cards from the hand (No cooldown).
 on-arrival: {! if (Q.difficulty >= 0) { window.dendryUI.dendryEngine.state.currentHands['main'] = []; } else { window.dendryUI.dendryEngine.state.currentHands['main.main_easy'] = []; } !}
+
 All items from our agenda have been cleared.
