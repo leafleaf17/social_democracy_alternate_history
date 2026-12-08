@@ -315,7 +315,6 @@ go-to: nat_flat_turnout
 title: National Flat Buff -2%
 on-arrival: {! Q.nat_flat_buff = (Q.nat_flat_buff || 0) - 2; simulate_polling(); !}
 go-to: nat_flat_turnout
-@flat_m5
 
 @flat_m5
 title: National Flat Buff -5%
