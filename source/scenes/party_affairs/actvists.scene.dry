@@ -21,8 +21,12 @@ There are a variety of interest groups that can motivate their base to vote for 
 
 
 @unions
-subtitle: -1 resources
-on-arrival: resources -= 1; workers_aid += 1; unemployed_spd += 5*(1 - dissent);
+on-arrival: {!
+Q.corporate_backlash += 1;
+Q.nat_support.edu.noncollege +=0.8; 
+Q.bop_econ -= 0.1;
+window.simulate_polling();
+!}
 
 We have increased funding to Workers' Welfare. [? if black_thursday_seen > 0 : In an age of economic crisis, this will be helpful for improving our standing among the unemployed. ?]
 
