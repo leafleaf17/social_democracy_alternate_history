@@ -417,7 +417,7 @@ Q.state_dem_support = {
     // --- MID-ATLANTIC ---
     NY: { race: { white: 1, hispanic: 4 }, geo: { urban: 2, rural: -7 } },
     NJ: { race: { white: -2 },  geo: { suburban: -3 } },
-    PA: { race: { white: 2 },  edu: { noncollege: 3 }, geo: { rural: -2 } },
+    PA: { race: { white: 2 },  edu: { noncollege: 3 }, geo: { rural: 2 } },
     DE: { race: { white: 1, black: -3 } },
     MD: { race: { white: 1, black: 2 },  geo: { suburban: 2, rural: -8 } },
     DC: { race: { white: 25, black: 8 }, geo: { urban: 10 } },
@@ -464,10 +464,10 @@ Q.state_dem_support = {
     // --- PLAINS & MOUNTAIN WEST (Socially Conservative Rural/White Electorates) ---
     MT: { race: { white: 8 }, geo: { rural: 3, urban: 8 } },
     ID: { race: { white: 3 }, geo: { rural: 3 } },
-    WY: { race: { white: 1 }, geo: { rural: -3 } },
+    WY: { race: { white: 1 }, geo: { rural: 1 } },
     UT: { race: { white: 5 }, age: { youth: 4 } },
     ND: { race: { white: 3 },  geo: { rural: 4 } },
-    SD: { race: { white: 3 },  geo: { rural: 1 } },
+    SD: { race: { white: 3 },  geo: { rural: 4 } },
     NE: { race: { white: -3 },  geo: { urban: 7, rural: 8, suburban: 3 } },
     KS: { race: { white: 5 },  geo: { suburban: 5, rural: 4 } },
     OK: { race: { white: 4 }, geo: { rural: -2 } },
