@@ -6,7 +6,7 @@ view-if: party_activism_timer <= 0
 on-arrival: month_actions += 1; party_activism_timer = 6;
 card-image: img/Mann_der_Arbeit.jpg
 max-visits: 6
-//1: activists. 2: turnout. 3: media. 4: fundraising. 5: governor races. 6: senate races. 7: building up state chairs. 8: advertizing. 9: rally. 10: messaging.
+#1: activists. 2: turnout. 3: media. 4: fundraising. 5: governor races. 6: senate races. 7: building up state chairs. 8: advertizing. 9: rally. 10: messaging.
 
 = Party Organizations
 
