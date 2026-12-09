@@ -6,13 +6,13 @@ view-if: party_activism_timer <= 0
 on-arrival: month_actions += 1; party_activism_timer = 6;
 card-image: img/Mann_der_Arbeit.jpg
 max-visits: 6
-#subtitle: Outside of electoral politics, the SPD runs a social world onto itself.
+//1: activists. 2: turnout. 3: media. 4: fundraising. 5: governor races. 6: senate races. 7: building up state chairs. 8: advertizing. 9: rally. 10: messaging.
 
 = Party Organizations
 
-In addition to being a political party, the SPD is a social world onto itself, with a vast array of associated organizations which serve the social needs of their members from cradle to grave.
+There are a variety of interest groups that can motivate their base to vote for <span style="color: #3E88B3;">**Democratic**</span> canidates
 
-- @welfare: Fund more mutual aid and welfare programs.
+- @unions: Mobilize unions to drive their members to the polls.
 - @culture: Fund sports leagues, educational, and cultural programs.
 - @rb: Fund the Reichsbanner, our self-defense organization.
 - @dsa_introduce: Can we establish more formal ties with the <span style="color: #DE0100;">DSA</span>?
@@ -20,9 +20,7 @@ In addition to being a political party, the SPD is a social world onto itself, w
 - @easy_discard
 
 
-@welfare
-choose-if: resources > 0
-unavailable-subtitle: Not enough resources.
+@unions
 subtitle: -1 resources
 on-arrival: resources -= 1; workers_aid += 1; unemployed_spd += 5*(1 - dissent);
 
