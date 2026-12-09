@@ -282,8 +282,8 @@ if (Q.year <= 2021 ) {
     Q.sp500_event_mod = 0;
 
 // primary
-//atlanta trend 
-// atlanta trend (one-time February 2021 test boost)
+// atlanta trend 
+addStateDemo('GA', 'geo', 'suburban', 0.20);
 
 
 if (Q.year === 2021 && Q.month === 7 && !Q.july_2021_primaries_done) {
