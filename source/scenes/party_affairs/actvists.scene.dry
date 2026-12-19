@@ -34,7 +34,7 @@ window.simulate_polling();
 We have increased funding to Workers' Welfare. [? if black_thursday_seen > 0 : In an age of economic crisis, this will be helpful for improving our standing among the unemployed. ?]
 
 @culture
-choose-if: resources > 0G
+choose-if: resources > 0
 unavailable-subtitle: Not enough resources.
 subtitle: -1 resources
 on-arrival: resources -= 1; cultural_organizations += 1; socialist_dissent -= 6; progressive_dissent -= 6; new_liberal_dissent -= 6; blue_dog_dissent -= 6; neorevisionist_dissent -= 6
