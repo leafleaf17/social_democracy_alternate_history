@@ -22,16 +22,19 @@ There are a variety of interest groups that can motivate their base to vote for 
 
 @unions
 on-arrival: {!
+var loyalty = Math.max(0, Math.min(75, Number(Q.labor_loyalty) || 0));
+var mult = 0.15 + (loyalty / 32.5) * 0.85;
+
 Q.corporate_backlash += 1;
-Q.nat_support.edu.noncollege +=0.8; 
-Q.bop_econ -= 0.1;
+Q.nat_support.edu.noncollege = +(Q.nat_support.edu.noncollege + (0.8 * mult)).toFixed(2);
+
 window.simulate_polling();
 !}
 
 We have increased funding to Workers' Welfare. [? if black_thursday_seen > 0 : In an age of economic crisis, this will be helpful for improving our standing among the unemployed. ?]
 
 @culture
-choose-if: resources > 0
+choose-if: resources > 0G
 unavailable-subtitle: Not enough resources.
 subtitle: -1 resources
 on-arrival: resources -= 1; cultural_organizations += 1; socialist_dissent -= 6; progressive_dissent -= 6; new_liberal_dissent -= 6; blue_dog_dissent -= 6; neorevisionist_dissent -= 6
